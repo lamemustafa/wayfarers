@@ -7435,7 +7435,7 @@ const Tactics=(()=>{
   player=active();unitID=player.id;mode=type;showMath=false
   if(player.p!==me||type==='heal'&&!support(player))return
   if(v.aim)cancel()
-  oldOptions=v.opts;fromVersion=room.version
+  oldOptions=v.opts;fromVersion=room?.version
   choices=mode==='heal'?routes():oldOptions.filter(a=>a.k==='hit'&&G.legal(s,a)).map(a=>{
    const f=G.unit(s,a.j)
    return {f,at:a.j,name:f?G.title(s,f):G.town(s,a.j).name,a}
@@ -7456,7 +7456,7 @@ const Tactics=(()=>{
     if(key==='math'){showMath=!showMath;render();box.querySelector('.why')?.focus();return}
     if(key==='commit'){
      const row=choices[pick],a=row?.a||row?.step
-     const valid=room.version===fromVersion&&canAct()&&active()?.id===unitID&&!v.busy&&a&&G.legal(s,a)
+     const valid=room?.version===fromVersion&&canAct()&&active()?.id===unitID&&!v.busy&&a&&G.legal(s,a)
      dismiss()
      if(valid)return commit(a)
      return
@@ -7497,7 +7497,7 @@ const Tactics=(()=>{
     const a=row.a
     title=(n>1?(pick+1)+' · ':'')+row.name+' · '+(a.wall?'wall ':'')+a.hp0+' → '+(a.hp0-a.hit)+(a.wall?'':' HP')
     desc='You '+player.hp+' → '+a.left+' HP · '+(a.left===0?'You fall':a.back?'They hit back −'+a.back:'No hit back')
-    detail='<small>Forecast only. Both sides plan at once.</small>'
+    detail='<small>'+(planning&&room?'Forecast only. Both sides plan at once.':'Strikes at once and uses this crew’s action.')+'</small>'
     action='<button class="why" data-tact="math" aria-expanded="'+showMath+'">'+(showMath?'Less':'Why?')+'</button><button class="give" data-tact="commit">'+(a.kill&&a.wall?'Capture':a.left===0?'Strike · lose unit':'Strike −'+a.hit)+'</button>'
     if(showMath)detail+='<div class="damageInfo">'+battleLedger(a)+(a.splash?.length?'<p>'+a.splash.length+' adjacent enemies take up to '+a.splashPower+' damage.</p>':'')+'</div>'
    }
@@ -10970,7 +10970,8 @@ function tap(i,x,y){
  const t=G.town(s,i),u=G.unit(s,i),a=v.opts.find(a=>a.j===i&&['go','hit'].includes(a.k));
  if(Guide.picked(i))return;
  if(a?.k==='go'){if(Guide.on||previewMoves||checkStep)preview(i);else return commit(a);return}
- if(a?.k==='hit'){return Tactics.open('attack',i)}
+ // The practice voyage teaches the strike from the crew panel, not the target picker.
+ if(a?.k==='hit'){return tutorial?aim(a):Tactics.open('attack',i)}
  if(v.mode==='unit'&&i===v.sel&&u?.p===me&&!t){catalog();return}
  if(u?.p===me&&!(v.mode==='unit'&&i===v.sel&&t?.p===me)){select(i,'unit');return}
  if(t?.p===me){if(i===v.sel&&v.mode==='town')manage();else select(i,'town');return}
