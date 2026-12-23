@@ -291,11 +291,10 @@ function labels(v, c) {
       oval(0, 0, 13, 13, deep, cream, 1.9)
       glyph('ship', 0, -1, 18, cream)
     } else if (!far) {
-      oval(0, 1, 11.4, 11.4, ink, cream, 1.65)
-      glyph('foot', 0, 1, 15, cream, cream, 1)
-      oval(8, -7, 4, 4, gold, ink, 1.5)
+      oval(0, 1, 12.1, 12.1, '#075848', '#f4ffdb', 1.7)
+      glyph('foot', 0, 1, 18, cream, cream, 1.2)
     } else {
-      rect(-10, -9, 20, 20, 6, '#224d68', cream, 1.5)
+      rect(-10.5, -10, 21, 22, 5, '#254164', '#e6f2ff', 1.65)
       word(String(step), 0, -1, 12.5, cream)
       line(
         [

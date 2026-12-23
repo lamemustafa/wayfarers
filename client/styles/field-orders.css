@@ -1,0 +1,145 @@
+/* The symbols match the map. This is a key, never a second move mode. */
+#deck #card[data-orders] .actions:has(.moveKey) {
+  grid-template-columns: 1.12fr 1fr;
+  column-gap: 15px;
+}
+.moveKey {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1.1;
+}
+.moveKey span,
+.moveKey b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.moveKey b {
+  justify-content: center;
+  background: #075848;
+  border-radius: 50%;
+  color: #fffbda;
+  width: 20px;
+  height: 20px;
+}
+.moveKey b svg {
+  fill: currentColor;
+}
+.moveKey b.endStep {
+  background: #254164;
+  border-radius: 5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 12px;
+}
+#deck #card[data-orders]:has(.moveKey) .detail small {
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: normal;
+}
+#panel .hireLimits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  font-size: 15px;
+}
+#panel .trainingHint {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  color: #415c53;
+}
+.hireChoice {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  border-top: 1px solid #cdbc96;
+  padding: 12px 0;
+}
+#panel .hireChoice img.portrait {
+  margin: 0;
+  width: 64px;
+  height: 64px;
+  transform: scale(1.2);
+  object-fit: contain;
+}
+#panel .hireChoice strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.hireChoice span,
+.hireChoice small {
+  display: block;
+  font-size: 14px;
+  color: #37534e;
+  line-height: 1.3;
+}
+.hireChoice small {
+  color: #784717;
+}
+.hireLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  grid-column: 1/-1;
+  font-size: 14px;
+}
+#panel .hireLine button {
+  border-radius: 11px;
+  padding: 5px 11px;
+  font-size: 15px;
+  min-width: 136px;
+  min-height: 44px;
+}
+#panel .hireLine button.shortage {
+  color: #823710;
+  background: #f6e6cf;
+}
+@media (max-width: 375px), (max-height: 690px) {
+  #panel .hireLimits,
+  #panel .trainingHint,
+  .hireChoice span,
+  .hireChoice small,
+  .hireLine {
+    font-size: 13px;
+  }
+  .hireChoice {
+    grid-template-columns: 51px 1fr;
+    padding: 8px 0;
+    gap: 4px 7px;
+  }
+  #panel .hireChoice img.portrait {
+    width: 51px;
+    height: 51px;
+  }
+  #panel .hireLine button {
+    padding-inline: 8px;
+    min-width: 116px;
+    font-size: 14px;
+  }
+  #deck #card[data-orders]:has(.moveKey) .detail small {
+    font-size: 11.5px;
+  }
+  .moveKey {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 370px) {
+  #panel[data-kind='train'] #topic {
+    font-size: 20px;
+  }
+}
+#panel .jobShelf:has(.rolePick:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#panel .jobShelf:has(.rolePick:nth-child(4):last-child) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}

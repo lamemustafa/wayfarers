@@ -83,6 +83,47 @@ function lawn(v, c) {
   paintState.context.restore()
 }
 
+// Trace only the outer boundary of each kind of move. The hex centers
+// and their neighbours come from the same view used to accept a tap.
+const corners = [
+  [0, -51],
+  [50, -25],
+  [50, 25],
+  [0, 51],
+  [-50, 25],
+  [-50, -25],
+]
+function movementArea(c, stop) {
+  const { context: d, reach, world, scale } = paintState
+  let shared = 0
+  for (const n of world.near[c.i]) {
+    const other = reach.get(n)
+    if (other?.k !== 'go' || (!stop && other.stop)) continue
+    const q = world.C[n],
+      right = q.X > c.X
+    const side = Math.abs(q.Y - c.Y) < 1 ? (right ? 1 : 4) : q.Y < c.Y ? (right ? 0 : 5) : right ? 2 : 3
+    shared |= 1 << side
+  }
+  shade(c.X, c.Y, stop ? '#5982bf20' : '#62ffcd35', '#fffced94', 1 / scale)
+  d.save()
+  d.translate(c.X, c.Y)
+  d.beginPath()
+  for (let side = 0; side < 6; side++) {
+    if (shared & (1 << side)) continue
+    d.moveTo(...corners[side])
+    d.lineTo(...corners[(side + 1) % 6])
+  }
+  d.lineCap = 'round'
+  if (stop) d.setLineDash([6 / scale, 5 / scale])
+  d.lineWidth = (stop ? 3.4 : 4.3) / scale
+  d.strokeStyle = stop ? '#102d4fd9' : '#043d38e8'
+  d.stroke()
+  d.lineWidth = (stop ? 1.5 : 2.3) / scale
+  d.strokeStyle = stop ? '#e6f2ff' : '#8dffe3'
+  d.stroke()
+  d.restore()
+}
+
 function base(v, c) {
   const { s, mode, sel, opts, aim } = v,
     i = c.i,
@@ -115,12 +156,7 @@ function base(v, c) {
   }
   const possible = paintState.reach.get(i)
   if (possible?.k === 'go' && !aim && paintState.scale >= 0.48) {
-    const far = possible.path.length > 1
-    shade(a, b, far ? '#d9f4ff13' : '#fffad620', '#1648384a', 3.3 / paintState.scale)
-    paintState.context.save()
-    if (far && possible.stop) paintState.context.setLineDash([6 / paintState.scale, 4 / paintState.scale])
-    shade(a, b, null, far ? '#fcf9ecb8' : '#ffffd6dd', 1.65 / paintState.scale)
-    paintState.context.restore()
+    movementArea(c, possible.stop)
   }
   if ((i === sel && !v.busy) || i === v.target || i === aim?.j) {
     let col = i === aim?.j ? '#b72d1c' : i === sel ? ink : '#804a0d'

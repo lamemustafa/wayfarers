@@ -1,0 +1,497 @@
+/* A local chart and a stable inspector share the screen. */
+#panel[open][data-kind='tree'] {
+  display: flex;
+  flex-direction: column;
+}
+#panel[data-kind='tree'] .band {
+  flex: none;
+}
+#panel[data-kind='tree'] #body {
+  height: auto;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(316px, 35%);
+  grid-template-rows: minmax(0, 1fr);
+}
+.journeyMap {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #093d47;
+  color: #fff9df;
+}
+.atlasTools,
+.routeLegend,
+.routeLegend span,
+.rowTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.atlasTools {
+  padding: 2px 12px;
+  border-bottom: 1px solid #74cab54d;
+}
+#panel .journeyMap button {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  min-width: 0;
+  padding: 0 6px;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+}
+#panel .journeyMap button:focus-visible {
+  outline: 3px solid #ffde6c;
+  outline-offset: -1px;
+}
+#panel .atlasTools button:hover,
+#panel .routeLegend button:hover {
+  color: #ffdc83;
+}
+.routeLegend {
+  padding: 0 12px;
+  justify-content: center;
+  gap: 20px;
+  font-size: 13px;
+  min-height: 38px;
+  border-top: 1px solid #74cab54d;
+}
+#panel .routeLegend .roots {
+  margin-right: auto;
+  color: #ffdf93;
+  font-size: 14px;
+}
+#panAtlas {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #75b69d #0a4247;
+}
+.routes {
+  height: 100%;
+  min-height: 300px;
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  container-type: size;
+}
+.routes.threeRows {
+  min-height: 380px;
+  grid-template-rows: repeat(3, 1fr);
+}
+.routes canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.islandRow {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  padding: 5px 7px;
+}
+.rowTitle {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff8dc;
+}
+.rowTitle > span {
+  background: #073640e0;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+#panel .rowTitle .forkPage {
+  font-size: 14px;
+  color: #ffe495;
+  background: #073640ed;
+  padding: 0 8px;
+  min-height: 38px;
+}
+.islandGroup {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  width: min(100%, calc(var(--count) * 206px));
+  margin: auto;
+  align-items: start;
+  gap: 3px;
+}
+#panel .islandGroup .island {
+  flex-direction: column;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  gap: 0;
+  isolation: isolate;
+}
+.islandArt {
+  position: relative;
+  width: min(78%, 29cqh, 138px);
+  aspect-ratio: 1.33;
+}
+.threeRows .islandArt {
+  width: min(76%, 16cqh, 119px);
+}
+#panel .islandArt img {
+  position: absolute;
+  object-fit: contain;
+  width: 135%;
+  height: 155%;
+  max-width: none;
+  left: -17.5%;
+  bottom: -12%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #05272f55);
+}
+.fee {
+  position: absolute;
+  right: -7%;
+  bottom: 1%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1.5px solid #f1ddab;
+  color: white;
+  background: #4e3165;
+  border-radius: 20px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 1px 5px;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 750;
+}
+.learned .fee {
+  background: #126044;
+}
+.excluded .fee {
+  background: #613926;
+}
+.islandName {
+  border-radius: 9px;
+  color: #fff7e1;
+  background: #063144ed;
+  line-height: 1.15;
+  font-weight: 750;
+  font-size: 16px;
+  padding: 5px 8px;
+  max-width: 100%;
+  position: relative;
+}
+.islandName svg {
+  vertical-align: middle;
+  margin-right: 3px;
+}
+#panel .islandName small {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.15;
+  margin-top: 2px;
+  color: #c7eee4;
+}
+#panel .selected .islandName,
+.island:hover .islandName {
+  color: #452c10;
+  background: #ffdb7b;
+  box-shadow: 0 2px 0 #af6527;
+}
+#panel .selected .islandName small,
+.island:hover .islandName small {
+  color: #5f431a;
+}
+#panel .study .techTitle {
+  gap: 5px 9px;
+  min-height: 38px;
+}
+#panel .study .techTitle b {
+  white-space: nowrap;
+}
+#panel .study .outcome {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  line-height: 1.3;
+  margin: 4px 0 10px;
+  font-size: 15px;
+}
+#panel .outcome img.portrait {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  flex: none;
+  transform: scale(1.35);
+  margin: 0;
+}
+.outcome strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 3px;
+}
+#panel .study .payStudy,
+#panel .trackGoal {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px;
+  margin: 6px auto;
+  line-height: 1.15;
+  font-size: 17px;
+}
+#panel .study .wide small {
+  display: block;
+  font-size: 14px;
+  font-weight: 570;
+}
+#panel .study .trackGoal {
+  flex-direction: row;
+  color: #234a44;
+  background: #ece6c9;
+  gap: 8px;
+}
+.studyMessage,
+.studyWarning,
+.canReach {
+  margin: 5px 0 8px;
+  color: #79421b;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.canReach {
+  color: #21624e;
+}
+#panel .study summary {
+  font-size: 15px;
+  font-weight: 720;
+  color: #115352;
+  cursor: pointer;
+  line-height: 1.3;
+  padding: 11px 0;
+}
+#panel .study details {
+  border-top: 1px solid #cdbd92;
+}
+#panel .study .journey summary {
+  color: #633e78;
+}
+#panel .study .routeKey {
+  font-size: 15px;
+  color: #104f4f;
+  min-height: 42px;
+  text-decoration: underline;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #panel[data-kind='tree'] #body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) clamp(205px, 33dvh, 295px);
+  }
+  #panel .study .techTitle strong {
+    font-size: 21px;
+  }
+  #panel .study .outcome {
+    font-size: 14px;
+  }
+  #panel .outcome img.portrait {
+    width: 50px;
+    height: 50px;
+  }
+}
+@media (max-width: 540px), (max-height: 605px) {
+  .atlasTools,
+  .routeLegend {
+    padding-inline: 6px;
+  }
+  .routeLegend {
+    gap: 11px;
+    font-size: 12px;
+  }
+  #panel .journeyMap button {
+    font-size: 14px;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .islandName {
+    font-size: 14px;
+    padding: 4px;
+    overflow-wrap: anywhere;
+  }
+  #panel .islandName small {
+    font-size: 12px;
+  }
+  .fee {
+    font-size: 13px;
+    min-height: 21px;
+  }
+  .rowTitle {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+  #panel .study summary {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  #panel .journeyMap button {
+    font-size: 13px;
+  }
+  .routeLegend {
+    gap: 7px;
+  }
+  #panel .routeLegend .roots {
+    font-size: 12px;
+  }
+  .islandName {
+    font-size: 13px;
+  }
+  #panel .start .islandName small {
+    display: none;
+  }
+  #panel .study .techTitle strong {
+    font-size: 19px;
+  }
+}
+@media (orientation: landscape) and (max-width: 850px) {
+  #panel[data-kind='tree'] #body {
+    grid-template-columns: minmax(0, 1fr) minmax(242px, 40%);
+  }
+}
+@container (height < 390px) {
+  #panel .islandName small {
+    display: none;
+  }
+  .islandArt {
+    width: min(72%, 24cqh, 110px);
+  }
+  .threeRows .islandArt {
+    width: min(72%, 17cqh, 90px);
+  }
+}
+
+#panel[data-kind='overview'] .indexNode .availability {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font: 650 12px/1.3 system-ui;
+  color: #685d4d;
+  margin-top: 4px;
+}
+#panel[data-kind='overview'] .canLearn .availability {
+  color: #14604c;
+}
+#panel[data-kind='overview'] .availability svg {
+  color: #783783;
+}
+#panel .islandGroup .island:focus-visible {
+  outline: 0;
+}
+#panel .islandGroup .island:focus-visible .islandName {
+  outline: 3px solid #fff6cc;
+  outline-offset: 2px;
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #panel[data-kind='tree'] .band {
+    height: 47px;
+  }
+  #panel[data-kind='tree'] #body {
+    grid-template-rows: minmax(0, 1fr) 222px;
+  }
+  #panel .study .outcome {
+    font-size: 13px;
+    line-height: 1.19;
+    margin: 0 auto 5px;
+  }
+  #panel .study .outcome strong {
+    font-size: 15px;
+  }
+  #panel .study .outcome .portrait {
+    width: 37px;
+    height: 37px;
+  }
+  #panel .study summary {
+    padding: 8px 0;
+  }
+  #panel .study .payStudy {
+    padding: 5px;
+    margin: 2px auto;
+  }
+  .routes {
+    min-height: 226px;
+  }
+  .routes.threeRows {
+    min-height: 310px;
+  }
+  .routeLegend {
+    min-height: 32px;
+  }
+  .threeRows .rowTitle {
+    font-size: 12px;
+  }
+  .threeRows .islandRow {
+    padding-block: 2px;
+  }
+  .threeRows .islandArt {
+    width: min(72%, 16cqh);
+  }
+}
+
+#panel .study .journey p {
+  font-size: 13px;
+  line-height: 1.2;
+  margin: 0 0 6px;
+}
+#panel .journey ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 9px;
+  padding-left: 20px;
+  gap: 4px 23px;
+}
+#panel .journey li::marker {
+  font-size: 14px;
+  font-weight: 700;
+  color: #69507e;
+}
+#panel .study .journey button.routeKey {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-height: 46px;
+  line-height: 1.12;
+  padding: 5px 7px;
+  text-align: left;
+  font-size: 14px;
+  background: #efe7cc;
+  border-radius: 8px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#panel .journey .routeKey small {
+  display: block;
+  font-size: 13px;
+  color: #684883;
+  font-weight: 600;
+}
+@media (max-width: 360px) {
+  #panel .study .journey summary {
+    font-size: 13px;
+    padding: 7px 0;
+  }
+  #panel .study .journey button.routeKey {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  #panel .study .journey p {
+    font-size: 12px;
+  }
+}

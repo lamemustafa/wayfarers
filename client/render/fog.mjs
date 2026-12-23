@@ -12,7 +12,7 @@ function fog(s, v) {
     const c = paintState.haze || document.createElement('canvas')
     if (c.width !== box.r - box.x) c.width = box.r - box.x
     if (c.height !== box.b - box.y) c.height = box.b - box.y
-    const a = c.getContext('2d', { willReadFrequently: true })
+    const a = c.getContext('2d')
     a.reset()
     a.setTransform(f, 0, 0, f, -box.x, -box.y)
     const r = S.rng(paintState.world.seed + 69)

@@ -141,11 +141,7 @@ const lessons = [
     'train',
   ],
   ['research', 'Open Research', 'Your crews have acted. Spend your 3 Insight before ending the turn.'],
-  [
-    'overview',
-    'See every discovery',
-    'The map extends beyond this window. Drag to explore or open the full list.',
-  ],
+  ['overview', 'See every discovery', 'Tap All to see every discovery, grouped by what it helps you do.'],
   ['node:3', 'Find Trails', 'Choose Trails under Woodland to see the cost and what it changes.'],
   [
     'study:3',

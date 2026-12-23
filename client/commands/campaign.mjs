@@ -27,12 +27,12 @@ export function handleCampaign({ code, k, b, j }) {
       panel.dataset.kind === 'index' ||
       (panel.dataset.kind === 'tree' &&
         panel.contains(document.activeElement) &&
-        document.activeElement?.matches('.node:focus-visible'))
+        document.activeElement?.matches('[data-island]:focus-visible'))
     research(j)
     if (restore)
       $('panAtlas')
-        .querySelector('[data-op="node:' + j + '"]')
-        .focus({ preventScroll: true })
+        .querySelector('[data-island="' + j + '"]')
+        ?.focus({ preventScroll: true })
     return
   }
   if (k === 'random' || k === 'surprise') {

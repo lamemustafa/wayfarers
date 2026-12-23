@@ -116,8 +116,7 @@ function card() {
       charter = all.some((a) => a.k === 'charter'),
       air = all.filter((a) => a.k === 'fly'),
       acts = all.filter((a) => !['promote', 'charter', 'fly'].includes(a.k))
-    const move = G.speed(session.game, u),
-      k = session.world.map[i],
+    const k = session.world.map[i],
       job = acts.find((o) => o.k === 'settle' || o.k === 'salvage')
     title = G.title(session.game, u) + (u.rank ? ' ' + ['', 'I', 'II'][u.rank] : '')
     image = teamPic(u)
@@ -158,21 +157,14 @@ function card() {
       !u.boat &&
       !standby(u) &&
       !job
-    const learnMove =
-      teach && !rank && !charter && !air.length && acts.filter((o) => o.k !== 'evolve').length <= 1
+    const safe = session.previewMoves || session.checkStep
     desc =
       '♥ ' +
       u.hp +
       '/' +
       G.hp(u) +
       ' · ' +
-      (learnMove && session.checkStep
-        ? 'Tap a tile to check it'
-        : teach
-          ? session.previewMoves
-            ? 'Tap a tile to preview'
-            : 'Tap a footprint, then act'
-          : tip)
+      (teach ? (safe ? 'Tap a tile to preview' : 'Tap to move · Hold to preview') : tip)
     if (air.length)
       keys += detail(
         'flight',
@@ -250,18 +242,6 @@ function card() {
       acts.length <= 1 &&
       !(t?.p === session.player) &&
       army().find((x) => x.r === 4 && !x.done && !x.boat && !x.fast)
-    if (learnMove && !compare && !session.previewMoves && keys.split('<button').length <= 2) {
-      keys += btn(
-        'checkStep',
-        session.checkStep ? 'Cancel check' : 'Check move',
-        session.checkStep ? 'main' : 'inspectMove',
-        'aria-pressed="' +
-          session.checkStep +
-          '" aria-label="' +
-          (session.checkStep ? 'Cancel move check' : 'Check a destination before you move') +
-          '"'
-      )
-    }
     if (
       !session.tutorial &&
       session.game.style === 'dominion' &&
@@ -280,7 +260,17 @@ function card() {
             ? detail('localTrain:' + open[0].at, 'Train crew')
             : detail('cities', 'Train crew')
     }
-    if (helper) keys += detail('select:' + helper.at, 'Select Steward', 'selectOther')
+    // The opening already has Next crew. Use the free space to decode this
+    // Rider's actual choices without adding another mode or one more tap.
+    if (helper && teach && !compare && keys && keys.split('<button').length === 2) {
+      const stop = opts.find((a) => a.k === 'go' && a.stop && !a.guided)
+      keys +=
+        '<div class="moveKey"><span><b>' +
+        ic('foot', 15) +
+        '</b>Move &amp; act</span>' +
+        (stop ? '<span><b class="endStep">' + stop.path.length + '</b>Move only</span>' : '') +
+        '</div>'
+    }
     const evolutions = acts.filter((a) => a.k === 'evolve'),
       trained = G.evolved(session.game, u)
     const readyNow = evolutions.filter((a) => G.afford(session.game, a)).length

@@ -5,10 +5,11 @@ import { btn } from '../ui/components.mjs'
 import { pin } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
 import { purpose, questions } from './effects.mjs'
-import { quote } from './route.mjs'
+import { quote, currentGraph, subject } from './route.mjs'
 
 function discoveryIndex() {
-  const limit = session.game.style === 'dominion' ? 40 : 16,
+  const graph = currentGraph(),
+    income = G.income(session.game, session.player)[3],
     learned = (k) => G.has(session.game, session.player, k)
   const labels = ['Sea & ships', 'Armies & stone', 'Towns & harvests', 'Scouts & forests']
   const tags = {
@@ -47,18 +48,25 @@ function discoveryIndex() {
       .split(' ')
       .filter(Boolean)
       .map((t) => t.replace(/ies$/, 'y').replace(/s$/, ''))
-  const goal = pin()
+  const goal = pin(),
+    returnTo = session.focusTech
   const pinned =
     goal == null
       ? ''
       : btn(
           'node:' + goal,
-          ic('flag', 18) + '<strong>' + G.tech[goal][0] + '<small>' + quote(goal).line + '</small></strong>',
+          ic('flag', 18) +
+            '<strong>' +
+            G.tech[goal][0] +
+            '<small>' +
+            quote(goal, graph, income).line +
+            '</small></strong>',
           'wide trackGoal'
         )
-  const tracks = labels
-    .map((label, g) => {
-      const route = G.tech.map((_, i) => i).filter((i) => i % 4 === g && i < limit)
+  const tracks = graph.roots
+    .map((g) => {
+      const label = labels[g] || G.tech[g][0]
+      const route = graph.ids.filter((i) => subject(graph, i) === g)
       return (
         '<section><h3>' +
         label +
@@ -85,29 +93,34 @@ function discoveryIndex() {
                   : i >= 16 && i < 20 && !G.chartered(session.game, session.player)
                     ? 'Grow a Town'
                     : FirstPlay.learn(i)
-            const path = quote(i)
+            const path = quote(i, graph, income)
             const priceText = done ? 'Learned' : off ? 'Tradition closed' : path.line
-            const terms = norm([name, purpose[i], desc, tags[i] || '', label].join(' ')).join(' ')
+            const crew = G.unlock.indexOf(i)
+            const recruit = crew < 0 ? '' : 'train recruit ' + G.roles[crew][0]
+            const caption = crew < 0 ? name : name + ' · ' + G.roles[crew][0]
+            const terms = norm(
+              [name, purpose[i] || name, desc, tags[i] || '', label, recruit].join(' ')
+            ).join(' ')
             return btn(
               'node:' + i,
               ic(icon, 22) +
                 '<strong>' +
-                purpose[i] +
+                (purpose[i] || name) +
                 '<small class="sub">' +
-                name +
+                caption +
                 ' · ' +
                 priceText +
                 '</small></strong>' +
-                ic(done ? 'check' : 'next', 17),
+                ic(done ? 'check' : 'info', 17),
               'row',
               'data-tech="' +
                 i +
                 '" data-text="' +
                 terms +
                 '" aria-label="' +
-                purpose[i] +
+                (purpose[i] || name) +
                 ' · ' +
-                name +
+                caption +
                 ' · ' +
                 priceText +
                 ' · ' +
@@ -133,12 +146,12 @@ function discoveryIndex() {
       '</div><p class="estimate">Pick a goal. The price includes all the steps to get there.</p><div id="entries">' +
       tracks +
       '</div><p id="noMatch" hidden>Try a shorter word, like heal, farm or ship.</p>' +
-      btn('research', 'Back to map', 'wide')
+      btn('node:' + returnTo, 'Back to ' + G.tech[returnTo][0], 'wide')
   )
   const seek = $('seek')
   if (matchMedia('(pointer:fine)').matches) seek.focus({ preventScroll: true })
   const allRows = [...$('entries').querySelectorAll('button')]
-  // A goal is ordered by what a player can do, not the clockwise order of the graph.
+  // Keep goal results in the order of the actions a player can take.
   // Keep the same controls for keyboard navigation, including the complete list.
   const parent = allRows.map((el) => el.parentElement)
   let topic = -1

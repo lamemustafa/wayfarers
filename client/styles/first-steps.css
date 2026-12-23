@@ -35,7 +35,7 @@
 .learning #panel[data-kind=tree] .band #practiceGuide{border-radius:0}
 .learning #panel[data-kind=tree] .study{padding-block:10px}
 .learning #panel .teachThis,.learning #deck .teachThis{outline:3px solid #007c5d!important;outline-offset:2px;box-shadow:0 0 0 7px #fff1a7!important;z-index:2;position:relative;scroll-margin:106px 0 14px}
-.learning #panel .reserve .teachThis{outline-color:#fff7cf!important;outline-offset:0;box-shadow:none!important}
+.learning #panel .atlasTools .teachThis{outline-color:#fff7cf!important;outline-offset:0;box-shadow:none!important}
 .learning #practiceTarget{position:fixed;min-width:0;width:64px;height:64px;transform:translate(-50%,-50%);z-index:52;border:3px solid #fff6b7;border-radius:50%;background:transparent;box-shadow:0 0 0 3px #0a4f41,inset 0 0 0 2px #11453a,0 0 0 8px #ffe6955a;outline:none;padding:0}
 .learning #practiceTarget:after{content:"";position:absolute;left:50%;top:-21px;transform:translateX(-50%) rotate(45deg);width:13px;height:13px;border:2px solid #123d35;border-top:0;border-left:0;background:#ffe280}
 .learning #practiceTarget:focus-visible{outline:2px dotted white;outline-offset:5px}

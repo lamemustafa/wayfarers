@@ -365,13 +365,16 @@ const Coast = (() => {
       return old
     return box(Math.max(0, x0 - pad), Math.max(0, y0 - pad), Math.min(sw, x1 + pad), Math.min(sh, y1 + pad))
   }
+  // These surfaces are painted, then composited onto the map. Asking for a
+  // read-optimized context makes WebKit stall on each new camera window.
+  // Only the separate tide mask above actually needs CPU pixel access.
   function base(a, w, v) {
     const t = records.get(a),
       f = frame(w, v, t.sw, t.sh, t.box)
     if (f && t.box !== f) {
       if (a.width !== f.r - f.x) a.width = f.r - f.x
       if (a.height !== f.b - f.y) a.height = f.b - f.y
-      const d = a.getContext('2d', { alpha: false, willReadFrequently: true })
+      const d = a.getContext('2d', { alpha: false })
       d.reset()
       d.setTransform(t.sw / w.width, 0, 0, t.sh / w.height, -f.x, -f.y)
       surface(w, t.m, d, [f.l, f.t, f.w, f.h], t.z)
@@ -386,7 +389,7 @@ const Coast = (() => {
     const out = document.createElement('canvas')
     out.width = t.sw
     out.height = t.sh
-    const d = out.getContext('2d', { alpha: false, willReadFrequently: true })
+    const d = out.getContext('2d', { alpha: false })
     d.scale(t.sw / w.width, t.sh / w.height)
     surface(w, t.m, d, [0, 0, w.width, w.height], t.z)
     return out
@@ -463,12 +466,16 @@ const Coast = (() => {
       height,
     }
   }
+  // Where prioritized tasks are available, rasterize the speculative close-up
+  // in small readback batches. On the timer fallback keep the plate on the
+  // compositor: a readback there stalls both input and the next paint.
+  const batched = typeof globalThis.scheduler?.postTask === 'function'
   function beginPlate(a, t, w, places, g, reuse) {
     const { signature, code, ox, oy, ow, oh, sx, sy, bx, by, tw, th, dx, dy, dw, dh, zoom } = g
     const tile = reuse || (t.brush ??= document.createElement('canvas'))
     if (tile.width !== tw) tile.width = tw
     if (tile.height !== th) tile.height = th
-    const d = tile.getContext('2d', { alpha: false, willReadFrequently: true })
+    const d = tile.getContext('2d', { alpha: false, willReadFrequently: batched })
     d.reset()
     d.setTransform(sx, 0, 0, sy, -ox * sx - bx, -oy * sy - by)
     function* draw() {
@@ -515,12 +522,9 @@ const Coast = (() => {
         const until = performance.now() + 7
         do {
           let done = false
-          // Keep small strokes together. Every forced read synchronizes the
-          // canvas, so commit a group of strokes in one batch.
+          // Never present an unfinished plate.
           for (let n = 0; n < 3 && !done; n++) done = job.task.next().done
-          // Flush the small batch here. Canvas otherwise defers the whole plate
-          // until drawImage on the input frame. All pixels are generated locally.
-          job.d.getImageData(0, 0, 1, 1).data.buffer.transfer?.(0)
+          if (batched) job.d.getImageData(0, 0, 1, 1).data.buffer.transfer?.(0)
           if (done) return
         } while (performance.now() < until)
         schedule()
@@ -529,7 +533,7 @@ const Coast = (() => {
       }
     }
     function schedule() {
-      if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(step, { priority: 'user-visible' })
+      if (batched) globalThis.scheduler.postTask(step, { priority: 'user-visible' })
       else job.timer = setTimeout(step, 0)
     }
     schedule()

@@ -383,7 +383,7 @@ const Guide = (() => {
       pick = '[data-op^="previewGo:"]'
     }
     if (kind === 'tree' && m === 3) {
-      tip = 'Drag to explore. Learn pays with Insight. Choose once per round.'
+      tip = 'Tap an island to see what changes. Learn spends Insight once a round.'
       pick = '[data-op^="study:"]'
     }
     if (kind === 'towns' && m === 4) {

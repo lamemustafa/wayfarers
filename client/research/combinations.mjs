@@ -8,7 +8,7 @@ function stationName(t) {
   return '<blockquote class="hand">' + Fieldbook.towns[cl][t.lvl] + '</blockquote>'
 }
 function comboNote(j) {
-  const [next, text] = Fieldbook.pair[j]
+  const [next, text] = Fieldbook.pair[j] || []
   if (session.game.style !== 'dominion' || (!next && next !== 0)) return ''
   const oath = G.oath(session.game, session.player),
     closed = next >= 16 && next < 24 && oath != null && oath !== 16 + (next % 4)
@@ -20,11 +20,7 @@ function comboNote(j) {
     '</summary><p>' +
     text +
     '</p>' +
-    btn(
-      'node:' + next,
-      (G.has(session.game, session.player, next) ? 'Known · ' : 'View ') + link + ' ' + ic('next', 16),
-      'key'
-    ) +
+    btn('node:' + next, (G.has(session.game, session.player, next) ? 'Known · ' : 'View ') + link, 'key') +
     '</details>'
   )
 }

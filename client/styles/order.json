@@ -22,5 +22,7 @@
   "battle.css",
   "tribes.css",
   "guide.css",
-  "standings.css"
+  "standings.css",
+  "discoveries.css",
+  "field-orders.css"
 ]

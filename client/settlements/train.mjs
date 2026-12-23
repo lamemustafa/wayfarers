@@ -36,11 +36,11 @@ const rolesHelp = [
 ]
 function train(pref) {
   const info = [
-    'Explore. Move 2 tiles, or 3 with Trails.',
+    'Explore up to ' + (G.has(session.game, session.player, 3) ? 3 : 2) + ' tiles per move.',
     guardText(),
     'Shoot up to 2 tiles. Deal 2 more damage to Guards. Cannot take a town.',
     'Carry a Guard by sea. Land to take a town.',
-    'Take 1 extra resource on land. Caravans lets you move 2 tiles.',
+    'Take 1 extra resource on land.' + (G.has(session.game, session.player, 6) ? ' Move up to 2 tiles.' : ''),
     'Stop Riders and Runners. Hit them for 3 more. Hit back for 2.',
     'Shoot a wall for 6 from up to 3 tiles away. Stay still to shoot until you learn War train.',
     'See 4 tiles away. Run 2 steps and strike. Hit Bows and Throwers for 2 more.',
@@ -48,10 +48,29 @@ function train(pref) {
     'Shoot up to 3 tiles. Hit ships and walls for 2 more. Stop trade at the next port. Cannot land.',
   ]
   if (planning && session.room) return Sail.school(seat(), info, pref)
+  const cap = G.cap(session.game, session.player),
+    used = G.regular(session.game, session.player)
+  const offer = (a) => {
+    const name = G.roles[a.v][0],
+      can = G.afford(session.game, a),
+      price = costText(a) || 'Free'
+    const note = [
+      a.slip ? 'Second launch beside your ship. Price includes 1 extra Log.' : '',
+      a.boon ? a.boon + ' · ' + giftBrief[G.clan(session.game, session.player)] : '',
+      a.ration ? 'Farm saves 1 Log' : '',
+      a.barter ? 'Emergency trade at 3 for 1' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    const id = 'crewCost' + a.v
+    return `<section class="hireChoice">${pic(roleArt(session.player, a.v))}<div><strong>${name}</strong><span>${info[a.v]}</span>${note ? '<small>' + note + '</small>' : ''}</div>
+    <div class="hireLine"><b id="${id}">${price.replace(/(\d) /g, '$1&nbsp;')}</b>${btn('hire:' + a.v, can ? 'Train ' + name : 'Need ' + short(a), can ? 'main' : 'shortage', 'aria-describedby="' + id + '"')}</div></section>`
+  }
   show(
     'train',
     'Train at ' + seat().name,
-    `<div class="sum">${G.regular(session.game, session.player)}/${G.cap(session.game, session.player)} beds used · ${session.game.style === 'dominion' ? muster() + ' · ' : ''}Ready next turn</div><p class="trainingHint">Tap a crew to train it now. Pay once. It can move and attack on your next turn.</p>` +
+    `<div class="hireLimits"><b>${Math.max(0, cap - used)} of ${cap} beds free</b>${session.game.style === 'dominion' ? '<span>' + muster() + '</span>' : ''}</div>
+    <p class="trainingHint">New crews can act in round ${session.game.round + 1}.</p>` +
       (v.opts[0]?.replacement
         ? '<div class="reinforce"><b>' +
           (v.opts[0].extra ? 'Second order · ' : '') +
@@ -66,29 +85,8 @@ function train(pref) {
         : '') +
       v.opts
         .filter((a) => a.k === 'train')
-        .map((a) =>
-          btn(
-            'hire:' + a.v,
-            `${pic(roleArt(session.player, a.v))}<strong>${G.roles[a.v][0]}<small class="sub">${a.slip ? 'Second launch · 1 extra Log included. Beside the new ship.' : info[a.v]}${a.boon ? '<br><b class="tradePerk">' + a.boon + ' · ' + giftBrief[G.clan(session.game, session.player)] + '</b>' : ''}${a.ration ? ' · Farm saves 1 log' : ''}${a.barter ? ' · Emergency trade at 3 for 1' : ''}</small></strong><small class="hirePrice">${G.afford(session.game, a) ? (costText(a) ? 'Pay ' + costText(a) : 'Free') : 'Cost ' + costText(a) + '<br>Need ' + short(a)}</small>`,
-            'row'
-          )
-        )
+        .map(offer)
         .join('') +
-      (session.game.style === 'dominion'
-        ? '<details><summary>Unlock more troops</summary>' +
-          G.unlock
-            .map((j, k) =>
-              j == null
-                ? ''
-                : btn(
-                    'node:' + j,
-                    G.roles[k][0] + ' · ' + G.tech[j][0] + (k === 9 || k === 3 ? ' + port' : ''),
-                    'wide'
-                  )
-            )
-            .join('') +
-          '</details>'
-        : '') +
       (seat().port >= 0 ? btn('fleet', 'Port busy? Check fleet', 'wide') : '') +
       btn('manage', 'Town details', 'wide')
   )

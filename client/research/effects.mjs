@@ -101,6 +101,7 @@ const questions = [
   ['Ships', [0, 4, 8, 12, 16, 20, 24, 28, 32, 36]],
   ['Towns', [2, 6, 18, 22, 26, 30, 33, 34, 38]],
   ['Ore', [1, 9]],
+  ['Train', [...new Set(G.unlock.filter((k) => k != null))]],
 ]
 function discoveryBenefit(j, future) {
   const cl = G.clan(session.game, session.player),
@@ -279,7 +280,7 @@ function discoveryBenefit(j, future) {
       'Move another crew next to the enemy before the Bow fires. A temporary town watch does not count.',
     ],
   ]
-  const [change, how] = lines[j]
+  const [change, how] = lines[j] || [G.tech[j][3], 'Check the connected discoveries for unlocks.']
   return { change, how }
 }
 

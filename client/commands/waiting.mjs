@@ -52,7 +52,6 @@ export function handleWaiting({ code, k, b, j }) {
         'previewGo',
         'localTrain',
         'park',
-        'checkStep',
         'explore',
         'aim',
         'wind',

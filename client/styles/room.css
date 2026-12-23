@@ -1,5 +1,4 @@
 /* Checked moves and private room links use the existing deck and dialog. */
-#deck #card .actions button.inspectMove{background:#fdf8e7;color:#154642;border-color:#96a89a}
 #deck nav #next span{display:block;white-space:nowrap;font-size:13px}
 @media(max-width:370px){#deck nav #next span{font-size:11.5px;letter-spacing:-.025em}}
 #panel .afterMove{border-left:4px solid #26705e;padding:8px 10px;margin:8px 0;background:#e3efdc;color:#153f39;font-weight:680}
@@ -28,14 +27,9 @@
 
 
 #deck nav #end.waitingSeat{background:#e3ede4;opacity:1;color:#36594f;border-color:#9aafa5;box-shadow:none}
-#deck #card[data-orders] .actions.three:has(.selectOther){grid-template-columns:1.18fr 1fr 1fr}
-#deck #card[data-orders] .actions.three:has(.selectOther) button{padding-inline:2px}
-#deck #card[data-orders] .actions .selectOther{color:#164745;background:#f8f1de}
 #panel .study .payStudy{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;row-gap:2px;line-height:1.2;padding:9px 5px}
 #panel .study .payStudy small{font-weight:650;font-size:13px;color:#fff1bc;white-space:nowrap}
 #panel .wifiShare .seatLink:first-of-type label{color:#446254}
-@media(max-width:380px){#deck #card[data-orders] .actions.three:has(.selectOther) button{font-size:12px}
- #deck #card[data-orders]:has(.selectOther) .detail small{font-size:11.5px}}
 
 
 #panel .reserve .allTech{min-height:44px}

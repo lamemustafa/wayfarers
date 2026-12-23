@@ -37,9 +37,8 @@ document.addEventListener(
   true
 )
 board.addEventListener('contextmenu', (e) => e.preventDefault())
-function mid() {
-  const r = rect(),
-    a = [...pointers.values()],
+function mid(r) {
+  const a = [...pointers.values()],
     f = a[0],
     g = a[1] || f
   return [
@@ -87,10 +86,13 @@ board.addEventListener('pointermove', (e) => {
     v.panning = false
     repaint()
   }, 155)
-  const [x, y, d] = mid()
+  // A single-pointer pan needs only deltas. Do not make the browser
+  // synchronously resolve layout twice for every mouse or touch event.
+  const bounds = pointers.size > 1 ? rect() : null
+  const [x, y, d] = bounds ? mid(bounds) : [old.x, old.y, 0]
   old.x = e.clientX
   old.y = e.clientY
-  const [a, b, l] = mid()
+  const [a, b, l] = bounds ? mid(bounds) : [old.x, old.y, 0]
   v.cam.fit = false
   v.cam.x += (x - a) / v.cam.z
   v.cam.y += (y - b) / v.cam.z

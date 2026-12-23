@@ -2,25 +2,26 @@ import { Optics } from './optics.mjs'
 
 import Sea from '../../server/app/world.cjs'
 
-/* The discovery sea. Render once per map size, with the same miniatures as the coast. */
+/* The discovery sea. Paint only the local routes, at the positions of the interactive models. */
 const AtlasSea = (() => {
-  let cache
-  function chart(d, points) {
-    if (cache?.width === d * 1.5) return cache
-    const c = document.createElement('canvas')
-    cache = c
-    c.width = c.height = d * 1.5
+  function chart(c, width, height, points) {
+    const d = Math.max(width, height),
+      r = d / 2
     const x = c.getContext('2d'),
-      r = d / 2,
       rand = Sea.rng(14915),
       turn = Math.PI * 2
-    x.scale(1.5, 1.5)
-    const sea = x.createRadialGradient(r, r, 12, r, r, r * 1.25)
+    const scale = Math.min(2, window.devicePixelRatio || 1)
+    const cols = Math.round(width * scale),
+      rows = Math.round(height * scale)
+    if (c.width !== cols) c.width = cols
+    if (c.height !== rows) c.height = rows
+    x.setTransform(cols / width, 0, 0, rows / height, 0, 0)
+    const sea = x.createRadialGradient(width / 2, height / 2, 12, width / 2, height / 2, r * 1.16)
     sea.addColorStop(0, '#107d8b')
     sea.addColorStop(0.58, '#12647b')
     sea.addColorStop(1, '#0f485f')
     x.fillStyle = sea
-    x.fillRect(0, 0, d, d)
+    x.fillRect(0, 0, width, height)
     const wash = (a, b, z, color) => {
       const f = x.createRadialGradient(a, b, 2, a, b, z)
       f.addColorStop(0, color)
@@ -28,12 +29,12 @@ const AtlasSea = (() => {
       x.fillStyle = f
       x.fillRect(a - z, b - z, z * 2, z * 2)
     }
-    for (let i = 0; i < 128; i++)
-      wash(rand() * d, rand() * d, 90 + rand() * 190, i % 3 ? '#138d913b' : '#1336503a')
+    for (let i = 0; i < 25; i++)
+      wash(rand() * width, rand() * height, 90 + rand() * 190, i % 3 ? '#138d913b' : '#1336503a')
     x.lineCap = 'round'
-    for (let i = 0; i < 5000; i++) {
-      const a = rand() * d,
-        b = rand() * d,
+    for (let i = 0; i < (width * height) / 420; i++) {
+      const a = rand() * width,
+        b = rand() * height,
         z = rand() * 9 + 1
       x.beginPath()
       x.moveTo(a, b)
@@ -47,24 +48,23 @@ const AtlasSea = (() => {
       x.strokeStyle = m % 2 ? '#c2f2e928' : '#cbfae544'
       x.lineWidth = 1
       x.beginPath()
-      x.moveTo(r, r)
-      x.lineTo(r + Math.cos(a) * d, r + Math.sin(a) * d)
+      x.moveTo(width / 2, height / 2)
+      x.lineTo(width / 2 + Math.cos(a) * d, height / 2 + Math.sin(a) * d)
       x.stroke()
     }
-    for (const z of [61, 207, 368, 540, 704]) {
+    for (const z of [80, 175, 295, 433]) {
       x.setLineDash([2, 6])
       x.beginPath()
-      x.arc(r, r, z, 0, turn)
+      x.arc(width / 2, height / 2, z, 0, turn)
       x.lineWidth = 1.2
       x.strokeStyle = '#c3fddd60'
       x.stroke()
       x.setLineDash([])
     }
-    function island(a, b, i) {
-      const angle = rand() * turn,
-        sz = i > 3 ? 1 : 1.13
+    function island(a, b, i, sz) {
+      const angle = rand() * turn
       x.save()
-      x.translate(a, b + 8)
+      x.translate(a, b)
       x.scale(sz, sz)
       const outline = (delta, offset, color, stroke, width = 1) => {
         x.beginPath()
@@ -113,40 +113,25 @@ const AtlasSea = (() => {
       Optics.badge(x, model, i % 2 ? -56 : 12, -33, 44, 44)
       x.restore()
     }
-    points.forEach(([a, b], i) => island(a, b, i))
-    x.save()
-    x.translate(r, r)
-    const circ = (n, col, fill, lw) => {
+    const focus = points.find((p) => p.focus)
+    if (!focus) return
+    for (const p of points) {
+      if (!p.connected) continue
+      const [a, b] = p.y < focus.y ? [p, focus] : [focus, p]
+      const mid = (a.y + b.y) / 2
       x.beginPath()
-      x.arc(0, 0, n, 0, turn)
-      x.fillStyle = fill
-      x.fill()
-      x.strokeStyle = col
-      x.lineWidth = lw
+      x.moveTo(a.x, a.y)
+      x.bezierCurveTo(a.x, mid + 10, b.x, mid - 10, b.x, b.y)
+      x.lineWidth = 5
+      x.strokeStyle = '#063d5080'
       x.stroke()
+      x.setLineDash(b.done ? [] : [5, 6])
+      x.lineWidth = 2.6
+      x.strokeStyle = b.done ? '#8cebd4' : p.parent ? '#ffdc86' : '#ffefb8'
+      x.stroke()
+      x.setLineDash([])
     }
-    circ(42, '#ecde9f', '#083f4b', 1.4)
-    circ(35, '#e7bb68', '#13535e', 0.8)
-    for (let k = 0; k < 32; k++) {
-      x.fillStyle = '#f3d589'
-      x.fillRect(-0.65, -40, 1.3, k % 4 ? 2 : 4)
-      x.rotate(turn / 32)
-    }
-    for (let k = 0; k < 8; k++) {
-      let z = k % 2 ? 18 : 32
-      for (const sign of [-1, 1]) {
-        x.fillStyle = sign === 1 ? '#fff1be' : '#e79438'
-        x.beginPath()
-        x.moveTo(0, 0)
-        x.lineTo(0, -z)
-        x.lineTo(6 * sign, -6)
-        x.closePath()
-        x.fill()
-      }
-      x.rotate(turn / 8)
-    }
-    circ(5, '#f8d38e', '#19545b', 2)
-    x.restore()
+    for (const p of points) island(p.x, p.y, p.group, p.size / 100)
     return c
   }
   return { chart }

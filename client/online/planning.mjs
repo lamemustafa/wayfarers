@@ -88,7 +88,11 @@ const Sail = (() => {
       at = (k) => opts.find((a) => a.k === 'train' && a.v === k),
       tech = (k) => G.unlock[k],
       locked = (k) => tech(k) != null && !G.has(session.game, session.player, tech(k))
-    const roles = [4, 0, 1, 2, 8, 5, 6, 7, 3, 9].filter((k) => session.game.style === 'dominion' || k < 5)
+    const roles = [4, 0, 1, 2, 8, 5, 6, 7, 3, 9].filter(
+      (k) =>
+        (session.game.style === 'dominion' || k < 5) &&
+        (k === pref || (!locked(k) && (!sea(k) || t.port >= 0)))
+    )
     const k = roles.includes(pref)
       ? pref
       : (opts.find((a) => G.afford(session.game, a))?.v ?? opts[0]?.v ?? 4)
@@ -239,30 +243,6 @@ const Sail = (() => {
           'wide main'
         )
       : ''
-  }
-  function steps(chain) {
-    const head = chain[0],
-      cost = G.price(session.game, session.player, head)
-    return (
-      btn(
-        'node:' + head,
-        'First, ' + G.tech[head][0] + ' · ' + cost + ' Insight ' + ic('next', 16),
-        'wide main firstStep'
-      ) +
-      '<div class="stepStrip">' +
-      chain
-        .slice(1)
-        .map((n) =>
-          btn(
-            'node:' + n,
-            G.tech[n][0] + ' ' + G.price(session.game, session.player, n),
-            '',
-            'aria-label="' + G.tech[n][0] + ', ' + G.price(session.game, session.player, n) + ' Insight"'
-          )
-        )
-        .join('<span>›</span>') +
-      '</div>'
-    )
   }
   function supplies() {
     return (
@@ -703,7 +683,7 @@ const Sail = (() => {
     )
   }
 
-  return { plan, detail, goal, school, steps, learned, supplies, review, run, enabled, actor }
+  return { plan, detail, goal, school, learned, supplies, review, run, enabled, actor }
 })()
 
 export { Sail }
