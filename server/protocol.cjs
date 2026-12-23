@@ -1,0 +1,134 @@
+'use strict'
+const E=require('./app/engine.cjs'),G=E.G,Stand=require('./stands.cjs')
+const valid=c=>c&&[0,2,3,5].includes(c.quiet)&&[0,45,90,180].includes(c.pace)
+const empty=()=>({plans:{},drafts:{},deadlines:{},extended:{},expired:{},offers:{},decisions:{}})
+function open(t,s,now){
+ if(!valid(t.policy))throw Error('Invalid room rules')
+ s.quiet=t.policy.quiet;s.pacts={}
+ return {...t,s:E.open(s),version:t.version+1,seq:1,updated:now,report:[],cool:{},...empty()}
+}
+function know(s,p,q){return p!==q&&s.sides[q]&&!s.sides[q].dead&&s.sides[p].met[q]&&s.sides[q].met[p]}
+function counterparty(t,p){
+ const s=t.s
+ if(s.sides[p].dead)return []
+ const items=[]
+ for(let q=0;q<s.count;q++){
+  if(!know(s,p,q))continue
+  const k=G.pairKey(p,q),deal=s.pacts[k]
+  items.push({p:q,bot:q>=s.humans,blockedUntil:t.cool[k]||0,
+   deal:deal?.until>=s.round?deal:undefined,
+   offer:t.offers[k],decision:t.decisions[k]})
+ }
+ return items
+}
+function accept(t,p,q){
+ const s=t.s,k=G.pairKey(p,q)
+ s.pacts[k]={from:s.round+1,until:s.round+2}
+ delete t.offers[k];t.cool[k]=s.round+3
+}
+function diplomacy(t,p,x){
+ const {s}=t,q=x.other
+ if(!Number.isInteger(q)||!know(s,p,q)||s.sides[p].dead||s.round<s.quiet)return false
+ const k=G.pairKey(p,q)
+ if(t.cool[k]>=s.round)return false
+ if(x.action==='offer'){
+  if(t.offers[k]!=null)return false
+  if(q<s.humans)t.offers[k]=p
+  else{
+   // A captain with a credible immediate breach declines. No use of hidden troops or plans.
+   const visible=G.sight(s,q),threat=G.mine(s,p).some(town=>visible.has(town.at)&&town.wall<=4&&
+    G.army(s,q).some(u=>G.W(s).dist(u.at,town.at)<=2&&G.melee(u.r)))
+   if(threat){t.decisions[k]='declined';t.cool[k]=s.round+1}
+   else accept(t,p,q)
+  }
+ }else if(x.action==='accept'&&t.offers[k]===q)accept(t,p,q)
+ else if(x.action==='decline'&&t.offers[k]===q||x.action==='withdraw'&&t.offers[k]===p){
+  t.decisions[k]=x.action==='decline'?'declined':'withdrawn';delete t.offers[k];t.cool[k]=s.round
+ }else return false
+ return true
+}
+function groups(s,p,g){
+ if(!Array.isArray(g)||g.length>1024||g.some(list=>!Array.isArray(list)||!list.length||list.length>1024))return
+ try{
+  const orders=E.compile(s,p,g.flat()).map(o=>o.req)
+  let pos=0;return g.map(list=>orders.slice(pos,pos+=list.length))
+ }catch{return}
+}
+function finish(t,now){
+ if(!E.people(t.s).every(p=>t.plans[p]))return
+ const r=E.resolve(t.s,t.plans)
+ for(let p=0;p<t.s.humans;p++){
+  r.report[p].timedOut=!!t.expired[p]
+  if(t.expired[p])r.report[p].notes.unshift('Time ran out. Used the last saved plan.')
+  if(t.s.round===t.s.quiet)r.report[p].notes.push('Opening truce over. Check the map before you move.')
+  for(const item of counterparty(t,p)){
+   if(item.offer!=null)r.report[p].notes.push('An unanswered offer expired.')
+   if(item.deal?.until===t.s.round)r.report[p].notes.push(G.peoples[G.clan(t.s,item.p)][0]+' truce ended.')
+  }
+ }
+ if(r.s.winner===null&&!E.people(r.s).length){r.s.winner=-1;r.s.reason='noHumans'}
+ const archive=Stand.capture(t,r)
+ Object.assign(t,empty(),archive,r,{version:t.version+1,updated:now})
+}
+// A request only settles one expired round. No unattended chain of idle turns.
+function request(input,p,x,store,now){
+ if(p<0)return x.op==='look'?{stage:'live',seat:-1}:undefined
+ if(input.s.sides[p].dead){
+  return ['look','read','watch','status','draft','end','parley','extend'].includes(x.op)?Stand.screen(input,p,x):undefined
+ }
+ const read=['look','read','status'].includes(x.op)
+ if(!read&&!['draft','end','extend','parley'].includes(x.op))return
+ let t=input
+ const change=()=>{
+  if(t!==input)return
+  t={...t,updated:now,seq:t.seq+1,plans:{...t.plans},drafts:{...t.drafts},deadlines:{...t.deadlines},
+   extended:{...t.extended},expired:{...t.expired},cool:{...t.cool},offers:{...t.offers},decisions:{...t.decisions}}
+ }
+ const save=()=>{if(t!==input)store(t)}
+ if(t.s.winner===null)for(const i of E.people(t.s)){
+  if(!t.plans[i]&&t.deadlines[i]&&now>=t.deadlines[i]){
+   change();t.plans[i]=t.drafts[i]?.flat()||[];t.expired[i]=true
+  }
+ }
+ if(t!==input)finish(t,now)
+ if(t.s.sides[p].dead){save();return Stand.screen(t,p,x)}
+ const eligible=x.version===t.version&&!t.s.sides[p].dead&&t.s.winner===null
+ const active=eligible&&!t.plans[p]
+ if(!read&&eligible){
+  if(x.op==='parley'){
+   change();t.s={...t.s,pacts:{...t.s.pacts}}
+   if(!diplomacy(t,p,x)){save();return}
+  }else if(active&&x.op==='extend'){
+   if(!t.deadlines[p]||t.extended[p]){save();return}
+   change();t.deadlines[p]+=45000;t.extended[p]=true
+  }else if(active&&x.op==='draft'){
+   const g=groups(t.s,p,x.groups)
+   if(!g||!Stand.includes(t.drafts[p],g.flat())){save();return}
+   change();t.drafts[p]=g
+  }else if(active&&x.op==='end'){
+   if(!Array.isArray(x.moves)){save();return}
+   let orders
+   try{orders=E.compile(t.s,p,x.moves).map(o=>o.req)}catch{save();return}
+   if(!Stand.includes(t.drafts[p],orders)){save();return}
+   change();const first=!Object.keys(t.plans).length
+   t.plans[p]=orders
+   if(first&&t.policy.pace)for(const i of E.people(t.s)){
+    if(i!==p)t.deadlines[i]=now+1000*(t.policy.pace+Math.min(45,Math.floor((t.s.round-1)/6)*15))
+   }
+   finish(t,now)
+  }
+ }
+ save()
+ if(t.s.sides[p].dead)return Stand.screen(t,p,x)
+ const locked=!!t.plans[p]||t.s.sides[p].dead
+ const status={seq:t.seq,seat:p,version:t.version,total:E.people(t.s).length,sealed:Object.keys(t.plans).length,
+  policy:t.policy,locked,now,deadline:locked?0:t.deadlines[p]||0,extended:!!t.extended[p],neighbors:counterparty(t,p)}
+ if(['status','read','draft','parley','extend'].includes(x.op)&&x.version===t.version&&
+    (x.locked??false)===locked)return {...status,same:true}
+ if(t.s.winner!==null&&!t.report[p]?.table){
+  const table=require('./points.cjs').finish(G,t.s,t.merits)
+  return {...status,stage:'live',s:{...t.s,turn:p},report:{...t.report[p],table},draft:[]}
+ }
+ return {...status,stage:'live',s:{...t.s,turn:p},report:t.report[p]||null,draft:locked?[]:t.drafts[p]||[]}
+}
+module.exports={open,request,valid}

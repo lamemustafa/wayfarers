@@ -1,0 +1,9 @@
+.DS_Store
+.games/
+.env*
+*.log
+node_modules/
+worker.js
+dist/
+.openai/
+.wrangler/

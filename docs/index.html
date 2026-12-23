@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Wayfarers · Play online</title>
+<meta name="description" content="Build a coast of your own. A turn-based strategy game for one to four players. Send friends a room link or play against bots.">
+<link rel="icon" href="source/assets/roots0.webp">
+<style>
+*{box-sizing:border-box}html{background:#072e32;color:#fff8de;font:16px/1.42 'Avenir Next','Trebuchet MS',system-ui,sans-serif;color-scheme:dark}body{margin:0}main{isolation:isolate;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vh,86px) 7vw;position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;z-index:-2;background:url("source/assets/skyroad.webp") center center/cover no-repeat}
+main:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#072e32 0%,#072e32ee 14%,#072e32bd 32%,#072e3200 64%),linear-gradient(0deg,#0425278f,transparent 20%);z-index:-1}
+h1{font:900 clamp(4.3rem,7vw,6rem)/1 Georgia,serif;letter-spacing:-.04em;margin:.09em 0 .18em;text-shadow:0 4px 0 #062b2c70}header{display:flex;align-items:center;gap:.65em;color:#ffda7e;font-size:.89rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+svg{width:28px;height:28px;flex:none;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 1.55rem;font-weight:500;font-size:1.07rem;max-width:335px;text-wrap:pretty}
+nav{display:grid;gap:13px;width:min(368px,100%)}a{color:inherit;text-underline-offset:4px}
+nav a,summary,.recent a{display:flex;align-items:center;gap:16px;padding:14px 21px;border-radius:17px;min-height:70px;text-decoration:none;font-weight:800;background:#fff6de;color:#143c3a;box-shadow:0 4px #bfa975;transition:transform .15s;cursor:pointer}
+nav a:first-child{background:#ffcf60;color:#41290c;box-shadow:0 4px #b97123}
+nav a:hover,summary:hover,.recent a:hover{transform:translateY(-2px)}nav a:active{transform:translateY(2px)}a:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:6px}
+nav span{display:grid;font-size:1.19rem;line-height:1.18}small{font-size:.9rem;font-weight:550;opacity:.91;margin-top:4px}
+nav a:nth-child(3),summary{box-shadow:none;background:#103f42eb;border:1px solid #7ba29a;color:#fff6de}
+details{width:min(368px,100%);margin-top:14px}summary{min-height:48px;padding:11px 15px}summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;font-size:1.2rem}details[open] summary:after{content:'−'}
+.recent a{margin-top:9px;padding:10px 15px;min-height:50px;border-radius:12px;box-shadow:none}.recent img{width:42px;height:42px;object-fit:contain}.recent small{display:block}
+footer{margin:1.45rem 0 0;font-size:.91rem;color:#eff4dd;display:flex;gap:1.5em;align-items:center}footer a{padding:8px 0}footer a:hover{color:white}
+@media(min-width:901px){.scene{left:17%;background-position:55% 45%;mask-image:linear-gradient(90deg,transparent,black 35%)}}
+@media(max-width:900px){main{justify-content:flex-end;align-items:center;padding:clamp(168px,34svh,440px) 18px max(15px,env(safe-area-inset-bottom));text-align:center}.scene{bottom:auto;top:0;height:clamp(302px,55svh,630px);background-position:center 43%}main:before{height:clamp(302px,55svh,630px);background:linear-gradient(0deg,#072e32 0%,#072e32de 19%,transparent 55%)}h1{font-size:clamp(3.05rem,13.5vw,5rem)}header{font-size:.79rem;letter-spacing:.08em;text-shadow:0 1px 4px #00272c}header svg{width:22px;height:22px}p{font-size:1rem;margin-bottom:1.2rem;max-width:310px}nav,.recent{text-align:left}nav{gap:12px}nav a{padding:12px 18px;min-height:64px}nav span{font-size:1.1rem}footer{margin-top:1rem}}
+@media(max-height:670px) and (max-width:900px){main{padding-top:167px}.scene,main:before{height:310px}header{display:none}nav a{padding:10px 14px;min-height:60px}footer{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){nav a,summary{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="scene" aria-hidden="true"></div>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 1v4m0 22v4M1 16h4m22 0h4M22 9l-4 9-9 5 5-10z"/></svg>Turn-based strategy · 1–4 players</header>
+<h1>Wayfarers</h1>
+<p>Settle the islands, build a fleet and capture the last rival capital.</p>
+<nav aria-label="Choose how to play">
+<a id="host" href="game.html#host"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24q4 4 8 0 5 4 10 0 4 4 8 0M5 18h22l-4 6H9zM15 18V3L5 15h10m4-9 7 9h-7z"/></svg><span>Host a game<small>Invite friends by link and add bots</small></span></a>
+<a href="game.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 29V4c7-6 11 5 20 0v14c-9 5-14-6-20 0M3 29h9"/></svg><span id="solo">Play solo<small>Explore and battle against bots</small></span></a>
+<a href="game.html?pass"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="11" r="4"/><circle cx="23" cy="11" r="4"/><path d="M2 25a8 8 0 0 1 16 0zm17-7a8 8 0 0 1 11 7h-8"/></svg><span id="pass">Pass &amp; play<small>Take turns on one device</small></span></a>
+</nav>
+<details hidden id="saved"><summary>My online games</summary><div class="recent"></div></details>
+<footer><a href="game.html#learn">Learn to play</a><a href="https://github.com/lamemustafa/wayfarers" rel="noopener noreferrer">Open source</a></footer>
+</main>
+<script>
+const root=location.host==='lamemustafa.github.io'?'https://wayfarers.outercoconut256.chatgpt.site/':'./'
+document.getElementById('host').href=root+'game.html#host'
+try{
+ const list=JSON.parse(localStorage.getItem('wayfarers.games')||'[]')
+ const names=['Veyra','Keld','Orra','Neris']
+ for(const item of list){
+  if(!/^[a-f0-9]{32}$/.test(item.code)||!Number.isInteger(item.clan)||!names[item.clan])continue
+  const a=document.createElement('a'),img=document.createElement('img'),name=document.createElement('span'),note=document.createElement('small')
+  a.href=root+'game.html#join='+item.code
+  img.src='source/assets/roots'+item.clan+'.webp';img.alt=''
+  name.textContent=names[item.clan]+' · Map '+item.seed
+  note.textContent=item.end?'Final standings':item.round?'Last seen in round '+item.round:'Lobby'
+  name.append(note);a.append(img,name);document.querySelector('.recent').append(a)
+  document.getElementById('saved').hidden=false
+ }
+ for(const [id,suffix] of [['solo',''],['pass','.pass']]){
+  const state=JSON.parse(localStorage.getItem('wayfarers.realm.v1'+suffix)||'null')
+  if(state)document.getElementById(id).firstChild.nodeValue=id==='solo'?'Continue solo':'Continue pass & play'
+ }
+}catch{}
+</script>
+</body>
+</html>
