@@ -1,0 +1,130 @@
+/* One disc, one inspector. The drawing scrolls independently of the buy button. */
+#panel[data-kind=tree]{width:min(1050px,98vw);height:min(92dvh,850px);max-height:97dvh;overflow:hidden;background:#103e40}
+#panel[data-kind=tree] .band{height:54px;position:relative;top:auto}
+#panel[data-kind=tree] #body{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,33%);padding:0;height:calc(100% - 54px);min-height:0;overflow:hidden}
+#panel[data-kind=tree] .folio{display:grid;grid-template-rows:48px minmax(0,1fr);padding:0;min-height:0;min-width:0;border:0}
+#panel[data-kind=tree] .study{background:#fff7df;overflow:auto;min-height:0;overscroll-behavior:contain;padding:20px 18px;border-left:2px solid #c2a15a}
+#panel[data-kind=tree] .study p{line-height:1.35}
+#panel .mapFrame{position:relative;min-height:0;border-top:1px solid #95d6c42b}
+#panel .mapFrame #panAtlas{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#8fc7ac66 transparent;cursor:grab;user-select:none;-webkit-user-select:none}
+#panel .mapFrame #panAtlas:active{cursor:grabbing}
+#panel .folio .tree.canopy{display:block;position:relative;max-width:none;max-height:none;isolation:isolate;margin:0;background:radial-gradient(ellipse at 30% 20%,#11607455,transparent 50%),radial-gradient(ellipse at 38% 72%,#2b6d4a77,transparent 51%),radial-gradient(circle at center,#1c5a58,#0c333a 82%)}
+#panel .folio .canopy .node{width:110px;height:94px;min-width:0;min-height:0;transform:translate(-50%,-35%);gap:6px;justify-content:flex-start;z-index:1}
+#panel .folio .canopy .node .seal{--size:56px;flex:0 0 56px}
+#panel .folio .canopy .node .name{font-size:13px;line-height:1.12;max-width:109px;background:#123e42e6;padding:3px 4px;white-space:normal;overflow-wrap:anywhere}
+#panel .canopy .node.active .name{background:#80521c}
+#panel .canopy .node.closed:not(.active){opacity:.68}
+.northstar{position:absolute;width:78px;height:78px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:1px solid #c9b774;color:#f5d58a;background:#10474a;box-shadow:0 0 0 5px #164446,0 0 0 6px #dfc17266}
+#finder{position:absolute;left:10px;bottom:10px;width:86px;height:86px;z-index:5;background:#082e34f0;box-shadow:0 2px 6px #002e38aa;border:1px solid #cdba84;border-radius:50%;cursor:crosshair}
+.dragNote{position:absolute;pointer-events:none;right:9px;bottom:9px;color:#cae4d9;font-size:12px;background:#0c3539dd;border-radius:14px;padding:4px 9px}
+#panel .reserve{gap:5px;display:flex;padding:0 14px;background:#103e40}
+#panel .reserve button{margin:0;min-height:42px;font-size:14px;font-weight:650;gap:5px;color:#ffedb3;background:transparent;border:0;box-shadow:none;padding:0 6px}
+#panel .reserve .atlasButton{margin-left:auto}
+.atlasTax{font-size:13px;color:#5d6656;margin:8px 0;line-height:1.3}
+.roleShelf{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.roleShelf button{align-items:center;flex-direction:column;padding:3px 0 7px;gap:0;font-size:14px;min-width:0;background:#f5edcf}
+.roleShelf button.current{color:#fff6cd;background:#124d4d}
+.roleShelf button img{width:100%;height:42px;object-fit:cover}
+@media(max-width:760px){
+ #panel[data-kind=tree]{height:95dvh}
+ #panel[data-kind=tree] #body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(192px,32dvh,275px)}
+ #panel[data-kind=tree] .study{padding:10px 14px 15px;border-left:0;border-top:2px solid #d4b562}
+ #panel[data-kind=tree] .study p{font-size:14px;margin:5px 0}
+ #panel .reserve{padding:0 9px}
+ #panel .reserve button{font-size:13px}
+ #finder{width:67px;height:67px;left:6px;bottom:6px}
+ .roleShelf button small{font-size:11px}
+}
+@media(max-height:510px){
+ #panel[data-kind=tree] #body{grid-template-columns:minmax(0,1fr) minmax(230px,38%);grid-template-rows:100%}
+ #panel[data-kind=tree] .study{padding:10px 12px}
+ #panel .reserve button{font-size:12px;padding:2px}
+ #finder{width:55px;height:55px}
+}
+
+#panel .reserve #finder{position:static;width:45px;height:45px;flex:none;box-shadow:none;margin-right:6px}
+.dragHint{display:inline-block;vertical-align:middle;margin-left:14px;letter-spacing:0;font:500 13px/1.2 system-ui;color:#c2e6d7}
+#panel .study .leads{flex-wrap:wrap}
+#panel .study .leads button{white-space:nowrap}
+@media(max-width:370px){
+ #panel .reserve{padding:0 5px;gap:3px}#panel .reserve button{font-size:12px;padding:0 3px}
+ .dragHint{font-size:11px;margin-left:8px}
+ #panel .reserve #finder{margin-right:1px}
+}
+
+#panel .roleShelf button {overflow:hidden;min-width:0;position:relative;justify-content:center;padding-inline:0}
+#panel .roleShelf button img.portrait {width:42px;max-width:100%;margin:0;object-fit:contain;transform:scale(1.44);transform-origin:center 72%}
+#panel .roleShelf small{position:relative;display:block;z-index:2;line-height:1.25;font-size:11px;letter-spacing:-.035em;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#panel[data-kind=tree] .folio{grid-template-columns:minmax(0,1fr)}
+#panel[data-kind=tree] .reserve,#panel[data-kind=tree] .mapFrame{min-width:0}
+@media(max-width:370px){#panel .reserve .atlasButton span{display:none}#panel .reserve .atlasButton{min-width:40px}.dragHint{display:none}#panel[data-kind=tree] .band h2{font-size:22px}}
+#panel .folio .canopy .node{width:103px;height:92px}
+#panel .folio .canopy .node .name{font-size:12.5px;max-width:103px;letter-spacing:-.035em}
+
+/* The research atlas shares the game's painted model library. */
+#panel[data-kind=tree]{width:min(1220px,97vw);max-width:100vw;height:min(95dvh,940px);border:1px solid #b49560;border-radius:16px;box-shadow:none}
+#panel[data-kind=tree] .band{height:55px;padding:6px 14px;gap:9px}
+#panel .band .insight{display:flex;align-items:center;gap:6px;margin-left:auto}
+.insight em,.techTitle em,#entries em,.study button em{display:inline-flex;gap:4px;align-items:center;font-style:normal;font-weight:730}
+.insight em svg{color:#e0bcff}
+.insight span{font-size:13px;color:#c7f0e3}
+#panel .reserve{gap:9px;justify-content:flex-start;border-top:1px solid #326568;background:#11494e}
+#panel .reserve .atlasButton,#panel .reserve .toGuild{margin:0;padding-inline:5px;font-size:14px}
+#panel .reserve .toGuild{margin-left:auto}
+#panel .reserve #finder{width:42px;height:42px;border-radius:50%}
+#panel .folio .tree.canopy{margin:0;overflow:visible;background:#107886}
+.canopy>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.canopy .wire{stroke-width:2.6;stroke:#ddfff2ab;stroke-dasharray:2 7}
+.canopy .wire.pathDone{stroke:#ecf8da;stroke-dasharray:none}
+.canopy .wire.pathOn{stroke-width:4;stroke:#ffda76;stroke-dasharray:none;filter:none}
+.canopy .track{fill:none;stroke:#71512b;stroke-width:6.5;opacity:.7}
+#panel .folio .canopy .node{width:124px;height:110px;transform:translate(-50%,-47%);gap:0}
+#panel .folio .canopy .node .seal{background:none;border:0;border-radius:0;box-shadow:none;--size:83px;flex:0 0 83px;isolation:isolate}
+#panel .canopy .cameo{overflow:visible;border-radius:0;pointer-events:none}
+#panel .canopy .node .cameo img{filter:drop-shadow(0 2px 2px #092e4459);width:130%;height:130%;top:-23%;left:-15%;object-fit:contain;transition:transform .2s ease-out;transform-origin:50% 76%}
+#panel .canopy .node.locked:not(.active) .cameo img{filter:brightness(.92) saturate(.62) drop-shadow(0 2px 1px #092e4459)}
+#panel .canopy .node.active .cameo img{transform:translateY(-4px) scale(1.09)}
+#panel .canopy .node .seal:before{content:"";position:absolute;inset:18% -13% -3%;border-radius:50%;border:2px solid transparent}
+#panel .canopy .node.active .seal:before{border-color:#fff4ad;box-shadow:0 0 0 3px #e49b27,0 0 0 5px #7b480f}
+#panel .canopy .node .seal i{bottom:8px;right:-11px;font-size:14px;height:24px;border-width:1.5px;border-color:#e5efdc;background:#0b3845;color:white}
+#panel .canopy .node.got .seal i{background:#146045}
+#panel .canopy .node.available .seal i{border-color:#ffe6ad;background:#3a2454}
+#panel .canopy .node.locked .seal i{background:#264352}
+#panel .folio .canopy .node .name{padding:3px 7px 4px;font-size:14px;letter-spacing:-.015em;text-shadow:none;font-weight:700;background:#093646;color:#fff5d6;max-width:124px;border-radius:6px;box-shadow:0 2px 0 #07313a77;line-height:1.16}
+#panel .folio .canopy .node.got .name{background:#144c3c;color:#eaffd1}
+#panel .folio .canopy .node.active .name{color:#462719;background:#ffdb74;box-shadow:0 2px 0 #804818}
+#panel .folio .canopy .node.route:not(.active) .name{color:#ffe278}
+#panel .folio .canopy .node.closed:not(.active){opacity:.78}
+#panel[data-kind=tree] .study{background:#fff9e7;padding:18px;color:#153c3e;scrollbar-width:thin}
+#panel[data-kind=tree] .study p{margin:9px 0 11px;font-size:16px;line-height:1.4}
+#panel[data-kind=tree] .techTitle{gap:10px;justify-content:flex-start}
+#panel[data-kind=tree] .techTitle strong{font-size:25px;line-height:1.09}
+#panel .techTitle em{color:#662a82}
+#panel .techTitle .pinButton{margin-left:auto;font-size:14px;gap:5px;min-height:44px;padding:0 3px;flex-shrink:0;color:#145152}
+#panel .techTitle .pinButton[aria-pressed=true]{color:#7b4510}
+#panel[data-kind=tree] .study .key,#panel[data-kind=tree] .leads button{min-height:43px;padding-inline:9px}
+#panel .study .statusNote,#panel .study .studyWait{font-size:14px;font-weight:650;color:#79421b;margin:7px 0}
+#panel .study .leads{margin-top:6px;gap:5px;font-size:14px}
+#panel .study .wide{font-size:16px}
+#panel .study .leads button{background:#efe8d0;color:#113f42;text-decoration:none;border-radius:10px}
+#panel[data-kind=index] [hidden]{display:none}
+#panel #seek{font-size:16px;padding:6px 12px}
+#panel #entries .row{font-size:16px}
+@media(max-width:760px) and (min-height:511px){
+ #panel[data-kind=tree]{margin:0;width:100vw;height:100dvh;max-height:none;max-width:none;border-radius:0;border:0;padding-top:env(safe-area-inset-top)}
+ #panel[data-kind=tree] #body{grid-template-rows:minmax(0,1fr) clamp(211px,31dvh,286px)}
+ #panel[data-kind=tree] .study{padding:9px 16px max(18px,env(safe-area-inset-bottom))}
+ #panel[data-kind=tree] .study p{font-size:15px;margin:4px 0 7px}
+ #panel[data-kind=tree] .techTitle strong{font-size:23px}
+ #panel .reserve .toGuild{font-size:13px}
+}
+@media(max-width:370px),(max-height:510px){
+ #panel .reserve .atlasButton,#panel .reserve .toGuild{font-size:13px;padding-inline:3px}
+ #panel .reserve{gap:4px}
+ #panel[data-kind=tree] .band{padding:5px 8px}
+ #panel[data-kind=tree] .study{padding:6px 11px 12px}
+ #panel[data-kind=tree] .study p{font-size:14px;margin:2px 0 6px}
+ #panel[data-kind=tree] .techTitle strong{font-size:21px}
+ #panel .techTitle .pinButton{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#panel .canopy .node .cameo img{transition:none}}

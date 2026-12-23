@@ -1,0 +1,55 @@
+/* The survey is a paper chart. Blue hatching always means unexplored water or land. */
+#rescue:not([hidden]){position:fixed;z-index:9999;inset:0;margin:auto;width:min(90vw,410px);height:fit-content;background:var(--cream);padding:1.25rem;border-radius:18px;box-shadow:0 0 0 150vmax #052c34d9}
+#rescue h2{font:700 25px Georgia;margin:0}#rescue button{border-radius:10px;margin-right:6px}
+#panel[data-kind=wind]{width:min(96vw,525px)}
+#panel[data-kind=wind] .band{margin-bottom:7px}
+#panel[data-kind=wind] .band h2{font:700 clamp(23px,6.3vw,28px)/1.13 Georgia}
+.navigator{display:grid;grid-template-columns:1fr minmax(122px,1fr);align-items:center;gap:10px}
+.windChart{grid-column:1 / -1;border:2px solid #154954;overflow:hidden;border-radius:12px;box-shadow:0 3px 0 #d5c69c}
+#kiteMap{display:block;width:100%;cursor:crosshair;touch-action:manipulation;background:#123f48}
+#windDir{display:grid;grid-template-columns:repeat(6,1fr);align-items:center;gap:3px;width:min(100%,182px);margin:auto}
+#windDir button{min-width:0;min-height:44px;grid-column:span 2;background:#ece2c3;border-radius:14px;color:#194142;font-size:14px;font-weight:800;padding:0 3px;box-shadow:0 2px 0 #bdac84}
+#windDir button:nth-child(1),#windDir button:nth-child(6){grid-column:2 / span 2}
+#windDir button[aria-pressed=true]{background:var(--pine);color:#fffadd;box-shadow:0 2px 0 #082f35,inset 0 0 0 2px #0d4748}
+#windDir button[aria-pressed=true]::after{content:'';position:absolute;transform:translateY(14px);height:3px;width:12px;border-radius:2px;background:#ffcf56}
+#windRead{display:flex;flex-direction:column;gap:2px;line-height:1.25;font-size:15px}
+#windRead strong{font:700 clamp(20px,5.3vw,26px)/1.15 Georgia;color:var(--ink)}
+#windRead b{font-size:17px;color:#88500b}
+#windRead small{color:#3f5a54;font-size:14px;margin-top:5px}
+#panel .windRule{font-size:15px;margin:8px 0;line-height:1.32}
+#windCommit .wide{margin-top:12px;min-height:47px}
+#panel .windLink{border-block:1px solid var(--line);padding:10px 0;margin-bottom:6px;gap:11px}
+#panel .windLink>svg:first-child{color:#a14e17}
+#card button.kiteButton{background:#174d55;color:#fff5c9}
+@media(max-width:365px){
+ #panel[data-kind=wind]{padding:9px;width:98vw}
+ .navigator{grid-template-columns:139px minmax(0,1fr);gap:8px}
+ #windRead{font-size:14px}
+ #windRead small{font-size:13px}
+ #windRead b{font-size:15px}
+ #panel .windRule{font-size:14px}
+}
+@media(max-height:520px) and (min-width:650px){
+ #panel[data-kind=wind]{width:min(96vw,784px)}
+ .navigator{grid-template-columns:minmax(0,1fr) 155px 142px}
+ .windChart{grid-column:1}
+}
+
+#panel[data-kind=beach]{width:min(480px,95vw)}
+#inlet{display:block;width:100%;height:auto;border-radius:11px;background:#177f8b;cursor:pointer;box-shadow:0 1px 0 #fff,inset 0 0 0 1px #083d49}
+.coastTurn,.shoreRisk,.shoreCrew,.shoreRisk span{display:flex;align-items:center}
+.coastTurn,.shoreRisk{justify-content:space-between}
+.coastTurn{margin:11px 0 6px}
+.coastTurn button{width:48px;min-height:46px;padding:0;font:700 31px/1 Georgia,serif;background:#f4e6c3}
+.coastTurn button:disabled{opacity:.4}
+#coastName{display:grid;text-align:center;gap:1px}
+#coastName b{font:700 22px/1.15 Georgia,serif}
+#coastName span,.tideNote{font-size:14px;line-height:1.3;color:#405c57}
+.shoreCrew{border-block:1px solid #cbbd97;padding:8px 0;gap:10px}
+.shoreCrew .portrait{width:46px;height:48px;object-fit:contain}
+.shoreCrew div{display:grid;gap:2px;line-height:1.27;font-size:16px}
+.shoreCrew strong{font-size:15px;color:#80511b}
+.shoreRisk{font-size:14px;font-weight:700;gap:5px;margin:11px 0 3px;flex-wrap:wrap}
+.shoreRisk span{gap:4px}
+.tideNote{display:block;margin-top:10px;font-size:13px}
+@media(max-height:655px){#panel[data-kind=beach]{padding:9px 13px 12px}#panel[data-kind=beach] .band{margin-bottom:7px;padding-bottom:5px}#panel[data-kind=beach] h2{font-size:21px}.coastTurn{margin-top:7px}.shoreCrew{padding:4px 0}.shoreRisk{margin:6px 0 0}.tideNote{margin-top:8px}.shoreCrew div,.shoreCrew strong{font-size:14px}#inlet{max-height:29dvh;object-fit:contain}}

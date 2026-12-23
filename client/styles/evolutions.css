@@ -1,0 +1,53 @@
+/* A selected crew owns its whole evolution panel. */
+#panel[data-kind=guild] .band{margin-bottom:0}
+#panel[data-kind=guild] .band h2{font-size:25px}
+.mentor{display:flex;align-items:center;gap:10px;margin:0 0 5px;padding:8px 0 12px;border-bottom:1px solid #cbbb95}
+.mentor .portrait{width:65px;height:64px;object-fit:contain;transform:scale(1.36)}
+.mentor strong{font:700 19px/1.14 Georgia,serif}
+.mentor small{display:block;font-size:14px;line-height:1.3;margin-top:3px;color:var(--quiet)}
+#panel .eva{display:flex;gap:11px;align-items:flex-start}
+#panel .eva>span{flex:none;display:grid;place-items:center;color:#fcdd84;background:#144d4b;border-radius:50%;width:38px;height:38px}
+.eva>div{flex:1;min-width:0}
+.evhead{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#163f3d}
+.evhead .cost{flex:none}
+#panel .eva p{font-size:14px;color:#344b48;line-height:1.32;margin:4px 0 2px}
+#panel .evolution .recipes{margin:5px 0 0 49px;display:flex;gap:6px;justify-content:flex-start;flex-wrap:wrap}
+#panel .evolution .key{min-height:44px;padding-inline:9px;font-size:14px;gap:5px}
+#panel .evolution .elo{color:#774120;font-size:14px;margin:5px 0 0 49px}
+#panel .evolution .wide{font-size:15px}
+#panel .marchline{display:flex;align-items:center;gap:8px;margin-top:10px}
+#panel .marchline .wide{margin:0}
+#panel .techTitle em svg{color:#732c92}
+#panel .techTitle .pinButton[aria-pressed=true]{background:#ffdd8a;border-radius:9px;padding:6px}
+#panel .study .trade{font-size:14px}
+#panel .study .sub{margin-top:2px}
+#card .actions .pathsBtn{color:#145349;background:#e1eee0;border-color:#96b8a3}
+#card .actions:has(button:nth-child(5)) button{font-size:11.5px;padding-inline:1px}
+#card .actions:has(button:nth-child(5)) .gain{display:none}
+#panel[data-kind=tree] .band .insight svg{color:#efc9ff}
+#panel .study .wide em{gap:3px}
+@media(max-width:359px){
+ .evhead{font-size:15px;flex-wrap:wrap;gap:4px}
+ #panel .evolution .recipes{margin-left:0}
+ #panel .evolution .elo{margin-left:0}
+ #panel[data-kind=guild] .band h2{font-size:22px}
+ #panel .study .trade,#panel .study .studyWait{font-size:13px}
+}
+@media(max-height:590px) and (min-height:511px){
+ #panel[data-kind=tree] .folio{grid-template-rows:43px minmax(0,1fr)}
+ #panel[data-kind=tree] #body{grid-template-rows:minmax(0,1fr) 195px}
+}
+
+.pathnote{display:block;margin-top:6px;font-weight:650;font-size:13px;color:#784519}
+#panel[data-kind=pledges] .row .portrait{width:55px;height:60px}
+#panel .study button.compare{background:#f4e5b4;color:#543812;font-size:15px}
+#panel[data-kind=tree] .node .name{pointer-events:none}
+#panel .reserve #finder{width:44px;height:44px}
+#panel .reserve button{min-height:44px}
+#panel .reserve .toGuild{min-height:44px}
+#panel .study .leads button,#panel[data-kind=tree] .study .key{min-height:44px}
+#panel .evolution .wide{min-height:46px}
+#panel .evolution .elo{line-height:1.3}
+#panel[data-kind=guild] .band{position:sticky;top:-16px;padding-top:9px;background:#fff8e8;z-index:2}
+#panel[data-kind=tree] .folio .node:focus-visible{outline:2px dotted #fff8cf;outline-offset:2px}
+#activation svg{flex:none}

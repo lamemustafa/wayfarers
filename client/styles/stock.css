@@ -1,0 +1,66 @@
+/* Landfall. Keep the map open. Quantities, direction and readiness belong to controls. */
+#panel .setup select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%23275b53' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;background-size:14px 10px;padding-left:11px;padding-right:35px}
+#purse .resourceName{font-size:13px;color:#f2eacd;font-weight:700}
+#purse .balance{display:flex;gap:3px;align-items:center}
+#purse:after,.raceHint:after{content:"";width:6px;height:6px;display:inline-block;transform:rotate(-45deg);border:solid currentColor;border-width:0 2px 2px 0;vertical-align:1px;flex:none}
+.raceHint:after{margin:0 2px 0 6px}
+#goal[data-style=dominion] .raceLine{font-size:13px;color:#455846;font-weight:650}
+#goal[data-style=dominion] .raceHint{font-size:14px}
+#bearing b{display:grid;gap:2px;line-height:1.07;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+#bearing b small{color:#ffe09a;font-weight:700}
+#end:has(small){flex-direction:column;gap:2px;line-height:1.1}
+#end small{font-size:12px;font-weight:650;color:#573c17}
+#card .actions button .exact{font-size:12px;font-weight:700;white-space:normal;line-height:1.15;justify-content:center}
+#card .actions button .gain{line-height:1.16;justify-content:center}
+#card .actions button[data-op^="act:port"] .gain{display:block;font-size:12px}
+#card .actions button[data-op^="act:port"]{flex-grow:1.32;gap:3px}
+#card .actions button[data-op^="act:gather"]{gap:4px}
+#card .actions button[data-op^="act:build"]{gap:3px}
+.cargo{border-collapse:collapse;width:100%;text-align:right;line-height:1.25;font-size:15px;font-variant-numeric:tabular-nums}
+.cargo th,.cargo td{border-bottom:1px solid #d2c2a6;padding:10px 3px}
+.cargo thead{font-size:13px;color:#506451}
+.cargo th:first-child{text-align:left;white-space:nowrap}
+.cargo th svg{vertical-align:-3px;margin-right:4px;filter:brightness(.68)}
+.cargo td:last-child{color:#166554;font-weight:800}
+.hirePrice{flex-shrink:0;max-width:35%;font-size:13px;font-weight:700;text-align:right;line-height:1.35}
+#body .techTitle b{white-space:nowrap;font-size:13px}
+#body .keyList img{max-width:36px;max-height:34px}
+@media(max-width:779px),(max-height:535px){
+ main #purse{gap:2px}
+ main #purse .resource{flex-direction:column;gap:3px;font-size:15px}
+ main #purse .resourceName{font-size:12px}
+ main #purse .balance svg{width:15px;height:15px}
+ #card .detail[data-battle] small{font-size:13px}
+}
+@media(max-width:380px){
+ #panel .setup select{background-position:right 9px center;padding:5px 27px 5px 8px;background-size:12px 9px}
+ main #goal[data-style=dominion] .raceLine{font-size:12px}
+ main #goal[data-style=dominion] .raceHint{font-size:13px}
+ #bearing{max-width:99px}
+ #purse .balance:has(b){gap:2px}
+ #end small{font-size:11.5px}
+ #card .actions:has(button:nth-child(3)) button{padding-inline:3px;font-size:13px}
+ #card .actions:has(button:nth-child(4)) button{padding-inline:1px;font-size:12px}
+ #card .actions button .gain,#card .actions button .exact{font-size:11.5px}
+ .cargo{font-size:14px}.cargo thead{font-size:12px}
+}
+@media(max-width:355px){
+ #purse .balance svg{display:none}
+ #purse .resourceName{font-size:11.5px}
+ #bearing>svg:first-child{display:none}
+ #panel .cargo svg{display:none}
+ #panel[data-kind=tree] .band .insight{font-size:13px}
+}
+
+#card .actions:has(button:nth-child(2)) button .gain{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;text-align:center}
+#card .actions:has(button:nth-child(2)) button[data-op^="act:port"]{flex-grow:1.45}
+#card .actions:has(button:nth-child(2)) button[data-op^="act:port"] .gain{display:block;font-size:11.75px}
+#card .actions button[data-op^="act:"] .gain{display:block;white-space:normal}
+#purse .resourceName,#goal[data-style=dominion] .raceLine{font-weight:600}
+/* Reserve the second price line for compound costs. */
+main:has(#card .actions .exact.multi){--deck:231px}
+main:has(#card .actions .exact.multi) #card{flex-direction:column;gap:4px;align-items:stretch;justify-content:center}
+#card .actions:has(.multi) button{flex:1;min-width:0;padding-inline:3px}
+#card .actions button:has(.multi){flex-grow:1.48;gap:3px;padding-block:5px}
+#card .actions .exact.multi{max-width:100%;text-wrap:balance}
+@media(max-width:380px){#card .actions:has(button:nth-child(4)) .exact.multi{font-size:11px}}

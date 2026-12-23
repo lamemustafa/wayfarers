@@ -211,4 +211,4 @@ function projected(s){
 const world=s=>s.chart?projected(s):shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland);
 return {sizes,lands,peoples,names,biomes,res,good,water,rng,shape,world}
 })();
-if(typeof module!=='undefined')module.exports=Sea;
+module.exports=Sea;

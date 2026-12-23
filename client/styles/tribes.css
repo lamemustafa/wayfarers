@@ -1,0 +1,85 @@
+/* Keep the illustrated map and portraits as the primary way to choose. */
+#panel .crewMeta,#panel .crewHint,#panel .lockInfo{font-size:14px;line-height:1.35;color:#33534f;text-align:center;margin:9px 0}
+#panel .jobShelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 3px;margin:12px -4px}
+#panel button.rolePick{display:flex;position:relative;flex-direction:column;min-width:0;padding:3px 0 6px;align-items:center;gap:2px;background:#f4ecd8;color:#143d39;box-shadow:none;border:1px solid transparent;border-radius:11px}
+#panel .rolePick b,#panel .rolePick small{font-size:clamp(11.4px,3.2vw,14px);font-weight:700;letter-spacing:-.025em;line-height:1.2}
+#panel .rolePick small{font-size:clamp(10.6px,3vw,12px);font-weight:500;letter-spacing:-.02em}
+#panel .rolePick[aria-pressed=true]{color:#fff7dc;background:#145453;border-color:#124942;box-shadow:0 2px #103936}
+#panel .rolePick i{position:absolute;right:-1px;top:-2px;height:18px;width:18px;display:grid;place-items:center;font:700 13px/1 sans-serif;border-radius:50%;color:#674318;background:#ffe5a6}
+#panel .rolePick img.portrait{object-fit:contain;height:clamp(44px,7dvh,69px);width:100%;margin:0}
+#panel .crewExplain{font-size:15px;line-height:1.35;margin:13px 0 9px}
+#panel .crewExplain b{display:block;font-size:18px;margin-bottom:3px}
+#panel .crewExplain small,#panel .orderList small{display:block;font-size:13px;color:#815017;margin-top:2px}
+#panel .wide.payCrew{gap:3px;flex-direction:column;line-height:1.16;padding:9px}
+#panel .payCrew span{font-size:14px;font-weight:500}
+#panel .moreCrew{display:flex;justify-content:center;gap:4px}
+#panel .moreCrew button{background:transparent;color:#165957;box-shadow:none;min-height:42px;text-decoration:underline;text-underline-offset:4px}
+#panel .townEntry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#panel .townEntry button.row{min-width:0;padding-right:3px}
+#panel .townEntry .row>svg{display:none}
+#panel .townHire,#panel .stockFind button{min-height:45px;font-size:15px;color:#fef9e9;background:#155253;padding:8px 11px;gap:5px}
+#panel .stockFind{margin:16px 0 12px}
+#panel .stockFind h3{margin:0 0 9px;font-size:17px}
+#panel .stockFind>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel .stockFind button{justify-content:flex-start;line-height:1.2;padding:8px;font-size:clamp(13px,3.6vw,16px)}
+#panel button.findPlace{display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:9px;width:100%;margin:0;background:none;box-shadow:none;border:0;border-bottom:1px solid #d2c4a3;border-radius:0;text-align:left;color:#163b38;padding:11px 0;font-size:16px;line-height:1.25}
+#panel .findPlace img.portrait{height:57px;width:48px;object-fit:contain}
+#panel .findPlace small,#panel .findPlace span{display:block;line-height:1.27;margin-top:3px;font-size:14px}
+#panel .findPlace span{font-weight:500}
+#panel .findPlace small{color:#805212}
+#panel .finderHint{background:#e4ebe0;padding:11px 14px;line-height:1.34;border-radius:10px;margin:10px 0;font-size:15px}
+#panel .orderList{list-style:none;padding:0;margin:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain}
+#panel .orderList li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #cfbf9c;font-size:15px;line-height:1.26}
+#panel .orderList li>svg{justify-self:center}
+#panel .orderList img.portrait{width:42px;height:43px;object-fit:contain}
+#panel .crewLeft{margin:14px 0;font-size:16px}
+#panel .crewLeft>div{display:flex;gap:6px;overflow-x:auto;padding:8px 0 5px}
+#panel .crewLeft button{flex:none;padding:4px 10px 4px 6px;gap:5px;line-height:1.2;font-size:14px;background:#f6ecd0;color:#154443;min-height:48px;border:1px solid #c9b98e;box-shadow:none}
+#panel .crewLeft img.portrait{width:33px;height:37px;object-fit:contain}
+#panel .techTitle{flex-wrap:wrap}
+#panel .stepStrip{display:flex;align-items:center;flex-wrap:wrap;margin:1px 0;gap:3px}
+#panel .stepStrip button{min-height:38px;padding:4px;font-size:14px;color:#0e4645;background:none;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+#panel .study .firstStep{min-height:44px;padding:5px 9px;margin:6px 0 0}
+#panel .rolePick:focus-visible,#panel button.findPlace:focus-visible,#panel .crewLeft button:focus-visible{outline:3px solid #b4511d;outline-offset:0}
+@media(max-width:670px) and (orientation:portrait){
+ #panel[data-kind=tree] #body{grid-template-rows:minmax(0,1fr) clamp(242px,35dvh,315px)}
+ #panel .study .benefit{margin:4px 0}
+ #panel .study .techTitle{min-height:38px}
+}
+@media(max-width:359px){
+ #panel .jobShelf{margin:9px -6px}
+ #panel .crewExplain{font-size:14px;margin:8px 0}
+ #panel .townEntry .row img{width:37px}
+ #panel .crewMeta{font-size:13px}
+ #panel .stockFind button{padding:6px}
+}
+#panel .jobShelf button img.portrait{width:83%;transform:scale(1.15);transform-origin:center 66%}
+#panel .jobShelf i{top:0;right:0}
+#panel .rolePick{justify-content:flex-start}
+#panel .jobShelf button small{max-width:100%;white-space:normal}
+#panel .stockFind button,#panel .townHire,#panel .crewLeft button{border-radius:11px}
+#panel .lockInfo [data-trial-time]{display:block;margin-top:4px}
+#panel .study .firstStep{font-size:16px}
+#panel .chooseTurn p{font-size:15px;line-height:1.34;margin:10px 0}
+#panel .chooseTurn h3{font-size:16px;line-height:1.2;padding:8px 0 4px;margin:0;color:#784412}
+#panel .chooseTurn .findPlace{padding:8px 0}
+#panel .chooseTurn .findPlace small{font-weight:500;color:#395451}
+#panel .chooseTurn .findPlace span{font-weight:700;color:#28524a}
+#panel .planNav{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 5px;gap:8px}
+#panel .planNav button{display:flex;align-items:center;min-height:46px;font-size:14px;gap:6px;background:#185451;color:#fff7df;border-radius:10px;padding:6px}
+#panel .jobLead{display:flex;align-items:center;gap:10px;padding:9px 0}
+#panel .jobLead small{display:block;font-size:14px;font-weight:500;margin-top:3px}
+#panel .jobChanges{list-style:none;padding:3px 12px;border-radius:13px;margin:3px 0 15px;background:#e4eddf}
+#panel .jobChanges li{font-weight:650;font-size:16px;line-height:1.25;padding:8px 0}
+#panel .jobChanges li+li{border-top:1px solid #16534d30}
+#panel .crewLeft>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:143px;overflow-y:auto}
+#panel .crewLeft button{justify-content:flex-start;text-align:left;padding-inline:4px;gap:4px;min-width:0}
+#panel .crewLeft button span{overflow-wrap:anywhere}
+#panel .orderList{max-height:36dvh;scrollbar-width:thin}
+@media(max-height:680px){
+ #panel .orderList{max-height:29dvh}
+ #panel .crewLeft>div{max-height:92px}
+ #panel .crewLeft{margin:9px 0}
+ #panel .crewLeft button{font-size:13px}
+ #panel .lockInfo{font-size:13px}
+}

@@ -1,0 +1,96 @@
+/* Late Domination. Inspect a trait by the name. Compare the orders separately. */
+main:has(#deck #card[data-orders]){--deck:190px}
+main:has(#deck #card[data-orders="2"]){--deck:246px}
+main:has(#deck #card[data-orders="3"]){--deck:302px}
+main:has(#deck #card[data-orders="4"]){--deck:358px}
+main #deck #card[data-orders]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:46px auto;column-gap:6px;row-gap:5px;align-content:center;align-items:center}
+#deck #card[data-orders] .detail{display:flex;align-items:center;gap:9px;min-height:44px}
+#deck #card[data-orders] .detail h1{font-size:20px;line-height:1.15;display:block;margin:0}
+#deck #card[data-orders] .detail small{display:block;font-size:13px;margin:2px 0 0}
+#deck #card[data-orders] .detail img{width:44px;height:44px;transform:scale(1.09)}
+#deck #card[data-orders] button.career{background:transparent;color:#165454;border-bottom:1px solid #568178;padding:0 4px;font-size:14px;min-height:44px;border-radius:1px;box-shadow:none}
+#deck #card[data-orders] button.career.gold{background:#ffdf88;border:1px solid #9d6927;color:#412f11;border-radius:10px;padding:0 8px}
+#deck #card[data-orders] .actions{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:50px;gap:6px}
+#deck #card[data-orders] .actions button{min-height:0;min-width:0;padding:2px 4px;max-width:none;gap:2px;align-self:stretch;line-height:1.12;font-size:15px;text-wrap:balance}
+#deck #card[data-orders] .actions button>span:not(.bid,.gain,.cost){display:flex;align-items:center;gap:5px}
+#deck #card[data-orders] .actions button small{font-size:12px;font-weight:650;line-height:1.15;margin:0;color:inherit}
+#deck #card[data-orders] .actions .kiteButton{background:#dfefe9;color:#104e4a;border:1px solid #7ca99b}
+#deck #card[data-orders] .actions .attack{background:linear-gradient(#bb4123,#a3311a);color:#fffdf6}
+#deck #card[data-orders] .actions.odd .kiteButton,#deck #card[data-orders] .actions .tradeOrder{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding:4px 13px;gap:8px}
+#deck #card[data-orders] .actions .tradeOrder{border-color:#bd8d39;background:#ffecae;color:#533710}
+#deck #card[data-orders] .actions .tradeOrder span:first-child{flex-direction:column;align-items:start;gap:2px;text-align:left}
+#deck #card[data-orders] .actions .tradeOrder span:first-child b{font-size:15px}
+#deck #card[data-orders] .actions .tradeOrder small{font-size:13px;color:#215346;font-weight:750}
+#deck #card[data-orders] .actions .bid{display:block;text-align:right;font-size:12px;font-weight:600;line-height:1.2}
+#deck #card[data-orders] .actions .bid b{display:block;font-size:14px}
+#deck #card[data-orders] .actions button.short{background:#f6ecd7;border-color:#bfaa7e;color:#78401f}
+#deck #card[data-orders] .actions button .gain{max-width:100%;font-size:12px}
+#deck #card[data-orders] .actions button:has(.cost):has(.gain){display:grid;grid-template-columns:auto auto;align-content:center;column-gap:6px}
+#deck #card[data-orders] .actions button:has(.cost):has(.gain) .gain{grid-row:2;grid-column:1/-1}
+#panel #windCommit button{display:flex;flex-direction:column;gap:3px;font-size:16px;padding:9px}
+#windCommit small{font-weight:600;font-size:13px}
+@media(max-width:368px),(max-height:500px){
+ #deck #card[data-orders] .detail h1{font-size:16px}
+ #deck #card[data-orders] .detail small{font-size:12px}
+ #deck #card[data-orders] .detail img{width:36px;height:38px}
+ #deck #card[data-orders] .actions button{font-size:13.5px}
+ #deck #card[data-orders] .actions .tradeOrder,#deck #card[data-orders] .actions.odd .kiteButton{padding-inline:7px}
+ #deck #card[data-orders] .actions .bid b{font-size:12.5px}
+ #deck #card[data-orders] .career{font-size:12.5px}
+}
+
+
+#deck #card[data-orders] .actions.three{grid-template-columns:1fr 1.1fr 1.26fr}
+#deck #card[data-orders] .actions.single button:first-child{grid-column:1/-1}
+#deck #card[data-orders] .actions.three button{font-size:13.5px}
+#deck #card[data-orders] .actions.three button small{font-size:12px}
+#deck #card[data-orders] .actions .tradeOrder span:first-child b{font-size:14px}
+#deck #card[data-orders] .actions .tradeOrder span:first-child{flex:1;min-width:0;line-height:1.1}
+#deck #card[data-orders] .actions .tradeOrder .bid{max-width:53%}
+#deck #card[data-orders] .actions .tradeOrder{padding-inline:10px}
+@media(max-width:368px),(max-height:500px){
+ #deck #card[data-orders] .actions .tradeOrder span:first-child b,#deck #card[data-orders] .actions .tradeOrder small{font-size:12.5px}
+ #deck #card[data-orders] .actions .tradeOrder{gap:3px;padding-inline:5px}
+ #deck #card[data-orders] .actions.three{gap:4px;grid-template-columns:.88fr 1fr 1.2fr}
+ #deck #card[data-orders] .actions.three .kiteButton svg{display:none}
+ #deck #card[data-orders] .actions.three button small{font-size:11.5px}
+ #deck #card[data-orders] .actions.three button{font-size:12.5px;padding-inline:2px}
+}
+
+
+/* Preserve the existing board centre when comparing an upgrade with another order. */
+main:has(#deck #card[data-orders="2"] .tradeOrder),main:has(#deck #card[data-orders="1"] .tradeOrder){--deck:231px}
+#deck #card[data-orders="2"]:has(.tradeOrder){grid-template-rows:44px auto;row-gap:4px}
+#deck #card[data-orders="2"] .actions.priced{grid-auto-rows:46px;row-gap:5px}
+#deck #card[data-orders="1"] .actions.priced{grid-auto-rows:57px}
+#deck #card[data-orders="1"]:has(.tradeOrder){row-gap:13px}
+
+
+#panel .routeLink{justify-content:space-between;gap:11px;min-height:46px}
+.routeLink span{flex:1;text-align:left}
+.surveyPanel{display:grid;gap:10px}
+#surveyMap{width:100%;border-radius:12px;background:#133f46}
+#routeList{display:grid;gap:7px}
+#routeList .track{display:grid;width:100%;min-height:63px;grid-template-columns:42px 1fr auto;gap:7px;align-items:center;text-align:left;padding:6px 9px;border:2px solid #bcbaa4;border-radius:12px;background:transparent}
+#routeList .track[aria-pressed=true]{border-color:#0b6357;background:#e2f1e2}
+#routeList .track[aria-pressed=true] b:before{content:"✓ ";font-weight:800}
+#routeList .track img{width:42px;height:46px;object-fit:contain}
+#routeList .track strong,#routeList .track small{display:block;line-height:1.2}
+#routeList .track strong{font-size:15px}
+#routeList .track small{font-size:13px;margin-top:3px;color:#31554d;font-weight:550}
+#routeList .track b{font-size:13px;color:#134b43}
+#routeFacts{font-size:14px;line-height:1.3;margin:0;color:#385549}
+#routeGo .wide{margin:0;min-height:48px}
+#surveyRule[hidden]{display:none}
+@media(max-width:380px),(max-height:630px){
+ .surveyPanel{gap:7px}
+ #routeList .track{padding:4px;grid-template-columns:34px 1fr auto;gap:3px;min-height:55px}
+ #routeList .track strong{font-size:13px}#routeList .track small,#routeList .track b{font-size:12px}
+ #routeList .track img{width:34px;height:39px}
+ #surveyMap{max-height:138px;object-fit:contain}
+ #routeFacts{font-size:13px}
+}
+
+
+#surveyRule{display:block}#surveyRule[hidden]{display:none!important}
+#surveyRule .caption{display:block;color:#35524d;font-size:13px;line-height:1.3;margin:6px 0 0}

@@ -1,0 +1,64 @@
+/* Keep both exits within thumb reach, including the smallest phone. */
+#panel .commitRow{display:grid;grid-template-columns:1fr 1.1fr;gap:8px;align-items:stretch;margin:8px 0}
+#panel .commitRow .lockInfo,#panel .commitRow .clockHelp{grid-column:1/-1;margin:0;line-height:1.22}
+#panel .commitRow .wide{margin:0;width:100%;min-width:0;min-height:46px;padding:6px 7px;line-height:1.14;font-size:16px}
+#panel .commitRow [data-op="close"]{grid-column:1;grid-row:3}
+#panel .commitRow [data-op="seal"]{grid-column:2;grid-row:3}
+#panel .commitRow [data-op="moreTime"]{grid-column:1/-1}
+#panel[data-kind=sendPlan] .moveMode{margin:6px 0}
+#panel[data-kind=sendPlan] .crewLeft{margin:10px 0}
+@media(max-height:675px){
+ #panel[data-kind=sendPlan] .orderList{max-height:24dvh}
+ #panel .orderList li{padding-block:5px;font-size:14px;line-height:1.14}
+ #panel .orderList img.portrait{height:35px}
+ #panel[data-kind=sendPlan] .crewLeft{font-size:14px;margin:4px 0}
+ #panel[data-kind=sendPlan] .crewLeft>div{padding:4px 0}
+ #panel[data-kind=sendPlan] .crewLeft button{min-height:42px;padding-block:1px}
+ #panel .commitRow{gap:4px 7px;margin:6px 0}
+ #panel .commitRow .wide{font-size:14px}
+ #panel .commitRow .lockInfo{font-size:13px;line-height:1.21}
+ #panel .commitRow [data-trial-time]{display:inline}
+ #panel[data-kind=sendPlan] .moveMode{min-height:42px;padding:5px 8px;font-size:14px}
+ #panel[data-kind=sendPlan] .lessonNote{font-size:13px;margin:5px 0}
+}
+#panel .townLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#panel .townLinks button{font-size:15px;line-height:1.1;min-height:48px;padding:6px;gap:5px;color:#144740;background:#edf0de;border:1px solid #9bad96;box-shadow:none}
+#panel .townLinks svg{flex:none}
+#panel[data-kind=sendPlan] .lockInfo b{white-space:normal;overflow-wrap:anywhere}
+#tableBtn small{font-size:13px;margin-top:2px}
+@media(max-width:365px){#panel .townLinks button{font-size:14px}}
+
+/* Keep plans and standings on the campaign's existing parchment. */
+#panel .weigh{margin:0 0 14px;border-bottom:1px solid #d9caac;padding-bottom:11px}
+#panel .weigh h3{font:700 19px/1.14 Georgia,serif;letter-spacing:-.02em;margin:0 0 11px;color:#153e38}
+#panel .forks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel button.fork,#panel .whyNext{display:flex;justify-content:flex-start;align-items:center;font-size:16px;line-height:1.15;text-align:left;padding:7px 6px;gap:6px;min-height:65px;min-width:0;border-radius:12px;color:#153e38;background:#fff9ec;box-shadow:0 2px 0 #d4c09a;border:1px solid #bfb798}
+#panel .fork .portrait{width:43px;height:50px;object-fit:contain;flex:none;margin:0}
+#panel .fork>svg:first-child{margin:0 6px;color:#995420;flex:none}
+#panel .fork span,#panel .whyNext span{min-width:0}#panel button.fork small,#panel button.whyNext small{font-family:system-ui,sans-serif}
+#panel .fork small,#panel .whyNext small,#panel .finishTable small,#panel .musterLine small,#panel #trade>small{display:block;font-family:inherit;font-size:13px;line-height:1.22;font-weight:540;color:#3d5a53;margin:3px 0 0}
+#panel .fork[aria-expanded=true]{border-color:#125a53;background:#dceee0;box-shadow:0 2px 0 #125a53}
+#panel .fork:focus-visible,#panel .laurel summary:focus-visible,#panel .whyNext:focus-visible{outline:3px solid #aa481a;outline-offset:1px}
+#panel #trade{margin:10px 0 0}
+#panel #trade p{font-size:15px;line-height:1.32;margin:0 0 7px}
+#panel #trade p+p{color:#77461c}
+#panel .whyGo{min-height:44px;background:#145952;color:#fffaf0;border:1px solid #17463e;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:7px 12px;gap:8px;width:100%}
+#panel .whyNext{margin:9px 0 0;width:100%;min-height:52px;padding:8px 10px}
+#panel .whyNext>span:first-child{display:grid;place-items:center;color:#995420}
+#panel .whyNext>svg{margin-left:auto;flex:none}
+#panel .musterLine{display:block;margin:0 0 8px;padding:0 0 0 10px;border-left:3px solid #ce7e2c}
+#panel .finishTable{margin:12px 0 14px}
+#panel .finishTable h3{margin:0 0 7px}
+#panel .finishTable .laurel{padding:0;margin:0;background:none;border:none;border-top:1px solid #d5c9b0;border-radius:0}
+#panel .laurel summary{display:grid;grid-template-columns:18px 38px minmax(0,1fr) auto 14px;align-items:center;gap:6px;padding:6px 3px;list-style:none;color:#123e39;cursor:pointer;font-size:16px;line-height:1.12}
+#panel .laurel summary::after,#panel .laurel summary::-webkit-details-marker{display:none}
+#panel .laurel .portrait{width:38px;height:43px;object-fit:contain;margin:0}
+#panel .laurel summary>b{font:700 22px Georgia;text-align:center}
+#panel .laurel summary>strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+#panel .laurel.mine summary{background:#e1eddc}
+#panel .laurel[open] summary>svg{transform:rotate(90deg)}
+#panel .laurel>div{padding:5px 8px 8px}
+#panel .laurel>div>div{display:grid;grid-template-columns:1fr 53px 30px;gap:3px;font-size:14px;line-height:1.6}
+#panel .laurel>div>div>*+*{text-align:right;font-variant-numeric:tabular-nums}
+#panel .finishTable>small{margin-top:9px}
+@media(max-width:370px){#panel .fork .portrait{width:30px;height:40px}#panel .fork>svg:first-child{margin:0;width:29px}#panel button.fork{font-size:15px;gap:4px;padding:7px 4px}#panel .laurel summary{gap:4px;font-size:15px}}

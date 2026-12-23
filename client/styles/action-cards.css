@@ -1,0 +1,56 @@
+/* Field notes. The order list keeps the first decision in reach. */
+#panel .crewLead{width:100%;display:flex;align-items:center;text-align:left;background:none;color:#143f39;border:0;border-bottom:1px solid #ccc1a4;box-shadow:none;border-radius:0;gap:13px;padding:5px 1px 13px;min-height:76px}
+#panel button.crewLead:active{background:#efe6ce}
+#panel .crewLead .portrait{width:70px;height:65px;object-fit:contain;flex:none;transform:scale(1.33)}
+#panel .crewLead span{display:grid;min-width:0;flex:1;line-height:1.24;gap:3px}
+#panel .crewLead b{font:700 22px/1.1 Georgia,serif;letter-spacing:-.023em}
+#panel .crewLead strong,#panel .crewLead small{font-size:14px;font-weight:700;white-space:normal}
+#panel .crewLead small{color:#476252;font-weight:600}
+#panel .hand{margin:16px 0;color:#62401a;font:italic 19px/1.35 Georgia,serif}
+#panel .drill{font-size:15px;line-height:1.44;color:#193e37;background:#f0e7cd;padding:10px 12px;border-radius:9px}
+#panel .drillResult{color:#00675e;font-size:14px;font-weight:760;line-height:1.32;padding-block:3px}
+#panel .playTip{padding:0;margin:0 0 0 47px;font-size:15px}
+#panel .playTip summary{display:list-item;cursor:pointer;min-height:43px;padding:12px 0 7px;line-height:1.25;font-weight:750;color:#085d59;font-size:14px}
+#panel .playTip p{font-size:15px;line-height:1.42;margin:3px 0 11px;color:#374f43}
+#panel .combo,#panel[data-kind=unit] .playTip{margin-left:0}
+#panel .combo summary{border-bottom:1px solid #cabb93}
+#panel .combo .key{min-height:44px}
+#panel .account{padding:10px 0 5px;color:#153f3b;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+#panel .account>div{display:flex;align-items:baseline;justify-content:space-between;padding:3px 0;gap:10px}
+#panel .account>div:last-child{border-top:1px solid #bdae8a;margin-top:6px;padding-top:9px}
+#card [data-ground]{cursor:pointer}
+#card [data-ground] h1:after{content:" ⓘ";font:600 14px system-ui;color:#365d53}
+#card [data-ground]:focus-visible{outline:2px solid #095e58}
+@media(max-width:370px){#panel .playTip{margin-left:0}#panel .crewLead .portrait{width:58px;height:58px}#panel .crewLead b{font-size:20px}#panel .crewLead{gap:9px}}
+
+
+/* Callings. A compact index above the five choices keeps them in reach. */
+#panel .paths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:0;gap:0;border:0;border-bottom:1px solid #cbbb95;height:auto}
+#panel .paths button{border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:52px;font-size:13px;letter-spacing:0;font-weight:650;background:none;border:0;padding:0;box-shadow:none;color:#115d55;gap:3px}
+#panel .paths button:is(:hover,:focus-visible){color:#733913;background:#f6e8c3}
+#panel .evolution{scroll-margin-top:76px}
+#panel .evolution:focus-visible{outline:2px solid #987033;outline-offset:-2px}
+#panel .customLine{margin:6px 0;border-left:3px solid #ba863b;padding-left:8px;color:#643d16;font:600 14px/1.35 system-ui}
+#panel .customLine b{font-weight:830;margin-right:3px}
+#panel .playTip .trailText{font-size:14px;font-weight:670}
+@media(max-width:410px){#panel .paths button{font-size:12px}#panel .playTip{margin-left:0}#panel .evolution .evhead{flex-wrap:wrap;gap:3px}}
+
+/* Keep the tower label and both HP forecasts clear of the lower controls. */
+@media(min-width:780px) and (min-height:536px){
+ main:has(#card[data-mode=aim]) #deck{height:calc(184px + env(safe-area-inset-bottom));width:454px}
+ main:has(#card[data-mode=aim] .actions button:nth-child(3)) #deck{height:calc(221px + env(safe-area-inset-bottom))}
+}
+
+/* Home waters */
+.reinforce{margin:10px 0 8px;padding:10px 13px;border-left:4px solid #9c5225;background:#f6deb1;color:#3e311b;font-size:15px;line-height:1.38}
+.reinforce b{font-size:17px}
+dialog:is([data-kind=towns],[data-kind=posts]) summary{cursor:pointer;font-weight:750;color:#145950;min-height:44px;padding:12px 0}
+dialog[data-kind=posts] .row{min-height:52px}
+dialog[data-kind=towns] .sub b{color:#1d5950}
+
+
+#panel .sailChart{margin:7px 0 10px}
+#panel .sailChart svg{display:block;width:100%;max-height:182px;background:#133941;border-radius:10px;box-shadow:0 0 0 1px #16383142}
+#panel .sailChart figcaption,#panel .legText{font:650 14px/1.3 system-ui;color:#315750}
+#panel .sailChart figcaption{text-align:center;margin-top:6px}
+#panel .legText{max-width:42%;text-align:right}

@@ -1,0 +1,20 @@
+{
+  "name": "wayfarers",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "build": "node sync-client.mjs",
+    "check": "node sync-client.mjs --check",
+    "test": "node --test test/*.test.cjs",
+    "worker": "node build.mjs",
+    "trace": "node tools/dependencies.mjs",
+    "verify": "npm run check && npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

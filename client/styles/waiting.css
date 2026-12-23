@@ -1,0 +1,76 @@
+/* While another player has control, the deck offers information only. */
+main:has(#card[data-mode=look]){--deck:191px}
+main:has(#card[data-mode=look]) #deck{height:calc(191px + env(safe-area-inset-bottom))}
+main #deck #card[data-mode=look]{flex-direction:column;align-items:stretch;justify-content:center;gap:7px}
+#card[data-mode=look] .lookTitle{height:55px;width:100%;gap:12px;text-align:left;padding:0 5px}
+#card[data-mode=look] .lookTitle>span{flex:1;min-width:0}
+#card[data-mode=look] .lookTitle strong{font:700 21px/1.08 Georgia,serif;display:block;letter-spacing:-.025em}
+#card[data-mode=look] .lookTitle small{margin-top:3px;font-size:14px;font-weight:650;color:#385d54}
+#card[data-mode=look] .lookTitle img.portrait{display:block;width:46px;height:46px;transform:scale(1.28)}
+main #deck #card[data-mode=look] .actions{display:grid;grid-template-columns:1fr 1.23fr .77fr;gap:7px}
+main #deck #card[data-mode=look] .actions button{min-width:0;max-width:none;min-height:44px;padding:4px 3px;flex-direction:row;font-size:14px}
+main #deck #card[data-mode=look] .actions .inspectKey{background:#17534f;color:#fff7da;border-color:#17413d}
+.turnBell{border:1px solid #bca371;background:#f8edce;color:#194744;border-radius:11px;min-height:44px;gap:5px}
+main #deck #card[data-mode=look] .actions .turnBell[aria-pressed=true],.turnBell[aria-pressed=true]{background:#e3f2de;color:#125239;border-color:#70a68c}
+.bellRow .turnBell{flex-shrink:0;min-width:108px}
+#panel .waitGuide{background:#f5eacd;color:#214843;padding:10px 12px;border-radius:9px}
+#deck #card[data-mode=look]+nav #end{display:flex;flex-direction:column;gap:2px;line-height:1.1;font-size:13px;padding-inline:2px;flex:1.45}
+#deck #card[data-mode=look]+nav #end small{font-weight:600}
+@media(max-width:370px),(max-height:535px) and (orientation:landscape){
+ #card[data-mode=look] .lookTitle{gap:7px;padding:0}
+ #card[data-mode=look] .lookTitle strong{font-size:18px}
+ #card[data-mode=look] .lookTitle small{font-size:12.5px}
+ #card[data-mode=look] .lookTitle img.portrait{width:38px;height:38px}
+ main #deck #card[data-mode=look] .actions button{font-size:13px}
+ #deck #card[data-mode=look]+nav #end{font-size:12px}
+ main:has(#card[data-mode=look]){--deck:180px}
+ main:has(#card[data-mode=look]) #deck{height:calc(180px + env(safe-area-inset-bottom))}
+}
+main #activation.turnArrived{background:#ffcf56;color:#3a2c0b;border-color:#613d12;font-weight:800;box-shadow:0 0 0 2px #fff6dc,0 3px 7px #0c343c5c}
+
+/* Scoped to the private planning preview and explicit target picker. */
+.planIntro,.planSteps section,#panel .targetPick{display:flex;align-items:center;gap:12px}
+.planIntro{margin:.4rem 0 .8rem}
+.planIntro small,.planSteps strong,#panel .targetPick small,.hitMath{display:block}
+.planIntro strong{font:700 1.25rem Georgia,serif}
+.planIntro small,#panel .targetPick small{margin-top:3px;font-size:13px;color:#4c625a}
+.planSteps section{line-height:1.35;font-size:15px;border-top:1px solid #cbbe9c;padding:.72rem 0;align-items:flex-start}
+.planSteps svg,.targetPick svg{flex:none;margin-top:3px}
+.planSteps strong{margin-bottom:2px}
+.planReview{background:#e5ebd9;border-radius:12px;padding:.85rem 1rem;line-height:1.4}
+.planReview p{margin:.35rem 0 0}
+.planNotes{padding-left:1.15em;line-height:1.5}
+.planNotes li+li{margin-top:.5em}
+#panel .targetPick{width:100%;margin:.68rem 0;justify-content:flex-start;text-align:left;line-height:1.2;padding:.72rem .68rem;white-space:normal;color:#113e3d;background:#fff8e6;border:1px solid #c4b793}
+#panel .targetPick[aria-current=true]{box-shadow:inset 4px 0 #1a6258;background:#e6efe3;border-color:#29766f}
+#panel .targetPick:hover{border-color:#35685c;background:#e9f0e4}
+#panel .targetPick>span{flex:1}
+#panel .targetPick .portrait{width:46px;height:46px;object-fit:contain}
+#panel .targetPick .hitMath{font-size:14px;margin-top:6px;font-weight:600}
+#panel .targetPick .fatal{color:#992e17}
+#panel[data-kind="sendPlan"] summary{padding:14px 0;cursor:pointer}
+#card [data-op="cycle"]{font-size:13px;min-width:62px}
+@media(max-width:360px){#panel .targetPick{gap:8px;padding:.65rem .45rem}#panel .targetPick .portrait{width:36px;height:40px}#panel .targetPick>svg{display:none}}
+
+#deck #card .actions button[data-op="aim"] small{display:block;color:#fff8de;font-size:12px;font-weight:700;margin:2px 0 0;line-height:1.1}
+#panel button.targetPick{border-radius:14px}
+#panel button.targetPick .portrait{transform:scale(1.22)}
+#panel[data-kind="parallel"] summary{font-weight:700;cursor:pointer;margin:.65rem 0}
+@media(max-height:640px){
+ #panel[data-kind="parallel"] .planSteps section{padding:.5rem 0}
+ #panel[data-kind="parallel"] .planIntro{margin:0}
+ #panel[data-kind="parallel"] .planSteps section,#panel[data-kind="parallel"] p{font-size:14px;line-height:1.28}
+ #panel[data-kind="parallel"] .planIntro .portrait{width:44px;height:44px}
+ #panel[data-kind="parallel"] .planIntro strong{font-size:16px}
+}
+#reviewChanges{position:absolute;z-index:2;right:12px;bottom:calc(var(--deck) + 74px + env(safe-area-inset-bottom));font-size:14px;min-height:42px;background:#134a45;color:#fff5dd;border:1px solid #ffdd94;box-shadow:0 2px 5px #16383255;padding:8px 13px}
+#reviewChanges[hidden]{display:none}
+@media(min-width:780px) and (min-height:570px){#reviewChanges{left:308px;right:auto;bottom:20px}}
+.recapRing{pointer-events:none;position:absolute;width:94px;height:94px;transform:translate(-50%,-51%);border:4px solid #ffde82;border-radius:50%;box-shadow:0 0 0 3px #153d42,inset 0 0 0 2px #153d42}
+#panel .eventRow{justify-content:space-between;text-align:left;gap:12px;min-height:48px}
+.eventRow svg{flex-shrink:0}
+#gapNote{font-size:14px;line-height:1.35;color:#274b48;margin:.35em 0}
+#gapNote:empty{display:none}
+#panel .gapCheck{margin:4px 0 8px;min-height:44px;font-size:15px}
+
+main #reviewChanges{border-radius:13px;box-shadow:0 2px 4px #16383255}

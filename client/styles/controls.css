@@ -1,0 +1,45 @@
+/* Harborlight. Give status, taps and selection a consistent hierarchy. */
+button[hidden]{display:none!important}
+#goal{min-height:45px;flex-direction:column;gap:1px;padding:6px 11px;line-height:1.2}
+.raceLine,.raceLine b,.pips,.techTitle,.techTitle b,.leads,.standing>div,.standing b,#card .gain,.keyList>div{display:flex;align-items:center}
+.raceLine{gap:9px}.raceLine b{gap:3px}.raceLine b svg{flex-shrink:0}.raceLine b:last-of-type svg{color:currentColor!important}.pips{gap:3px}
+.pips i{height:12px;width:9px;border-radius:6px 6px 2px 2px;border:1.5px solid #87765c;background:#e1d5b9}.pips .banked{background:#126055;border-color:#133831}.pips .due{background:#ffc447;border-color:#824821}
+.raceHint{font-weight:750;font-size:13px;color:#03564b}.raceHint.hot{color:#9e3015}
+#bearing,#legend{position:absolute;z-index:1;background:#103f40;color:#fff6d8;border:1px solid #ffe19a;box-shadow:0 2px 4px #16383250;border-radius:14px;min-height:45px}
+#bearing{top:calc(var(--bar) + 10px + env(safe-area-inset-top));right:12px;padding:6px 10px;color:#ffe090;gap:5px;font-size:15px}
+#bearing span{line-height:1;display:inline-block;color:#fff8df}#bearing b{color:white}
+#legend{left:14px;bottom:calc(var(--deck) + 72px + env(safe-area-inset-bottom));font-size:13px;gap:7px;padding:6px 12px;min-height:44px}
+#legend svg{color:#ffda77}
+#card [data-battle]{cursor:pointer}#card [data-battle] h1:after{content:' ⓘ';font:500 13px system-ui}
+#card .gain{gap:2px;max-width:98px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .gain svg{flex:none;color:#f6d172}
+#card .actions:has(button:nth-child(3)) .gain{max-width:68px}
+.keyList>div{gap:12px;padding:10px 0;line-height:1.32;font-size:15px;border-bottom:1px solid #ded1ac}
+.keyList svg,.stopMark{flex:0 0 28px;color:#814015}.stopMark{text-align:center;border-radius:6px;background:#325874;color:white}
+#toast{top:calc(var(--bar) + 79px + env(safe-area-inset-top))}
+.standing{padding:10px 0;border-top:1px solid #d8c9a9}.standing>div,.techTitle{justify-content:space-between}.standing b{gap:6px}.standing>div{font-weight:740}
+.standing small{display:block;color:#405953;font-size:14px}.standing>strong{color:#095949;font-size:14px}.standing>div svg{vertical-align:middle}
+.impact{color:#8b3b13;font-weight:750}
+.techTitle strong{font:700 22px Georgia,serif}.techTitle b{gap:4px;font-size:14px;color:#663285}.leads{gap:4px;color:#38544f;font-size:14px}
+.leads button{font-size:14px;padding:0 6px;color:#10584b;text-decoration:underline;text-underline-offset:3px}
+#panel[data-kind=tree] #close{min-width:44px;min-height:44px}
+.folio .tree{grid-template-rows:repeat(3,clamp(88px,14.8dvh,140px))}
+@media(max-width:449px){.raceLine{gap:6px}#goal{padding:5px 9px}#legend{left:10px}#bearing{right:10px;padding:5px 8px}}
+@media(max-width:360px){.raceLine{gap:4px}#goal{padding:6px 7px}#bearing{padding:4px 6px;gap:3px;right:7px}#bearing span{font-size:13px}.pips{gap:2px}.pips i{width:7px}.leads button{font-size:13px;padding:0 4px}.leads{font-size:13px}}
+@media(max-height:650px){.folio .tree{grid-template-rows:repeat(3,84px)}.study{padding:10px 12px 5px}.techTitle strong{font-size:19px}.techTitle b{font-size:13px}.study p{line-height:1.2}.folio .node{gap:5px}#legend{left:197px;bottom:calc(var(--deck) + 17px + env(safe-area-inset-bottom));padding-inline:0}#legend span{display:none}main #map{width:49px;font-size:0;padding:0;gap:0}}
+@media(min-width:780px){#legend{bottom:18px;left:330px}#legend span{display:inline}#bearing{top:calc(var(--bar) + 16px)}}
+@media(max-height:535px) and (orientation:landscape){main #legend{bottom:69px;left:14px;width:44px;padding:0}main #legend span{display:none}#bearing{top:calc(var(--bar) + 10px)}}
+@media(min-width:780px) and (max-width:930px){main #legend{left:307px;width:44px;padding:0}main #legend span{display:none}}
+@media(max-width:370px){#card .gain{max-width:75px}}
+
+
+.charter strong{flex:1}.charterYield{display:block;color:#86500b;font-size:14px;line-height:1.5;font-weight:700}.charter .portrait{width:62px;height:67px}.charter.inactive{opacity:.7}.charter.row{padding:12px 3px}
+#panel[data-kind=charter] .sub{font-size:14px;line-height:1.3}
+@media(max-width:340px){main #goal{left:7px;padding:6px;max-width:232px}.raceLine b{gap:2px}.raceLine b svg{width:14px}.raceLine{gap:4px}main #goal small{font-size:11.5px}}
+
+#card .detail:has(+.actions>button:nth-child(2)) .portrait{display:none}
+#card .actions:has(button:nth-child(2)) button{padding-inline:7px}
+#card .gold .gain svg{color:#884615}
+#card .gain{font-size:11px;line-height:1.15}
+@media(max-width:349px){#card .actions:has(button:nth-child(2)) button{padding-inline:4px}#card .actions:has(button:nth-child(2)) .gain{font-size:10.5px}}
+@media(max-height:650px) and (max-width:449px){#card .actions button:has(.gain){gap:2px;padding-block:3px}#card .actions button:has(.gain)>svg{height:16px}}

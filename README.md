@@ -19,24 +19,28 @@ Online games use Domination. Capturing the last rival capital wins. At the end, 
 
 Keep the invitation within your group and your seat key to yourself. Private browsing and clearing site data can lose your seat. Keep the link and key separately. This is a casual game played without accounts. Friends can still share information or a key.
 
-## For developers
+## Run your own server
 
-All players can host independent games from the public page. The section below is only for running a separate copy of the service.
-
-Use Node 22 or later. No npm packages are required.
-
-```sh
-node sync-client.mjs --check
-node --test test/*.test.cjs
-node serve.cjs
-```
+Players can host independent games on the public page. For a separate service, clone the repository and run `node serve.cjs` with Node 22 or newer. It serves the checked-in game and uses only Node built-ins.
 
 Open [the local copy](http://127.0.0.1:8472/). The server listens on loopback by default. Single-process saves live in `.games/`, outside the public directory. For your own server, place the Node process behind HTTPS, preserve the Host header, set `ORIGIN` to the exact external origin without a trailing slash and keep `SAVE_DIR` on private persistent storage. `HOST` and `PORT` select the listening interface and port. Apply traffic limits if exposing a new deployment to the internet. Use a dedicated origin and avoid logging request bodies.
 
-* `docs/index.html` is the start menu and `docs/game.html` contains the browser game, including its readable source, styles and built-in tutorial. The files in `docs/source` and `docs/art` provide the terrain, pieces, portraits and close-up imagery.
-* Edit the shared map and orders in `server/app/world.cjs` and `server/app/round.cjs`. Edit online UI and transport in `client/`. Run `node sync-client.mjs` to update their inline copies in `docs/game.html`. See [the contributor guide](AGENTS.md) for boundaries and checks.
+## Work on the game
+
+Only contributors rebuilding the game need npm.
+
+```sh
+npm ci --ignore-scripts
+npm run dev
+```
+
+The preview prints a local URL on a free port. Each process owns a temporary room directory and builds browser pages in memory on reload. Restart for server changes.
+
+* [Contributor guide](AGENTS.md) maps each feature to its source, contracts and tests. Start at [the game entry point](client/main.mjs), [command dispatch](client/runtime/dispatch.mjs) or [the multiplayer API](server/api.cjs). Run `npm run trace -- server/app/rules/combat.cjs` to find direct imports and callers.
+* The browser and both room adapters share the [rules](server/app/rules) and [bot planners](server/app/ai). The simultaneous resolver validates submitted orders again on the server. The network protocol, seat visibility and room storage stay out of the client bundle.
+* Run `npm run build` to regenerate both standalone pages in `docs/` from the client sources, then `npm run verify`. Commit the regenerated pages with their sources. Keep the art in `docs/source` and `docs/art` available with the pages.
+* Run `node tools/check-browser.cjs` with Playwright and its Chromium and WebKit binaries available to compare an older save through an attack, reload and turn change. The check needs the baseline commit in local Git history.
 * `server/visibility.cjs` filters replies for one seat. `server/room-store.cjs` uses eight rotating, conditionally written objects per new hosted room and reads legacy rooms at their original key. Preserve both storage prefixes on upgrades.
-* `server/app` contains the world, turn rules, bot and simultaneous resolver. `server/protocol.cjs` validates drafts and resolves locks. `server/api.cjs` uses conditional saves for overlapping requests. `serve.cjs` supplies the Node storage adapter.
 * `server/worker.mjs` is the optional hosted adapter. Run `node build.mjs worker.js` to bundle it. Bind a private R2 bucket named `BUCKET`. This adapter loads images and integrity-checked detail packs from the static public directory. Set `ART_ORIGIN` to your own absolute HTTPS asset root with a trailing slash and enable anonymous cross-origin reads. The Node version serves the art directly. The main project's GitHub Pages copy points online invitations at its game server. A static file host alone cannot run the room API.
 
 ## License

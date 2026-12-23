@@ -1,0 +1,82 @@
+/* Farshore landing and the painted crew pennants. */
+#panel[data-kind=lobby]{margin:0;inset:0;max-height:none;max-width:none;width:100vw;height:100dvh;border:0;border-radius:0;background:#092f32;padding:0;color:#fff5da}
+#panel[data-kind=lobby] .band{display:none}
+.harbor{display:grid;grid-template-columns:1fr clamp(420px,38vw,620px);min-height:100dvh}
+.horizon{position:relative;background-size:cover;background-position:52% 46%;isolation:isolate;overflow:hidden}
+.horizon:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#042c32 0%,#042c3294 17%,transparent 41%);z-index:-1}
+.mast{text-align:center;position:absolute;bottom:6%;width:100%;color:#fff2ca;text-shadow:0 3px #673a22,0 4px 14px #072327ad}
+.mast div{font:700 clamp(68px,8.3vw,150px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.055em}
+.mast b,.eyeline{display:flex;align-items:center;justify-content:center;gap:14px;color:#ffda80;font:700 14px/1.6 system-ui;letter-spacing:.19em;text-transform:uppercase}
+.mast b{font-size:clamp(14px,1.4vw,23px);letter-spacing:.42em;padding-left:.42em;margin-top:9px}
+.mast b:before,.mast b:after,.eyeline:before,.eyeline:after{content:'';height:1px;width:9%;background:#ecbf69}
+.eyeline:before,.eyeline:after{flex:1;opacity:.55}
+.berth{background:radial-gradient(ellipse at 58% -8%,#195652,#103b3a 60%,#082e32);border-left:2px solid #e6b25d;display:flex;align-items:center;justify-content:center;padding:34px clamp(24px,3.1vw,60px)}
+.voyager{width:100%;max-width:440px}
+.ensigns{margin:26px 0 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,.8vw,14px)}
+.ensign{display:flex;flex-direction:column;position:relative;isolation:isolate;gap:0;padding:0 0 12px;min-width:0;color:#fff0d2;font-size:15px;transition:transform .16s}
+.ensign:before,.ensign:after{content:'';position:absolute;inset:0;border-radius:9px;clip-path:polygon(0 0,100% 0,100% 100%,50% 93%,0 100%);background:#efd49675;z-index:-2}
+.ensign:after{inset:1px 1px 2px;background:linear-gradient(#07383a99,#0a2b2dbb),var(--flag);z-index:-1}
+.ensign[aria-pressed=true]:before{background:#ffda76}
+.ensign[aria-pressed=true]:after{inset:3px 3px 4px;background:linear-gradient(#fff0c8,#f4c872)}
+.ensign[aria-pressed=true]{color:#163631;transform:translateY(-5px)}
+@media(hover:hover){.ensign:hover{transform:translateY(-5px)}.sail:hover{filter:brightness(1.07)}.course:hover{background:#ffffff0f}}
+.ensign .portrait{transform:scale(1.28);width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #1c110b4d)}
+.ensign span{padding:0 0 6px}
+.ballad h2{font:700 clamp(35px,3vw,53px)/1.06 Georgia,serif;letter-spacing:-.035em;color:#fff5d7;margin:0}
+.ballad p{line-height:1.48;color:#d7e7db;font-size:17px;min-height:3em;margin:13px 0}
+.gift{display:flex;align-items:center;gap:12px;font-size:16px;color:#ffe39d;min-height:53px;font-weight:600}
+.setcourse{margin-top:28px}
+.course,.sail{width:100%;color:#fff9e9;border-radius:10px;gap:11px}
+.course{padding:15px 3px;line-height:1.28;border-radius:0;border-top:1px solid #decea765;text-align:left}
+.course span{flex:1;font-size:16px}.course small{display:block;font-size:14px;color:#b0d7cf;font-weight:500;padding-top:4px}
+.course strong{color:#ffda80;font-size:14px}.course svg{color:#eec27f}
+.sail{height:62px;border:2px solid #ffdf8c;box-shadow:0 4px #ad5f22,0 7px 15px #001717a8,inset 0 0 0 1px #f9b647;background:linear-gradient(#ffdf7a,#ffb942);font:700 25px/1 Georgia,serif;color:#382711}
+.goalLine{text-align:center;margin-top:17px;color:#c5dfd2;font-size:14px}
+.backHome{position:absolute;top:12px;left:12px;background:#09282ddd;border-radius:50%;color:#fff3d7}
+.setup .voyage{background-size:cover;background-position:50% 44%;height:104px}
+.setup #founders{align-items:start;text-align:left;padding:14px 19px;font:700 25px/1.35 Georgia,serif;text-shadow:0 2px 4px #0b302c}
+.setup #founders small{font:600 14px system-ui;color:#fff7d6}
+.setup details{margin:11px 0 7px;border-top:1px solid #ceb692;padding:5px 0}
+.setup summary{cursor:pointer;line-height:44px;font-weight:650}.setup select:disabled{opacity:.85;background:#efe8d6}
+#panel[data-kind=tree] .tree{grid-template-rows:repeat(4,clamp(85px,11.6dvh,116px))}
+#card .detail .portrait,#card .detail:has(+.actions>button:nth-child(n)) .portrait{display:block;width:54px;height:54px;transform:scale(1.45)}
+main:has(#card .actions>button:nth-child(3)){--deck:208px}
+main:has(#card .actions>button:nth-child(3)) #card{flex-direction:column;gap:2px;align-items:stretch;justify-content:center}
+#card .actions:has(button:nth-child(3)){justify-content:space-between}
+#card .actions:has(button:nth-child(3)) button{flex:1;max-width:none;min-width:0;padding-inline:3px}
+@media(max-width:779px){
+ .harbor{grid-template-columns:100%;grid-template-rows:minmax(186px,1fr) auto}
+ .horizon{background-position:50% 53%}.horizon:after{background:linear-gradient(0deg,#103b3a,transparent 48%)}
+ .mast{bottom:4%}.mast div{font-size:clamp(45px,7.3dvh,80px)}.mast b{font-size:12px;margin-top:3px}
+ .berth{border:0;padding:10px 6vw calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#103b3a,#082e32)}
+ .eyeline{font-size:11px}.ensigns{gap:10px;margin:14px 0 15px}.ensign{font-size:14px;padding-bottom:9px}
+ .ensign .portrait{height:clamp(57px,9.3dvh,95px)}.ensign span{padding-bottom:5px}
+ .ballad h2{font-size:32px}.ballad p{font-size:15px;line-height:1.3;margin:8px 0;min-height:2.6em}
+ .gift{min-height:36px;font-size:14px;gap:8px;line-height:1.3}.setcourse{margin-top:13px}
+ .course{gap:9px;padding:11px 0 13px}.course span{font-size:15px}.course small{font-size:13px}.course strong{font-size:13px}
+ .sail{height:53px;font-size:23px}.goalLine{font-size:13px;margin-top:13px}
+}
+@media(max-width:779px) and (max-height:720px){
+ .harbor{grid-template-rows:minmax(138px,1fr) auto}.berth{padding:6px 5vw 9px}.eny{display:none}
+ .mast div{font-size:42px}.mast b{font-size:10px}.ensigns{margin:8px 0}.ballad p{display:none}
+ .ballad h2{font-size:26px;margin-bottom:6px}.gift{font-size:13px}.setcourse{margin-top:7px}.course{padding:7px 0 10px}.course svg{display:none}
+ .sail{height:47px}.goalLine{margin-top:9px;font-size:12px}.ensign{font-size:12.5px}
+}
+@media(max-width:520px),(max-height:500px){
+ main:has(#card .actions>button:nth-child(2)){--deck:201px}
+ main:has(#card .actions>button:nth-child(2)) #card{flex-direction:column;gap:3px;align-items:stretch;justify-content:center}
+ #card .actions:has(button:nth-child(2)){justify-content:space-between}
+ #card .actions:has(button:nth-child(2)) button{flex:1;max-width:none;min-width:0;padding-inline:3px}
+ #card .detail:has(+.actions>button:nth-child(2)) h1,#card .detail:has(+.actions>button:nth-child(2)) small{display:inline;margin-right:8px}
+ #card .detail .portrait,#card .detail:has(+.actions>button:nth-child(n)) .portrait{width:43px;height:44px}
+}
+@media(max-height:470px) and (min-width:630px){
+ .harbor{grid-template-columns:1fr 360px;grid-template-rows:auto}.berth{padding:12px 20px}
+ .ballad p,.eyeline,.course svg{display:none}.ballad h2{font-size:23px}.gift{font-size:13px;min-height:32px}
+ .ensigns{margin:0 0 6px}.ensign .portrait{height:52px}.ensign{font-size:12px;padding-bottom:7px}
+ .setcourse{margin-top:6px}.course{padding:7px 0}.sail{height:45px}.goalLine{font-size:12px;margin-top:8px}.mast div{font-size:48px}
+}
+#bearing[data-kind=sword]{background:#a43222;color:#fff4ce;border-color:#fff8cf}
+#bearing small{font-size:13px;color:#fffadf}
+@media(max-width:355px){#bearing small{font-size:12px}#bearing[data-kind]{gap:2px}#bearing[data-kind] b{font-size:13px}}
+main:has(#card[data-mode=aim]) :is(#camera,#legend,#map,#goal){visibility:hidden}

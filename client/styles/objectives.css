@@ -1,0 +1,76 @@
+/* Starwake */
+#activation{position:absolute;bottom:calc(var(--deck) + 17px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;min-height:44px;border:1px solid #fff0be;background:#103f40;color:#fff7de;border-radius:15px;padding:3px 12px;box-shadow:0 2px 4px #1538386b}
+#activation:empty,.broadcast #activation,main:has(#card[data-mode=aim]) #activation{display:none}
+.ruleStrip{display:flex;align-items:center;gap:12px;margin:14px 0;line-height:1.4}
+.ruleStrip img{width:74px;height:74px;object-fit:contain;flex:none}
+.ruleStrip strong{font:700 20px/1.12 Georgia,serif}.ruleStrip small{font:600 14px/1.35 system-ui;color:#466461}
+#post{width:100%;border-radius:13px;background:#103f40}.scrub{display:flex;align-items:center;gap:10px;margin-top:10px}.scrub input{flex:1;min-width:0;accent-color:#137369;padding:0}.scrub .key{font-size:24px;min-width:46px}
+#storyline{font-size:14px}input#coastCode{font:600 13px monospace}
+@media(max-width:355px){#activation{padding:2px 7px;font-size:12px}#map{padding:0 8px}}
+@media(min-width:780px){#activation{bottom:20px;left:218px}}
+@media(max-height:535px) and (orientation:landscape){#activation{bottom:12px;left:170px}}
+
+
+#card .actions:has(button:nth-child(4)) button{gap:2px;padding:4px 2px;overflow-wrap:anywhere}
+#card .actions:has(button:nth-child(4)) .gain{font-size:11px}
+main:has(#card .actions>button:nth-child(4)){--deck:219px}
+#activation{left:50%;transform:translateX(-50%)}
+#activation:after{content:' ›';font-size:16px}
+@media(max-width:779px) and (max-height:650px){main #legend{left:10px;bottom:calc(var(--deck) + 68px + env(safe-area-inset-bottom));width:44px}main #legend span{display:none}}
+@media(min-width:780px){main #activation{bottom:76px;left:15px;transform:none}}
+@media(max-height:535px) and (orientation:landscape){main #activation{left:10px;bottom:63px;transform:none}}
+[data-kind=crews] .tired{color:#546963;background:#ede7d8}[data-kind=crews] .row b{font-size:13px}
+
+
+/* Arrival advice stays legible over the dark course button. */
+[data-kind=course] .main .sub{color:#fff2bf}
+[data-kind=course] .row.main{padding:12px;border-radius:12px;border-color:#154c49}
+[data-kind=course] .row.main svg{flex:none}
+[data-kind=score] .standing:has(.winnerSeal){border-left:4px solid #ab6515;padding-left:9px}
+
+/* Two waterways, each with its own paths and two countryside traditions. */
+#panel[data-kind=tree]{width:min(546px,98vw);overscroll-behavior:contain}
+#panel[data-kind=tree] .band{padding-block:4px}
+#panel .folio{padding:0 4px 4px;background:radial-gradient(ellipse at 52% 49%,#236569,#123f42 70%,#103e40)}
+.forks{display:flex;gap:4px;padding:0 9px}
+.forks button{background:none;border:0;min-height:40px;flex:1;color:#b6d5cc;border-radius:0;border-bottom:1px solid #ffffff3b;font:600 16px Georgia,serif}
+.forks button[aria-pressed=true]{color:#ffdb83;border-bottom:3px solid #ffd06b}
+#panel .folio .canopy{display:block;height:clamp(352px,48dvh,492px);margin:4px 0 0}
+#panel .canopy .node{position:absolute;transform:translate(-50%,-38%);width:25%;margin:0;gap:5px;align-items:center;min-height:60px}
+#panel .canopy .seal{--size:clamp(44px,min(14vw,6.2dvh),68px)}
+#panel .canopy .seal i{bottom:-3px;right:-9px}
+#panel .canopy .node .name{font-weight:670;font-size:clamp(11px,3.13vw,14px);line-height:1.08;text-align:center;padding-inline:3px;max-width:100%;text-wrap:balance}
+#panel .canopy .vow .seal{border-radius:16% 46%;border-color:#fcc463;background-color:#e0b952}
+#panel .canopy .vow.locked .seal{border-color:#b4a975}
+#panel .canopy .vow.closed:not(.active){opacity:.62}
+.canopy .wire.pathOn{stroke-width:3.5;filter:drop-shadow(0px 0px 2px #edc658)}
+.trade{font-size:14px;color:#873d18;font-weight:600;margin-bottom:7px}
+#panel .study{padding:10px 16px 15px}
+#panel .reserve{min-height:40px}#panel .reserve .toGuild{min-height:42px}
+#panel .study .key,#panel .leads button{min-height:36px}
+#panel .study .wide{min-height:44px}
+#panel .codeLine{display:flex;align-items:end;gap:8px;margin:11px 0}
+#panel .codeLine label{flex:1;margin:0;min-width:0;font-size:14px}
+#panel #coastCode{font:700 19px ui-monospace,monospace;letter-spacing:.02em;padding:8px 7px;min-width:0;width:100%;height:46px}
+.codeLine button{height:46px}
+.coastKey{display:flex;justify-content:center;gap:5px}
+.coastKey button{display:flex;min-height:39px;align-items:center;gap:7px;color:#e5d8ad;background:none;font-size:14px;border:0;padding:0 5px;font-variant-numeric:tabular-nums}
+.coronation{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.coronation small{display:block;margin-bottom:7px;color:#556750;font-size:14px}
+.coronation strong{font:700 21px/1.1 Georgia,serif}
+.coronation .portrait{width:36%;height:auto;margin:-3% 0 -7% -5%}
+#panel[data-kind=score] summary{padding:12px 0}
+@media(max-width:400px){#panel .reserve{font-size:14px;padding:0 6px;gap:4px}#panel .reserve .toGuild{font-size:13px}.coastKey button{min-height:36px}#panel .study p{font-size:14px}}
+@media(max-height:685px){#panel .folio .canopy{height:344px}#panel .canopy .seal{--size:41px}#panel .canopy .node{gap:4px}#panel[data-kind=tree] .band h2{font-size:22px}.coastKey button{min-height:32px}.harbor .goalLine{margin-top:7px}}
+@media(max-height:480px) and (min-width:650px){#panel[data-kind=tree]{width:97vw}#panel[data-kind=tree] #body{display:grid;grid-template-columns:53% 1fr}#panel .study{align-self:start}}
+
+.coastKey{gap:clamp(12px,5vw,40px)}
+.coastKey button:last-child{color:#ffde8a;text-decoration:underline;text-underline-offset:4px}
+.ballad .capitalArt{float:right;width:29%;max-width:155px;height:auto;margin:-5% -3% -6% 1%;pointer-events:none}
+.gift{clear:both}
+@media(max-width:490px){.ballad .capitalArt{max-width:100px;width:25%;margin-top:-3%}.ballad h2{font-size:clamp(25px,7.8vw,32px)}}
+@media(max-height:700px){.ballad .capitalArt{width:60px;margin:-5% 0 -5% 0}.ballad .gift{clear:none}.ballad .gift svg{flex:none}.ballad h2{font-size:24px}.coastKey{gap:18px}.coastKey button{font-size:13px}}
+@media(max-height:470px) and (min-width:660px){.ballad .capitalArt{display:none}}
+.ballad .capitalArt{margin-right:0;margin-bottom:0}
+@media(max-height:700px){.ballad .capitalArt{display:none}}
+.ballad .capitalArt{transform-origin:right center}

@@ -1,14 +1,30 @@
 # Working on Wayfarers
 
-The browser game works without a package manager. Keep the existing game playable from the public static directory. Use Node 22 or newer for development.
+Use Node 22 or newer and `npm ci --ignore-scripts`. Players and the standalone Node server need no build tools. Preserve the invitations, service routes, save keys and existing games on both storage layouts. Use only isolated test stores and browser profiles.
 
-## Change one source of truth
+## Find the smallest change
 
-- For the world generator and legal moves, edit `server/app/world.cjs` and `server/app/round.cjs`. The simultaneous resolver in `server/app/engine.cjs` rechecks submitted orders. Leave player identifiers, request shape and saved rule fields compatible.
-- For online planning, edit `client/table.js`. The room menu and joining live in `client/harbour.js`. Saving, restoring and locking live in `client/transport.js` and the planning code. After edits to these three files or the two shared rule files, run `node sync-client.mjs`. Commit the regenerated `docs/game.html` alongside the source. Avoid simultaneous edits to the same generated regions.
-- The rest of `docs/game.html` still contains hand-written UI, art, solo play and tutorial code. Keep solo and pass-and-play usable when the online room is null. Test a single legal attack and a choice between two targets.
-- For room rules use `server/lobby.cjs` and `server/protocol.cjs`. Project each response in `server/visibility.cjs` only after a conditional save succeeds. Audit replays in `server/record.cjs`, `server/shared.cjs` and `server/stands.cjs` as separate audiences. Never accept a client's board, line of sight, resource count or computed damage.
-- The local disk adapter is in `serve.cjs`. The hosted adapter lives in `server/room-store.cjs`. Preserve the old and new storage layouts. Only test with private temporary stores. Keep player saves, links, keys, logs and deployment credentials out of source control.
+Start with a failing order, screen or request. Follow its caller through `npm run trace -- client/combat/tactics-controller.mjs` or `npm run trace -- server/app/rules/combat.cjs`. The trace reads actual imports across browser, disk and hosted builds. For button IDs and runtime callbacks also search `client/commands/` and `client/runtime/connect.mjs`.
+
+| Area | Edit here | Contract to preserve |
+| --- | --- | --- |
+| Start page, setup, practice | `client/home.mjs`, `setup/`, `guide/` under `client/` | Practice leaves local campaigns untouched. |
+| Inputs and tasks | `client/map/`, `combat/`, `orders/` and `commands/` | Handlers return `unhandled` only to fall through. Keep planning and viewer guards first in `runtime/dispatch.mjs`. Solo and pass play have no room. |
+| Research, settlements, units | Corresponding folders in `client/` | Present legal choices from the shared rules. Test the result of a choice, not just its label. |
+| Drawing, sound and styles | `client/render/`, `assets/`, `audio/`, `styles/` | Painter uses supplied state. Keep the stylesheet order manifest and the detail-pack callback. Check normal zoom and close zoom. |
+| Campaign and camera | `client/persistence/` | Keep `keys.mjs` and snapshot fields stable. Never dump the whole runtime session into a save. |
+| Lobby, planning, transport | `client/harbour.mjs`, `table.mjs`, `transport.mjs`, `online/` | Differentiate local edits, acknowledged drafts, locks and confirmed turns. A lost reply must be safe to retry. |
+| Shared rules | `server/app/world.cjs`, `server/app/rules/` | `round.cjs` is the public rules interface. Preserve numeric IDs in `catalog.cjs` and order fields. Follow `orders.cjs` through `resolution.cjs` and `turn.cjs`. |
+| Bot decisions | `server/app/ai/` | `captain.cjs` exposes the planners. Use the same legal orders and costs as humans, within the seat's knowledge. |
+| Simultaneous turns | `server/lobby.cjs`, `protocol.cjs`, `app/engine.cjs` | The server rechecks orders. Never accept client boards, sight, balances or computed damage. |
+| Privacy and storage | `server/api.cjs`, `visibility.cjs`, `room-store.cjs`, `serve.cjs` | Project the committed result per seat. Treat `record.cjs`, `shared.cjs` and `stands.cjs` as distinct audiences. Preserve conditional writes and legacy keys. |
+
+## Work independently
+
+* Give each task a feature folder and its focused test. Agree on any shared interface first. Keep imports acyclic. Connect reverse UI callbacks at startup in `client/runtime/connect.mjs`. The two entry points are `client/main.mjs` and `client/home.mjs`.
+* Run `npm run dev` for a temporary loopback origin and disposable room directory. Reload for page edits. Restart for Node server edits. Use fresh browser contexts for tests. Do not capture private rooms, links, keys, logs or credentials in commits.
+* Edit HTML shells under `client/`. `docs/game.html` and `docs/index.html` are generated. One integration owner runs `npm run build` after combining source changes. Regenerate both pages to resolve a generated-file conflict. Keep the original published art paths under `docs/art` and `docs/source`.
+* Extend the nearest test. `node --test test/attack.test.cjs` exercises aiming, `test/campaign.test.cjs` covers save keys and round trips, and `test/hosted.test.cjs` runs the actual bundled hosted handler against disposable storage.
 
 ## Before handing off
 
@@ -19,4 +35,6 @@ node build.mjs /tmp/wayfarers-worker.mjs
 node --check /tmp/wayfarers-worker.mjs
 ```
 
-For network changes, test an older room and a new one with separate browser contexts. Scout, refresh after confirmation, disconnect during an order, drop a lock reply and finish a round with a bot. Check a nonmember, two separate rooms and a delayed spectator. Look for hidden terrain and rival orders in responses as well as on screen. Record local versus hosted results separately. Keep traffic tests on isolated test servers.
+The first two checks also run under `npm run verify`. Architecture tests reject stale or disconnected features, circular imports, private service code in the browser, and rules depending on the AI. For browser changes run `node tools/check-browser.cjs` with Playwright, Chromium and WebKit available. It loads a trusted historical release from local Git, generates a real two-target save, attacks, reloads and ends the turn in each edition. `OLD_REV` selects a trusted commit hash. The default fixture is from `4341c8d`. Set `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH` or `WEBKIT_PATH` when using external installations.
+
+For room changes test legacy and protected games in separate browser contexts. Scout, refresh after confirmation, disconnect during an order, drop a lock reply, restore a seat and finish a round with a bot. Check a nonmember, two separate rooms and a delayed spectator. Inspect the replies for hidden terrain and rival orders. Keep load tests on isolated test servers. Report local and hosted checks separately.

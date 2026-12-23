@@ -1,0 +1,105 @@
+/* The guide occupies the light above the board. The map stays interactive. */
+#panel .learnWelcome>div:first-child,#panel .tryStrip,#panel .firstPair,#panel .lessonNote,#guideBand:not([hidden]){display:flex;align-items:center;gap:12px}
+#panel .learnWelcome>div:first-child{margin-top:12px}
+#panel .learnWelcome .portrait{width:68px;height:66px}
+#panel .learnWelcome strong{font:700 25px/1.12 Georgia,serif}
+#panel .learnWelcome small{display:block;font:500 15px/1.3 system-ui,sans-serif;margin-top:4px}
+#panel .learnWelcome p{font-size:16px;line-height:1.35;margin:9px 0}
+#panel .tryStrip,#panel .lessonNote{background:#e2ebdf;color:#143e37;padding:12px;border-radius:12px;margin:12px 0}
+#panel .tryStrip>svg{flex:none}
+#panel .firstPair{gap:8px}
+#panel .firstPair button{margin:0;min-width:0;width:auto;min-height:48px;font-size:15px;padding:7px 9px}
+#panel .firstPair button:first-child{flex:1}
+#panel .firstPair+.caption{line-height:1.4;font-size:14px}
+#guideBand{position:absolute;z-index:5;top:calc(var(--bar) + 7px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94%,440px);padding:8px 8px 8px 14px;border:2px solid #e7bd6c;background:#fff6df;color:#123b38;box-shadow:0 4px 12px #0c31334a;border-radius:17px}
+body.guidedTurn:has(#panel[open]) #guideBand,body.guidedTurn:has(#panel[open]) #guideRing,body.guidedTurn main :is(#goal,#bearing,#lesson){visibility:hidden}
+#guideBand[hidden],#guideRing[hidden]{display:none}
+.guideStory{flex:1;min-width:0;line-height:1.23}
+.guideStory small,.guideStory b,.guideStory span{display:block}
+.guideStory small{font-size:12px;color:#805020;font-weight:750}
+.guideStory b{font-size:17px;margin:2px 0}
+.guideStory span{font-size:14px}
+.guideLinks{display:grid;gap:2px;flex:none}
+#guideBand button,#panel .lessonNote button{font-size:14px;font-weight:700;min-height:41px;border-radius:10px;padding:5px 9px;color:#144841;background:transparent;box-shadow:none;border:none;text-decoration:underline;text-underline-offset:3px}
+#guideBand .guideFocus,#guideBand .guideLater{background:#11554e;color:#fff7de;text-decoration:none}
+#guideBand .guideLater{background:#e3e9d7;color:#173c37}
+#guideRing{z-index:2;position:absolute;top:0;left:0;pointer-events:none;box-shadow:0 0 0 3px #143d38,0 0 0 6px #fff9dcdd,inset 0 0 0 2px #284c3a,0 6px 12px #142c2f80;border:4px solid #ffcb49;border-radius:50%}
+#guideRing:after{content:'';position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:18px;height:14px;background:#ffce50;clip-path:polygon(0 0,100% 0,50% 100%)}
+#panel .lessonNote{justify-content:space-between;gap:4px;font-size:14px;line-height:1.23;padding:5px 6px 5px 10px;margin:8px 0}
+#panel .lessonNote button{flex:none;font-size:13px}
+#panel .study .lessonNote{margin:0 0 4px}
+main #deck button.guidePick,#panel button.guidePick,main #deck button.jobMark{outline:3px solid #f8bb35;outline-offset:-2px;box-shadow:0 0 0 2px #744716}
+#panel .walkCompare{background:#dcece5;color:#103f3c;border:1px solid #a2beb3;gap:8px}
+#panel .wayIntro,#panel .replayHint{font-size:15px;line-height:1.35;margin:10px 0}
+#panel button.wayRow,#panel button.replayJump{display:grid;grid-template-columns:42px 1fr 18px;gap:10px;align-items:center;width:100%;color:#153e39;text-align:left;padding:11px 0;box-shadow:none;border:0;background:none;border-radius:0;line-height:1.29}
+#panel button.wayRow{border-bottom:1px solid #d2c39e}
+#panel button.wayRow img.portrait{width:43px;height:48px;transform:scale(1.12)}
+#panel .wayMark{display:grid;place-items:center;width:41px;height:43px;color:#13534c;background:#deeadc;border-radius:50%}
+#panel .wayRow b,#panel .replayJump b{display:block;font-size:16px}
+#panel .wayRow small,#panel .replayJump small{display:block;font-weight:700;font-size:13px;color:#784017;margin-bottom:2px}
+#panel .wayRow span span{display:block;font-size:14px;font-weight:500}
+#panel .wayRow .risky{color:#922c18;font-weight:750}
+#panel .stepRisk{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.3}
+#panel .stepRisk svg{flex:none}
+#panel .townStep{padding:14px 0 9px}
+#panel .townStep>div{display:flex;justify-content:space-between;align-items:center;font-size:16px;gap:6px}
+#panel .townStep strong{color:#754415;font-size:14px}
+#panel .townStep progress{display:block;accent-color:#12574d;width:100%;height:13px;margin:5px 0 9px}
+#panel .townStats{background:#e2ebdf;padding:11px;border-radius:12px}
+#panel .townStats span{font-size:14px}
+#panel .townStats span b{display:block;font-size:19px;line-height:1.1;margin-top:3px}
+#panel .townStep p{font-size:15px;line-height:1.32;margin:9px 0}
+#panel .townStep button{margin:6px 0 0}
+#panel .roundTally{display:flex;align-items:center;justify-content:space-between;margin:11px 0;gap:8px;font-size:16px}
+#panel .roundTally b:nth-child(2){color:#912f17}
+#panel .failedMove{display:flex;gap:5px;align-items:center;padding:9px 11px;color:#612e15;background:#f3e5cc;border-radius:9px;font-size:14px;line-height:1.32;margin-bottom:6px}
+#panel .chapter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;border-bottom:1px solid #cfbea0}
+#panel .chapter button.replayJump{grid-template-columns:24px minmax(0,1fr) 18px;gap:7px}
+#panel .chapterMap,#panel .failedMove button{color:#154943;background:#dfebdf;box-shadow:none;border-radius:10px;min-width:49px;min-height:44px;font-size:14px;padding:5px 8px}
+#panel button:is(.wayRow,.replayJump,.chapterMap):focus-visible,#guideBand button:focus-visible{outline:3px solid #a74112;outline-offset:0}
+@media(max-height:630px),(max-width:359px){
+ #guideBand:not([hidden]){gap:5px;padding:4px 5px 4px 9px;top:calc(var(--bar) + 4px + env(safe-area-inset-top))}
+ .guideStory b{font-size:15px}.guideStory span{font-size:13px}
+ #guideBand button{font-size:13px;padding:4px 6px;min-height:38px}
+ #panel .learnWelcome>div:first-child{margin-top:4px}
+ #panel .learnWelcome .portrait{width:45px;height:47px}
+ #panel .learnWelcome p,#panel .learnWelcome small{font-size:14px}
+ #panel .tryStrip{padding:8px 9px;margin:9px 0}
+ #panel .firstPair button{font-size:14px}
+ #panel .townStats span{font-size:13px}
+ #panel .townStep>div{font-size:15px}
+ #panel .townStep strong{font-size:13px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #guideBand{max-width:41vw;left:6px;transform:none}
+ .guideStory small{display:none}
+}
+#panel .chapter.setback b{color:#942d1d}
+#panel details.interruptions{background:#f4e8cc;padding:6px 11px;border-radius:10px;margin:12px 0}
+#panel .interruptions summary{font-weight:750;color:#67361b;padding:7px 0;font-size:15px}
+#panel .interruptions .failedMove{border-radius:0;border-top:1px solid #dbc299;padding:9px 2px;margin:0;background:none}
+#panel .stepRisk span{flex:1}
+#panel .stepRisk .onMap{color:#0e4b45;background:#e2ebdf;box-shadow:none;min-height:44px;padding:7px 9px;border-radius:10px;font-size:14px}
+#panel .replayJump b{font-variant-numeric:tabular-nums}
+/* Keep the guide and the receipts vertically separated. */
+body.guidedTurn main #toast{top:var(--lesson-end);max-width:min(94vw,420px);line-height:1.22;font-size:14px}
+body.guidedTurn main #toast[hidden]{display:none}
+#guideBand .guideStory small{color:#77461c;font-size:13px}
+#panel button.moveMode{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:9px 10px;background:#fdf4df;color:#183f39;border:1px solid #b9af94;box-shadow:none;border-radius:10px;font-size:15px;margin:9px 0;min-height:48px}
+#panel button.moveMode[aria-pressed=true]{background:#e2eee3;border:2px solid #26716a}
+#panel .moveMode svg{flex:none}#panel .moveMode span{flex:1}#panel .moveMode small{display:block;line-height:1.25;font-size:13px;font-weight:500;margin-top:2px}
+#panel .moveMode em{font-style:normal;font-size:14px;text-decoration:underline}
+#panel .newRound{font-size:15px;line-height:1.32;margin:10px 0 12px;padding:10px 12px;border-left:4px solid #287564;background:#e5efdf;color:#163d36}
+#panel .newRound strong{display:block;margin-bottom:3px}#panel .newRound p{margin:5px 0 0}
+#panel .findRecruit{display:flex;gap:7px;align-items:center;padding:3px 12px;margin-top:7px;background:#fffbef;color:#144740;border:1px solid #9ab29e;border-radius:10px;font-size:15px;min-height:44px;box-shadow:none}
+#panel .findRecruit .portrait{width:37px;height:37px}
+#panel button:is(.moveMode,.findRecruit):focus-visible{outline:3px solid #9d420e;outline-offset:2px}
+#card .settlePayoff{display:block;text-wrap:balance;font-size:13px}
+#panel[data-kind=gallery] .feedIntro small{line-height:1.33;font-size:15px;display:block;margin-top:5px}
+@media(max-width:365px),(max-height:645px){
+ #guideBand .guideStory small{font-size:12px}
+ #panel .newRound{font-size:14px;margin:6px 0}
+ #panel[data-kind=sendPlan] .orderList{max-height:25dvh}
+ #panel[data-kind=sendPlan] .moveMode small{display:none}
+}
+@media(min-width:900px){body.guidedTurn main #toast{top:calc(var(--bar) + 8px);left:54%;max-width:26vw}}

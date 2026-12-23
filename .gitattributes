@@ -1,0 +1,4 @@
+# Generated standalone pages are reviewed through client/ and the drift check.
+docs/game.html linguist-generated=true -diff
+docs/index.html linguist-generated=true
+docs/source/optical/*.js linguist-generated=true

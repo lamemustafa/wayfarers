@@ -1,0 +1,206 @@
+/* Pearward is one sheet beside a living landscape. Restore the lobby and game
+   unchanged when the sheet closes. */
+#pear{box-sizing:border-box;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;background:#0c4246;color:#163c37;font:16px/1.4 'Avenir Next','Trebuchet MS',system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;box-shadow:none}
+#pear::backdrop{background:#0c4146}
+#pear *,#pear *:after,#pear *:before{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#pear button,#pear a.pwExit{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-width:42px;min-height:44px;cursor:pointer;padding:0 8px;font:650 14px/1.2 'Avenir Next','Trebuchet MS',system-ui,sans-serif;letter-spacing:0;color:inherit;border:0;border-radius:10px;background:transparent;text-decoration:none;touch-action:manipulation}
+#pear button:enabled:hover{background:#99794317}
+#pear button:focus-visible,#pear a:focus-visible,#pear canvas:focus-visible{outline:3px solid #e8a631;outline-offset:-3px}
+#pear button:active{transform:translateY(1px)}
+#pear button:disabled{opacity:.36;cursor:default}
+#pear [hidden]{display:none!important}
+#pear h2,#pear h3,#pear p{margin:0}
+#pear .pwLayout{height:100%;display:grid;grid-template-columns:1fr clamp(344px,27vw,444px)}
+#pear .pwWorld{min-width:0;min-height:0;overflow:hidden;position:relative;color:#fff7db}
+#pear canvas{width:100%;height:100%;touch-action:none;cursor:grab;display:block;position:absolute;inset:0}
+#pear canvas:active{cursor:grabbing}
+#pear .pwOver{position:absolute;top:max(17px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#pear .pwOver>*{pointer-events:auto}
+#pear .pwWeather,#pear .pwLook,#pear .pwOver .pwExit,#pear .pwWait{display:flex;align-items:center;justify-content:center;color:#fff6d9;background:rgba(9,49,53,.93);border:1px solid #fff0bb68;box-shadow:0 3px 9px #07283032,inset 0 1px #ffffff17;backdrop-filter:blur(9px);border-radius:28px;padding:3px}
+#pear .pwOver .pwExit{min-width:48px;min-height:48px;padding:0 13px}
+#pear .pwWorld button{border-radius:24px}
+#pear .pwWorld button:enabled:hover,#pear .pwWorld a:hover{background:#1d5a59}
+#pear .pwWeather button{width:44px;padding:0;position:relative}
+#pear .pwWorld [aria-pressed=true],#pear .pwWorld button[aria-pressed=true]:hover{color:#183f3d;background:#ffe09a}
+#pear .pwWorld .pwLook{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;max-width:calc(100% - 24px)}
+#pear .pwLook button{font-size:14px;padding-inline:13px}
+#pear .pwWait{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:10px 16px}
+#pear .pwLeaf{display:flex;flex-direction:column;justify-content:center;gap:clamp(26px,5dvh,70px);padding:clamp(24px,4.5dvh,50px) clamp(24px,2.2vw,44px);min-height:0;overflow:auto;background:radial-gradient(ellipse at 30% 15%,#fffbe9,#fff2d6 77%,#f7e4bb);border-left:2px solid #e5bd77;position:relative;box-shadow:-5px 0 30px #522e2026}
+#pear .pwMast{display:flex;align-items:center;gap:10px;position:relative}
+#pear .pwMast>svg{width:clamp(34px,3.6vw,58px);height:auto;flex:none}
+#pear .pwKicker,#pear .pwGrowth{font-size:11px;font-weight:800;letter-spacing:.131em;color:#94551d;text-transform:uppercase}
+#pear .pwMast h2{font:700 clamp(33px,3vw,52px)/1.04 Georgia,serif;letter-spacing:-.046em}
+#pear .pwNow{margin-left:auto;border:1px solid #ab9058;border-radius:30px;font-size:13px}
+#pear .pwBook{display:flex;flex-direction:column;gap:clamp(17px,3.5dvh,36px);min-height:365px}
+#pear .pwStops{position:relative;display:grid;grid-template-columns:repeat(5,1fr);min-height:84px}
+#pear .pwStops:before{position:absolute;content:'';width:80%;top:35%;left:10%;height:2px;background:#cba36e}
+#pear .pwStops button{font-size:13px;flex-direction:column;position:relative;min-width:0;gap:8px;padding:0 0 3px;justify-content:space-between;border-radius:0;color:#5a5641}
+#pear .pwStops button:hover{background:transparent}
+#pear .pwStops button span{display:block;border:1.5px solid #c7aa73;position:relative;width:91%;aspect-ratio:1;border-radius:50%;background:#f0deb5;max-width:64px}
+#pear .pwStops img{position:absolute;width:147%;height:auto;top:50%;left:50%;translate:-50% -53%;pointer-events:none}
+#pear .pwStops button:first-child img,#pear .pwStops button:nth-child(2) img{width:187%;translate:-49% -62%}
+#pear .pwStops button:nth-child(3) img{width:168%;translate:-50% -61%}
+#pear .pwStops button:hover span{border-color:#85501f}
+#pear .pwStops [aria-pressed=true]{color:#813b09;font-weight:800}
+#pear .pwStops [aria-pressed=true] span{background:#ffe29f;border-color:#91420c;box-shadow:0 0 0 2px #fcf2d8,0 0 0 4px #d68c24}
+#pear .pwCopy{position:relative}
+#pear .pwGrowth{font-size:12px;letter-spacing:.09em}
+#pear .pwCopy h3{font:700 clamp(27px,2.25vw,39px)/1.07 Georgia,serif;letter-spacing:-.038em;margin:9px 0 13px;text-wrap:balance}
+#pear .pwCopy p{color:#334e44;font-size:clamp(16px,1.22vw,19px);line-height:1.515;text-wrap:pretty}
+#pear .pwNote{font-weight:650;color:#7b451a;font-size:14px;margin-top:14px}
+#pear .pwFork{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #ba9e64;background:#fffaec;overflow:hidden;border-radius:14px}
+#pear .pwFork button{min-width:0;padding:0 2px}
+#pear .pwFork [aria-pressed=true]{background:#155652;color:white}
+#pear .pwActions{display:grid;grid-template-columns:48px 1fr 48px;gap:9px}
+#pear .pwActions button{border-radius:16px;min-height:50px;color:#144c45;box-shadow:0 2px #ac8c55;border:1px solid #b49b6d;background:#fff8e6}
+#pear .pwActions .pwPlay{font-weight:700;font-size:16px;background:#125954;color:#fff3cd;border:1px solid #0c453f;box-shadow:0 3px #0b3d38,inset 0 1px #4a8a7a}
+#pear .pwActions .pwPlay:hover{background:#12605a}
+#pear .pwPlay svg{color:#ffd275}
+#pear .pwFine{margin-top:9px;color:#645b45;display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:1.32;gap:5px}
+#pear .pwFine .pwEnd{color:#824312;min-height:40px;gap:2px;padding:0}
+#pear .pwFine span{max-width:77%}
+.pearVisit{position:absolute;right:max(15px,env(safe-area-inset-right));top:max(15px,env(safe-area-inset-top));border:1px solid #ffe2939c;border-radius:28px;background:#092f32ed;color:#ffedb6;z-index:1;box-shadow:0 3px 10px #092e3345;padding:0 14px}
+.pearVisit img{width:47px;margin:-4px -3px -3px -9px}
+#panel .pearOpen{margin:9px 0 0;background:#164f4a;color:#fff0bc;min-height:44px;border-radius:12px}
+@media(max-width:1025px){
+ #pear .pwLook button{padding:0 10px;flex-direction:column;gap:2px;font-size:11px}
+ #pear .pwLeaf{padding:24px 21px}
+ #pear .pwStops{min-height:76px}
+}
+@media(max-height:750px) and (min-width:761px), (max-height:486px) and (orientation:landscape){
+ #pear .pwLeaf{gap:20px;padding:20px 23px;justify-content:safe center}
+ #pear .pwBook{min-height:0;gap:15px;flex:none}
+ #pear .pwStops{min-height:78px}
+ #pear .pwMast h2{font-size:32px}
+ #pear .pwCopy h3{font-size:26px;margin:6px 0 9px}
+ #pear .pwCopy p{font-size:15px;line-height:1.37}
+ #pear .pwNote{margin-top:6px}
+ #pear .pwFine{margin-top:5px}
+ #pear .pwMast>svg{width:35px}
+}
+@media(max-width:760px) and (min-height:487px), (orientation:portrait){
+ #pear .pwLayout{grid-template-columns:100%;grid-template-rows:1fr auto}
+ #pear .pwLeaf{padding:13px max(18px,calc(50vw - 273px)) max(4px,env(safe-area-inset-bottom));border-top:2px solid #e5bd77;border-left:0;gap:12px;justify-content:flex-start;overflow:visible;box-shadow:0 -4px 16px #2d34172b}
+ #pear .pwBook{min-height:0;gap:11px}
+ #pear .pwMast{position:absolute;left:15px;top:-125px;pointer-events:none;color:#fffbe5;text-shadow:0 2px 4px #062a30,0 0 8px #123a3c;display:none}
+ #pear .pwMast>*:not(.pwNow){display:none}
+ #pear .pwMast:has(.pwNow){display:flex;top:0;right:10px;left:auto;text-shadow:none;pointer-events:auto;color:#145551}
+ #pear .pwNow{min-width:44px;font-size:0;border:none;gap:0}
+ #pear .pwStops{height:72px;min-height:0}
+ #pear .pwStops button{font-size:12px;gap:4px}
+ #pear .pwStops button span{width:48px}
+ #pear .pwGrowth{font-size:11px;padding-right:6px}
+ #pear .pwCopy h3{font-size:26px;margin:3px 0 6px}
+ #pear .pwCopy p{font-size:15px;line-height:1.33}
+ #pear .pwNote{font-size:13px;margin-top:6px}
+ #pear .pwActions button{min-height:45px}
+ #pear .pwActions{gap:8px}
+ #pear .pwFine{margin-top:4px}
+ #pear .pwLook button{padding:1px 9px;min-height:44px;min-width:54px}
+ #pear .pwWorld .pwLook{bottom:12px}
+ #pear .pwOver{top:max(9px,env(safe-area-inset-top));left:10px;right:10px}
+ #pear .pwOver .pwExit{font-size:13px;padding:0 12px;min-height:44px}
+ #pear .pwWeather button{width:42px;min-width:42px;min-height:42px}
+ #pear .pwFork button{min-height:42px}
+ .pearVisit{top:9px;right:9px;font-size:13px;min-height:42px}
+}
+@media(max-width:760px) and (max-height:735px) and (min-height:487px){
+ #pear .pwLeaf{padding:9px 13px 0;gap:7px}
+ #pear .pwBook{gap:7px}
+ #pear .pwStops{height:62px}
+ #pear .pwStops button span{width:39px}
+ #pear .pwStops button{gap:2px;font-size:11px}
+ #pear .pwCopy h3{font-size:22px;margin:3px 0}
+ #pear .pwCopy p{font-size:14px;line-height:1.24}
+ #pear .pwNote{display:none}
+ #pear .pwFine{font-size:11px;margin:1px 0}
+ #pear .pwFine .pwEnd{font-size:12px;min-height:38px}
+ #pear .pwLook button{min-width:51px;padding:0 7px;font-size:10px}
+ #pear .pwWorld .pwLook{bottom:6px}
+ #pear .pwOver{top:5px;left:6px;right:6px}
+ #pear .pwOver .pwExit{padding:0 7px}
+ #pear .pwWeather button{min-width:38px;width:38px}
+ #pear .pwWeather{padding:1px}
+ #pear .pwFork button{min-height:39px}
+}
+@media(max-height:486px) and (orientation:landscape){
+ #pear .pwLayout{grid-template-columns:1fr clamp(224px,35vw,330px)}
+ #pear .pwLeaf{padding:10px 14px;gap:8px}
+ #pear .pwMast{display:none}
+ #pear .pwStops{min-height:62px}
+ #pear .pwStops button{font-size:11px}
+ #pear .pwStops button span{width:36px}
+ #pear .pwCopy h3{font-size:21px;margin:4px 0}
+ #pear .pwCopy p{font-size:14px}
+ #pear .pwGrowth{font-size:10px}
+ #pear .pwNote{display:none}
+ #pear .pwFine{display:none}
+ #pear .pwBook{gap:8px}
+ #pear .pwActions{grid-template-columns:42px 1fr 42px;gap:4px}
+ #pear .pwActions .pwPlay{font-size:13px;padding:0 4px}
+ #pear .pwOver{top:5px;left:6px;right:6px}
+ #pear .pwLook button{min-width:44px;padding:0 5px;font-size:10px}
+ #pear .pwWorld .pwLook{bottom:6px}
+ #pear .pwOver .pwExit{padding:0 7px}
+ #pear .pwWeather button{min-width:37px;width:37px}
+ #pear .pwActions button,#pear .pwFork button{min-height:41px}
+}
+#pear .pwFork button[aria-pressed=true]:hover{color:#fff4d5;background:#124c46}
+#pear .pwMast .pwNow{margin-left:0}
+#pear .pwFine .pwNow{margin:0;min-height:39px;font-size:12px;border:0;padding:0 2px;color:#125149}
+#pear .pwWorld .pwCycle{display:none}
+#pear .pwStops button span{overflow:hidden}
+#pear .pwStops button:nth-child(4) img{translate:-52% -57%}
+#pear .pwStops button:nth-child(5) img{translate:-52% -56%}
+#pear .pwLeaf{justify-content:safe center}
+#pear .pwActions button:not(.pwPlay):enabled:hover{background:#f9e8c0}
+#pear .pwFine span{font-size:12px}
+#pear .pwFine:has(.pwNow){gap:0}
+#pear .pwFine:has(.pwNow) span{font-size:11px}
+#pear .pwOver .pwExit{white-space:nowrap}
+@media(max-width:760px) and (min-height:487px), (orientation:portrait){
+ #pear .pwLeaf{height:calc(374px + env(safe-area-inset-bottom));justify-content:flex-start}
+ #pear .pwFoot{margin-top:auto}
+ #pear .pwBook{gap:12px}
+ #pear .pwCopy h3{font-size:25px}
+ #pear .pwGrowth:before{content:'Pearward · '}
+ #pear .pwMast{display:none}
+ #pear .pwFork button{min-height:42px}
+ #pear .pwNote{font-size:12.5px}
+ #pear .pwNote:not([hidden]){line-height:1.18}
+ #pear .pwWorld .pwWeather{display:none}
+ #pear .pwWorld .pwCycle{display:flex;border:1px solid #fff0bb68;background:rgba(9,49,53,.93);color:#fffadc;min-height:44px;padding-inline:13px;font-size:13px;border-radius:28px}
+ #pear .pwWorld .pwCycle:hover{background:#164f4b}
+ #pear .pwWorld .pwCycle svg{color:#ffdb81}
+ #pear .pwGrowth{letter-spacing:.054em}
+ #pear .pwFoot .pwFine{margin-top:2px}
+}
+@media(max-width:760px) and (max-height:735px) and (min-height:487px){
+ #pear .pwLeaf{height:calc(306px + env(safe-area-inset-bottom))}
+ #pear .pwBook{gap:7px}
+ #pear .pwCopy h3{font-size:22px}
+ #pear .pwGrowth{font-size:10px}
+ #pear .pwFine span{font-size:11px}
+ #pear .pwFork button{min-height:39px}
+ #pear .pwFine:has(.pwNow) span{display:none}
+}
+@media(max-height:590px) and (orientation:portrait){
+ #pear .pwWorld .pwLook{bottom:4px}
+ #pear .pwOver{top:5px}
+}
+@media(max-width:721px) and (max-height:486px) and (orientation:landscape){
+ #pear .pwWorld .pwWeather{display:none}
+ #pear .pwWorld .pwCycle{display:flex;border:1px solid #fff0bb68;background:#093135ee;color:#fffadc;padding:0 10px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #pear .pwFine:has(.pwNow){display:flex}
+ #pear .pwFine:has(.pwNow) span{display:none}
+}
+@media(max-width:380px){
+ #pear .pwStops img{width:159%}
+ #pear .pwFine .pwEnd{min-width:44px}
+}
+
+#pear[data-story] .pwGrowth:before{content:'Story · '}
+#pear[data-story] .pwGrowth{letter-spacing:.01em}
+@media (max-width:340px){#pear[data-story] .pwGrowth{font-size:10px}}

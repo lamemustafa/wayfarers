@@ -1,7 +1,7 @@
 // build.mjs bundles the same engine and room API used by the Node server.
 import table from './api.cjs'
 import makeStore from './room-store.cjs'
-const pages=/*PAGES*/{}
+const pages=__HOSTED_PAGES__
 const headers={'content-type':'text/html; charset=utf-8','referrer-policy':'no-referrer','x-frame-options':'DENY','x-content-type-options':'nosniff','cache-control':'no-cache'}
 export default {
  async fetch(request,env){

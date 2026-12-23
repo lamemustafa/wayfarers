@@ -1,0 +1,9 @@
+#panel .quayColumns.newHost{display:block;max-width:490px;margin:0 auto}
+#panel .quayColumns .quayRight[hidden]{display:none}
+#panel:has(.newHost){max-width:min(540px,100vw)}
+#panel :is(.quay,.harbor){position:relative}
+#panel .menuReturn{position:absolute;top:9px;left:10px;z-index:4;padding:10px 13px;background:#073b3ed9;border-radius:24px;color:white;font-weight:700;font-size:14px;text-decoration:none}
+#panel .menuReturn:focus-visible{outline:3px solid #ffce55}
+#panel a:not(.menuReturn){color:#075756;font-weight:bold}
+#panel .quaySky{align-items:end;min-height:132px}
+#panel .quaySky .quayCopy{min-height:44px}

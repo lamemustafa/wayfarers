@@ -20,7 +20,7 @@ function disk(dir){
   }
  }
 }
-function open(dir,publicOrigin){
+function open(dir,publicOrigin,previewPage){
  const store=disk(dir)
  return http.createServer(async(req,res)=>{
   const origin=publicOrigin||'http://127.0.0.1:'+req.socket.localPort
@@ -40,6 +40,11 @@ function open(dir,publicOrigin){
    const file=url==='/'?'/index.html':url
    const html=['/index.html','/game.html'].includes(file)
    if(!html&&!art.has(file))return fail(404)
+   if(html&&previewPage){
+    const page=await previewPage(file)
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
+    return res.end(req.method==='HEAD'?undefined:page)
+   }
    const target=path.join(files,file)
    res.writeHead(200,{'Content-Type':html?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':'image/webp','Cache-Control':html?'no-cache':'public, max-age=86400','Content-Length':fs.statSync(target).size})
    if(req.method==='HEAD')res.end()

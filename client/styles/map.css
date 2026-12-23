@@ -1,0 +1,85 @@
+/* One shared chart for the waiting crews */
+body.onQuay{background:#082f32}body.onQuay main{visibility:hidden}
+#panel[data-kind=harbour]{width:min(900px,96vw);max-width:none;max-height:96dvh;overflow:auto;padding:0;border:1px solid #bb9860;border-radius:19px;background:#fff7e4;box-shadow:0 15px 54px #00181966}
+#panel[data-kind=harbour]:has(.quaySmall){width:min(464px,96vw)}
+#panel[data-kind=harbour]::backdrop{background:radial-gradient(ellipse at top,#206663 0,#0a393e 65%,#062b30)}
+#panel[data-kind=harbour] .band{display:none}
+.quay{font-size:15px}
+.quaySky{background-size:cover;background-position:50% 49%;height:clamp(118px,20dvh,192px);display:flex;align-items:end;justify-content:space-between;gap:8px;padding:16px 26px;color:#fff8de;border-bottom:3px solid #c99746}
+.quaySky strong,.quay h2,.quay h3{font:700 29px/1.1 Georgia,serif;letter-spacing:-.04em;margin:0;outline:none}
+.quaySky strong{display:block;font-size:42px;text-shadow:0 2px 5px #042321}
+.quaySky small{font-size:13px;letter-spacing:.11em;text-transform:uppercase;font-weight:750;color:#ffebb6;text-shadow:0 1px 4px #001f20}
+.quayCopy{flex:none;border:1px solid #edcf89;background:#123e3ee8;color:#fff5d4;border-radius:12px;padding:0 16px}
+.quay p{margin:7px 0 12px;line-height:1.36}
+.quayColumns{display:grid;grid-template-columns:1.26fr 1fr}
+.quayLeft,.quayRight,.quay .chartSetup{min-width:0;padding:23px 26px 17px}
+.quayRight{background:#f8ebca;border-left:1px solid #d9c699}
+.clanLine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.clanCard{position:relative;flex-direction:column;align-items:center;background:#f6ebd0;gap:1px;padding:2px 0 7px;border-radius:12px;border:1px solid #d3c09b;border-bottom:4px solid var(--crest)}
+.clanCard .portrait{width:92%;height:76px;transform:none}
+.clanCard small{font-weight:600;font-size:13px}
+.clanCard[aria-pressed=true]{background:#10474a;color:#fff9e0;box-shadow:0 0 0 2px #da9c30}
+.clanCard[aria-pressed=true] small{color:#ffe697}
+.clanCard:disabled{opacity:1;color:#625e50;background:#e7dfce}.clanCard:disabled .portrait{opacity:.65}
+.homelandCard{display:flex;align-items:center;gap:14px;margin:14px 0;min-height:90px}
+.homelandCard .portrait{width:86px;height:92px;transform:scale(1.12)}
+.homelandCard b{font:700 19px/1.14 Georgia,serif}
+.homelandCard p{font-size:14px;margin:3px 0 0}
+.quayAction{width:100%;min-height:50px;border-radius:14px;background:linear-gradient(#ffdf78,#ffc144);color:#442b07;border:1px solid #ba7525;box-shadow:0 3px 0 #ac681c;font-size:17px;font-weight:800;margin:1px 0 6px}
+.quayAction:disabled{background:#e3dac0;border:1px solid #aca38a;color:#625b47;box-shadow:none;opacity:1}
+.quay .linkBtn{color:#155758;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:0 3px}.findSeat{width:100%}
+.fleetHead,.clanList li,.addBoats,.quayMap,.harPair{display:flex;align-items:center;gap:9px}
+.fleetHead,.addBoats{justify-content:space-between}
+.fleetHead h3{font-size:24px}.fleetHead span,.quayMap small,.quayFoot,.clanList span{color:#4c6256;font-size:14px;font-weight:550}
+.clanList{list-style:none;margin:6px 0;padding:0}
+.clanList li{height:48px;border-bottom:1px solid #d8c79f}
+.clanList .portrait{width:36px;height:40px;transform:none}
+.clanList b,.quayMap div{flex:1}
+.addBoats{margin:12px 0}.addBoats .key{background:#175455;color:#fff7db;border-radius:11px;padding:6px 13px}
+.quayMap{border-top:1px solid #d4c292;margin:14px 0 6px;padding:10px 0 6px}
+.quayMap small{display:block;margin-top:3px}
+.harKey{margin-top:6px}.harKey summary{font-size:14px;cursor:pointer;line-height:44px;font-weight:650;color:#1e5954}
+.harKey input,.recoverKey input,.clipboardField{width:100%;display:block;background:white;border:1px solid #b9ab87;border-radius:9px;min-height:45px;padding:7px;font-size:16px;user-select:text;-webkit-user-select:text}
+.recoverKey label{display:block;font-weight:650;margin:12px 0 3px}
+.recoverKey input{margin-top:5px}
+.quaySmall .quaySky{height:110px;padding:12px 18px}.quaySmall .quaySky strong{font-size:32px}
+.holdPage>.portrait{float:right;width:65px;height:75px;transform:none}
+.harPair{margin:18px 0 4px}.harPair button{flex:1}
+.quay .setup #howWin{font-size:14px;min-height:36px}
+.storedMatch{display:block;color:var(--ink);text-decoration:none;padding:14px 2px;border-top:1px solid #dcc99d;margin-top:6px}
+.storedMatch span{display:block;font-size:14px}
+#quayMessage:empty{display:none}
+#quayMessage:not(:empty){position:sticky;top:0;z-index:3;font-size:14px;font-weight:700;color:#154548;background:#ffedae;padding:10px 16px}
+@media(max-width:740px){
+ #panel[data-kind=harbour]{width:min(468px,100vw);max-height:100dvh}
+ .quayColumns{display:block}.quaySky,.quaySmall .quaySky{height:clamp(90px,15dvh,124px);padding:12px 16px}
+ .quaySky strong,.quaySmall .quaySky strong{font-size:32px}.quayCopy{padding:0 10px;font-size:14px}
+ .quay h2{font-size:25px}
+ .quayLeft,.quayRight,.quay .chartSetup{padding:16px 16px 10px}
+ .quayRight{border-left:0;border-top:1px solid #d4c292;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .clanCard .portrait{height:clamp(53px,16vw,68px)}
+ .clanLine{gap:6px}.clanCard{font-size:14px}.homelandCard{margin:11px 0;gap:9px;min-height:76px}
+ .homelandCard .portrait{width:72px;height:78px}
+ .clanList li{height:44px}
+ .quayMap{margin-top:9px;padding-top:8px}.quayLeft>p,.quayRight>p{margin:6px 0 10px;font-size:14px}
+ .quay .setup .pair{gap:8px}
+}
+@media(max-width:480px){
+ #panel[data-kind=harbour],#panel[data-kind=harbour]:has(.quaySmall){border:0;width:100vw;max-height:100dvh;border-radius:0}
+ .quaySky{padding-top:env(safe-area-inset-top)}
+}
+@media(max-width:355px){
+ .quayLeft,.quayRight,.quay .chartSetup{padding-inline:12px}
+ .quaySky strong,.quaySmall .quaySky strong{font-size:27px}.quayCopy{font-size:13px;padding:0 8px}
+ .clanList li{gap:5px}.quayMap{gap:7px;font-size:14px}.clanCard small{font-size:12px}
+}
+.quay .harPair button{border-radius:10px}
+@media(max-width:740px){
+ .quayHosting{display:flex;flex-direction:column}
+ .quayHosting>.quayRight{order:-1;border-top:0;border-bottom:1px solid #d6c59f;padding-bottom:9px}
+ .quayHosting>.quayLeft{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .quayHosting .quayFoot{display:none}
+ .quayHosting .quayMap{margin-bottom:0}
+ .quayHosting .hostTip{margin-bottom:6px}
+ .quayHosting .addBoats{margin:10px 0}
+}

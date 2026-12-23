@@ -1,0 +1,45 @@
+/* Highwater. A cut of the actual generated map sits beside the selected crew. */
+#panel[data-kind=settings]{width:min(510px,96vw);padding:0;max-height:96dvh;scroll-padding-block:65px}
+#panel[data-kind=settings] .band{padding:8px 16px;color:#fff9dd;background:#113f3c;margin:0}
+#panel[data-kind=settings] #close{background:#285955;color:#fff8dc}
+.setup{padding:0 17px 2px}.setup .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.setup label,#panel[data-kind=invite] label,#panel[data-kind=menu] label{display:block;min-width:0;font-size:13px;line-height:1.2;font-weight:750;color:#3a5950;margin:10px 0 0}
+.setup input,.setup select,dialog input[readonly]{font:600 16px/1.15 'Avenir Next',sans-serif;border:1px solid #b7b496;border-radius:9px;display:block;margin:4px 0 0;padding:6px 8px;height:44px;color:#153e38;background:#fffef7;width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+.setup .scenario{font-size:14px;color:#35514b;line-height:1.3;margin:7px 0 0}
+.setup .caption{line-height:1.3;margin:10px 0 8px}
+.voyage{display:flex;align-items:stretch;background:#10717b;color:var(--cream);margin-inline:-17px}
+.voyage #preview{width:65%;object-fit:contain;height:clamp(108px,18dvh,162px)}
+#founders{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:3px;padding-right:7px;text-align:center;font-size:14px;line-height:1.22}
+#founders .portrait{width:72px;height:62px}#founders small{font-size:12px;color:#faffde}
+.seedRow,.launch,.recipes,.filters,.castControls,.castScores,.stores,.deeds div{display:flex;align-items:center;gap:9px}
+.seedRow{align-items:flex-end}.seedRow label{flex:1}.launch{justify-content:space-between;position:sticky;bottom:0;background:var(--cream);border-top:1px solid #d3be8c;padding:10px 16px;z-index:3}
+.launch button{font-size:15px;min-height:48px}.launch .gold{background:#ffcc53;flex:1;border-radius:10px;color:#362011;box-shadow:0 2px #a76416}
+#camera,#legend,#map{box-shadow:0 2px 5px #092a2940}
+#camera{left:12px}#legend{left:12px;bottom:calc(var(--deck) + 71px + env(safe-area-inset-bottom))}
+.stores{display:grid;grid-template-columns:auto 1fr;gap:10px}.stores .cost{justify-content:flex-end;font-size:15px}
+.stores .cost em,.row b em{display:inline-flex;align-items:center;gap:4px;font-style:normal}
+.row b em svg{color:#845013}.filters{margin-bottom:12px;background:#ece3c4;padding:4px;border-radius:11px}.filters button{flex:1;border-radius:8px;min-width:0;padding:0;font-size:14px}
+.evolution{border-bottom:1px solid #cbbc90;padding:12px 0}.evolution .line{display:flex;align-items:center}.evolution .line strong{flex:1}
+.evolution .portrait{width:66px;height:76px}.recipes{justify-content:center;margin:6px 0}.recipes button{font-size:14px}.unlock{justify-content:space-between;font-size:14px}
+.deeds{margin-top:14px}.deeds div{font-size:15px;margin:5px 0}.deeds small{color:#49625b}
+.branches{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;color:#ecd592;font-size:13px;margin-block:2px 0}
+.reserve .toGuild{font-size:14px;padding:0 5px;margin-left:auto;color:#ffe492;text-decoration:underline}
+.folio .tree{grid-template-rows:repeat(3,clamp(89px,13.6dvh,126px))}
+#panel[data-kind=tree] .band{padding-bottom:0}#panel[data-kind=tree] .leads button{min-height:44px}
+#broadcast{display:none}.broadcast #broadcast{display:block;position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:12px;max-width:96%;border-radius:14px;background:var(--cream);padding:9px 14px;box-shadow:0 2px 6px #0837384d}
+.broadcast #goal,.broadcast header,.broadcast #deck,.broadcast #bearing,.broadcast #legend,.broadcast #map,.broadcast #camera{display:none}
+.broadcast #board{inset:0}.castHead{text-align:center;font-weight:700}.castScores,.castControls{justify-content:center;flex-wrap:wrap;margin-top:6px}.castScores b{display:flex;gap:4px;align-items:center;font-size:14px;white-space:nowrap}.castScores b.turn{background:#ffe7a1;border-radius:6px;padding:3px 6px}
+.castControls button{padding:0 10px}.castControls .main{border-radius:10px}.castControls{font-size:13px}
+body.covered{background:#104946}.covered main{visibility:hidden}.covered #close{display:none}.handoff{text-align:center;padding:26px}.handoff .portrait{width:128px;height:120px}
+@media(min-width:780px){main #map{left:123px}main #legend{left:242px;bottom:18px}}
+@media(max-height:650px){main #legend{left:114px;bottom:calc(var(--deck) + 17px + env(safe-area-inset-bottom));width:auto;padding-inline:9px}main #legend span{display:inline;font-size:12px}.setup .pair{gap:7px}.setup select{font-size:15px}.branches{font-size:12px}.folio .tree{grid-template-rows:repeat(3,83px)}}
+@media(max-height:535px) and (orientation:landscape){main #map{left:121px}main #legend{left:177px;bottom:10px;width:44px;padding:0}main #legend span{display:none}}
+@media(max-width:370px){.launch button{font-size:14px;padding:0 7px}.setup{padding-inline:12px}.voyage{margin-inline:-12px}.launch{padding:8px 12px}.setup .scenario{font-size:13px}.reserve .toGuild{font-size:13px}.reserve{padding:0 4px;font-size:14px}.castControls{gap:4px}.castControls button{font-size:13px;padding:0 5px}}
+
+
+.broadcast #broadcast{width:max-content}.castControls button{min-height:42px}
+@media(min-width:900px){.resource small{font-size:13px;color:#d7f6bd}}
+@media(max-width:430px){.castScores b{font-size:13px}.castScores,.castControls{gap:6px}.castControls button{font-size:14px}}
+
+.chartJump strong{flex:1;text-align:left}.chartJump b,.chartJump em{font-size:14px;font-style:normal;display:inline-flex;align-items:center;gap:4px}.chartJump .sub{font-size:14px}
+#broadcast.clean{cursor:pointer}#broadcast.clean .castControls{display:none}
