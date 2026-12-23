@@ -54,7 +54,7 @@ try{
   const a=document.createElement('a'),img=document.createElement('img'),name=document.createElement('span'),note=document.createElement('small')
   a.href=root+'game.html#join='+item.code
   img.src='source/assets/roots'+item.clan+'.webp';img.alt=''
-  name.textContent=names[item.clan]+' · Map '+item.seed
+  name.textContent=names[item.clan]+(item.seed?' · Map '+item.seed:' · Private map')
   note.textContent=item.end?'Final standings':item.round?'Last seen in round '+item.round:'Lobby'
   name.append(note);a.append(img,name);document.querySelector('.recent').append(a)
   document.getElementById('saved').hidden=false

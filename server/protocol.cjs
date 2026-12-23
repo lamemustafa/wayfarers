@@ -104,7 +104,8 @@ function request(input,p,x,store,now){
   }else if(active&&x.op==='draft'){
    const g=groups(t.s,p,x.groups)
    if(!g||!Stand.includes(t.drafts[p],g.flat())){save();return}
-   change();t.drafts[p]=g
+   // Lost acknowledgements and retries must not create new revisions.
+   if((t.drafts[p]?.flat().length||0)!==g.flat().length){change();t.drafts[p]=g}
   }else if(active&&x.op==='end'){
    if(!Array.isArray(x.moves)){save();return}
    let orders

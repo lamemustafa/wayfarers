@@ -37,7 +37,7 @@ const tech=[
  ['Prize law',7,[24,6],'A ship that sinks another ship earns 3 timber and 2 insight.','anchor'],
  ['Counterweights',8,[5,7],'Train Throwers. Shoot from rest for 6 against walls at range 3. No last hit.','ore'],
  ['Star tables',7,[26,1],'Build a sky court on open ground for +1 insight each turn and 1 less research overhead.','star'],
- ['Standards',6,[7,2],'Train Banners. At turn end they heal adjacent allies by 2 HP.','town'],
+ ['Standards',6,[7,2],'Train Banners. Tap Heal to find nearby allies who can recover up to 2 HP after combat.','town'],
  ['Landing craft',9,[24,5],'Land after 2 steps and act. A Galley supporting a wall attack adds 2 damage.','ship'],
  ['Palisades',8,[25,6],'Build a redoubt on open ground. +2 beds and +2 cover on its tile.','guard'],
  ['Great works',10,[30,10],'Build one Sun Gate per realm on open ground. +4 growth and +2 beds. Nearby units recover 2 HP.','mill'],
@@ -155,6 +155,7 @@ function winds(s,u){
  return routes
 }
 function sight(s,p){
+ if(s.broadcastMask)return new Set(s.broadcastMask)
  const w=W(s),seen=new Set();
  if(wake(s))for(const t of s.lights)if(t.p===p)for(const i of w.disk(t.at,2))seen.add(i);
  for(const t of mine(s,p)){
@@ -166,6 +167,8 @@ function sight(s,p){
   for(const i of w.disk(u.at,radius))seen.add(i);
   if(u.sky)for(const i of w.disk(u.sky.aim,u.sky.range))seen.add(i)
  }
+ // Local animation must not open a hole in the clouds before a save.
+ if(s.chart?.player===p)for(const i of seen)if(!s.chart.visible[i])seen.delete(i)
  return seen
 }
 function survey(s,p){
@@ -402,7 +405,7 @@ function evolution(s,u,line=0){
 
 const afford=(s,a)=>a&&a.cost.every((v,i)=>v<=s.sides[s.turn].stock[i]);
 const act=(k,i,j=i,v=0,cost=no,x={})=>({k,i,j,v,cost,...x});
-const choices=(s,p=s.turn)=>tech.flatMap((t,j)=>j>=16&&(s.style!=='dominion'||j<20&&(oath(s,p)!=null||!chartered(s,p)))||has(s,p,j)||s.sides[p].study||!t[2].every(x=>has(s,p,x))?[]:[act('study',-1,-1,j,[0,0,0,price(s,p,j)])]);
+const choices=(s,p=s.turn)=>s.chart?.options&&p===s.turn?s.chart.options.study:tech.flatMap((t,j)=>j>=16&&(s.style!=='dominion'||j<20&&(oath(s,p)!=null||!chartered(s,p)))||has(s,p,j)||s.sides[p].study||!t[2].every(x=>has(s,p,x))?[]:[act('study',-1,-1,j,[0,0,0,price(s,p,j)])]);
 // The worker is mandatory for initial harvest, investment and upgrades.
 const laborKeys=['project','gather','build','upgrade','port','repair','perk','salvage','charter','evolve','light'];
 const rooted=(s,u)=>u&&s.units.includes(u)&&unit(s,u.at)===u&&u.p===s.turn&&!u.done&&(!u.fast||u.piloted||u.boat&&has(s,u.p,4)&&W(s).map[u.at]===5);
@@ -416,7 +419,7 @@ const loc=(s,p,i)=>{
  return b?.p===p?b:undefined
 };
 const speed=(s,u)=>u.patrol!=null?2:Number(postRide(s,u))+[2+Number(has(s,u.p,3)),1+Number(has(s,u.p,5)),1+Number(has(s,u.p,7)),3+2*Number(has(s,u.p,8)),1+Number(has(s,u.p,6)),2,1,3,2,4][kind(s,u)]+Number(!u.boat&&u.r===4&&sig(s,u))+Number(spec(s,u)===1)+Number(signalMarch(s,u));
-const reach=(s,u)=>reachBase(s,u)+Number(skill(s,u)===12&&!u.moved&&(high(W(s).map[u.at])||native(s,u))||skill(s,u)===36&&shore(W(s),u.at));
+const reach=(s,u)=>u.shownRange??(reachBase(s,u)+Number(skill(s,u)===12&&!u.moved&&(high(W(s).map[u.at])||native(s,u))||skill(s,u)===36&&shore(W(s),u.at)));
 const reachBase=(s,u)=>u.r===9?3+Number(!u.moved&&has(s,u.p,36)):u.boat&&sig(s,u)?3:kind(s,u)===2&&has(s,u.p,11)&&(!u.moved||has(s,u.p,23))?3:roles[kind(s,u)][4];
 const produce=['Grain','Timber','Ore','Fruit','','Fish','','Stone'];
 const industries=[['Farm','Windmill',2,10],['Timber yard','Sawmill',3,11],['Mine','Foundry',1,9],['Fruit stand','Press',2,10],[],['Fish rack','Smokehouse',4,8],[],['Quarry','Foundry',1,9]];
@@ -486,6 +489,7 @@ function casualty(s,u){
  s.units.splice(s.units.indexOf(u),1)
 }
 function city(s,t){
+ if(s.chart?.options&&t&&t.p===s.turn&&s.winner===null)return s.chart.options.city[t.at]||[]
  if(!t||t.p!==s.turn||s.winner!==null||s.style==='dominion'&&siege(s,t))return [];
  const p=t.p,w=W(s),a=[],h=s.sides[p],dom=s.style==='dominion',n=regular(s,p);
  const loss=dom&&vacancies(h)>0,extra=!!(loss&&t.second&&t.lvl>=2);
@@ -555,6 +559,7 @@ function alarm(s,t,vis){
  if(missed.length||foes.length)return {posts,missed,foes}
 }
 function watch(s,t,report=alarm(s,t)){
+ if(s.chart?.options&&t&&t.p===s.turn&&s.winner===null)return s.chart.options.watch[t.at]
  if(!report||s.style!=='dominion'||t.p!==s.turn||s.winner!==null||t.used||s.sides[t.p].watchUsed||siege(s,t)||t.watchRound===s.round-1)return;
  const w=W(s),goals=report.foes.length?report.foes:report.missed;
  const dist=i=>Math.min(...goals.map(k=>w.dist(k,i)));
@@ -836,6 +841,7 @@ function fare(s,p,u){
  const cut=Number(s.bonus[p]===3)+2*Number(skill(s,u)===40),discount=Number(has(s,p,38));return has(s,p,6)?[Math.max(0,2+extra-cut),1+extra-discount,0,0]:[3+2*extra-cut,3+extra-discount,0,0]
 }
 function field(s,u){
+ if(s.chart?.options&&u&&u.p===s.turn&&s.units.includes(u)&&s.winner===null)return s.chart.options.field[u.at]||[]
  if(!u||u.p!==s.turn||s.winner!==null||!s.units.includes(u))return [];
  const w=W(s),p=u.p,t=town(s,u.at),a=[];
  if(u.patrol!=null)return patrolOrders(s,u);
@@ -899,6 +905,7 @@ function win(s,p,c){
 function execute(s,request){
  const a=legal(s,request);if(!a)return false;
  if(laborKeys.includes(a.k)&&(a.i!==a.j||!rooted(s,unit(s,a.j))))return false;
+ if(s.chart)delete s.chart.options
  const p=s.turn,h=s.sides[p],u=unit(s,a.i),t=town(s,a.i),w=W(s);
  h.stock=h.stock.map((n,i)=>n-a.cost[i]);
  if(wake(s)){

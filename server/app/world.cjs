@@ -192,7 +192,23 @@ function shape(seed=809,size=1,land=0,count=2,cl=0,clans=null,roam=false,frontie
  const W={key,w,h,n,goal,limit,land,seed,size,count,C,near,disk,dist,map,homes,sites,bays,spawns,keepers,stones:C.filter(c=>map[c.i]===6).map(c=>c.i),width:w*100+50,height:h*76+30};
  cache.set(key,W);if(cache.size>12)cache.delete(cache.keys().next().value);return W
 }
-const world=s=>shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland);
+// The client's online board has no generation seed. Reuse only the
+// coordinate geometry. Never mutate the cached world used by solo saves.
+const masked=new WeakMap()
+let revision=0
+function projected(s){
+ const chart=s.chart
+ if(masked.has(chart))return masked.get(chart)
+ const base=shape(809,s.size,s.land,s.count,0)
+ const map=chart.terrain.map(k=>k??4)
+ const w={...base,seed:809,key:'chart-'+(++revision),map,
+  homes:chart.homes,spawns:chart.spawns,keepers:chart.keepers,bays:chart.bays,
+  sites:s.towns.map(({at,home,name})=>({at,home,name})),
+  stones:base.C.filter(c=>map[c.i]===6).map(c=>c.i)}
+ masked.set(chart,w)
+ return w
+}
+const world=s=>s.chart?projected(s):shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland);
 return {sizes,lands,peoples,names,biomes,res,good,water,rng,shape,world}
 })();
 if(typeof module!=='undefined')module.exports=Sea;

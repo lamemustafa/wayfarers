@@ -16,6 +16,7 @@ function bundle(file){
  return id
 }
 const api=bundle(resolve(root,'server/api.cjs'))
+const storage=bundle(resolve(root,'server/room-store.cjs'))
 const data=get('docs/game.html')
 const integrity={}
 for(const file of JSON.parse(get('docs/source/optical/routes.json'))){
@@ -28,11 +29,11 @@ const html=data.replace(/(["'])((?:source\/(?:optical\/|orchard\/|assets\/)|art\
  .replace('const im=new Image();im.src=views','const im=new Image();im.crossOrigin="anonymous";im.src=views')
 const home=get('docs/index.html').replaceAll('source/assets/',assetRoot+'source/assets/')
 const pages={'/index.html':home,'/game.html':html}
-const code=get('server/worker.mjs').replace("import table from './api.cjs'",()=>[
+const code=get('server/worker.mjs').replace("import table from './api.cjs'\nimport makeStore from './room-store.cjs'",()=>[
  'const modules={',
  ...[...modules].map(([id,b])=>JSON.stringify(id)+':function(module,load){\n'+b+'\n},'),
  '}, cache=new Map()',
  'function load(id){if(cache.has(id))return cache.get(id).exports;const m={exports:{}};cache.set(id,m);modules[id](m,load);return m.exports}',
- 'const table=load('+JSON.stringify(api)+')'
+ 'const table=load('+JSON.stringify(api)+'),makeStore=load('+JSON.stringify(storage)+')'
 ].join('\n')).replace('/*PAGES*/{}',()=>JSON.stringify(pages))
 writeFileSync(process.argv[2]||'worker.js',code)

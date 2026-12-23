@@ -1,6 +1,25 @@
 'use strict'
 const protocol=require('./protocol.cjs')
 const G=require('./app/round.cjs')
+// Public settings describe the geography, never its random source. On
+// demand, compare a few generated starts without revealing the capitals.
+function privateCoast(config,tribes,options){
+ let best,near=-1,pair=-1
+ const seeds=crypto.getRandomValues(new Uint32Array(config.spread?4:1))
+ for(const seed of seeds){
+  const s=G.start(seed,config.size,config.land,tribes.length,tribes[0],config.first,options)
+  const w=G.W(s)
+  let closest=Infinity,human=Infinity
+  for(const [i,a] of w.homes.entries())for(let j=0;j<i;j++){
+   const n=w.dist(a,w.homes[j])
+   closest=Math.min(closest,n)
+   if(i<options.humans)human=Math.min(human,n)
+  }
+  if(options.humans<2)human=closest
+  if(closest>=near&&human>=pair&&closest+human>near+pair){best=s;near=closest;pair=human}
+ }
+ return best
+}
 const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x)
 const int=(n,lo,hi)=>Number.isInteger(n)&&lo<=n&&n<=hi
 const err=error=>({error})
@@ -55,11 +74,12 @@ function run(t,x,now,store){
    if(op==='bot'&&tribe(x.clan)&&!players.some(p=>p.clan===x.clan)){
     return change(t,ticket,{bots:bots.includes(x.clan)?bots.filter(c=>c!==x.clan):[...bots,x.clan]})
    }
-   if(op==='world'&&valid(x.config)&&x.config.style==='dominion'&&protocol.valid(x.policy))return change(t,ticket,{config:clean(x.config),policy:{quiet:x.policy.quiet,pace:x.policy.pace}})
+   if(op==='world'&&t.secure&&x.config)x={...x,config:{...x.config,seed:1}}
+   if(op==='world'&&valid(x.config)&&x.config.style==='dominion'&&protocol.valid(x.policy))return change(t,ticket,{config:{...clean(x.config),...(t.secure?{spread:x.config.spread===true}:{})},policy:{quiet:x.policy.quiet,pace:x.policy.pace}})
    if(op!=='start'||players.length+bots.length<2)return
    const tribes=[...players.map(p=>p.clan),...bots],c=t.config
    const options={mode:'room',style:c.style,humans:players.length,tribes,limit:c.limit,roam:c.roam,gift:c.gift,rival:tribes[1],shufflePeople:false}
-   const s=G.start(c.seed,c.size,c.land,tribes.length,tribes[0],c.first,options)
+   const s=t.secure?privateCoast(c,tribes,options):G.start(c.seed,c.size,c.land,tribes.length,tribes[0],c.first,options)
    const n=protocol.open(t,s,now);store(n);return active(n,seat,{op:'look'})
   }
 

@@ -1997,7 +1997,8 @@ body.guidedTurn main #toast[hidden]{display:none}
 #panel .townLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 #panel .townLinks button{font-size:15px;line-height:1.1;min-height:48px;padding:6px;gap:5px;color:#144740;background:#edf0de;border:1px solid #9bad96;box-shadow:none}
 #panel .townLinks svg{flex:none}
-#panel[data-kind=sendPlan] .lockInfo b{white-space:nowrap}
+#panel[data-kind=sendPlan] .lockInfo b{white-space:normal;overflow-wrap:anywhere}
+#tableBtn small{font-size:13px;margin-top:2px}
 @media(max-width:365px){#panel .townLinks button{font-size:14px}}
 
 /* Keep plans and standings on the campaign's existing parchment. */
@@ -2552,14 +2553,30 @@ function shape(seed=809,size=1,land=0,count=2,cl=0,clans=null,roam=false,frontie
  const W={key,w,h,n,goal,limit,land,seed,size,count,C,near,disk,dist,map,homes,sites,bays,spawns,keepers,stones:C.filter(c=>map[c.i]===6).map(c=>c.i),width:w*100+50,height:h*76+30};
  cache.set(key,W);if(cache.size>12)cache.delete(cache.keys().next().value);return W
 }
-const world=s=>shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland);
+// The client's online board has no generation seed. Reuse only the
+// coordinate geometry. Never mutate the cached world used by solo saves.
+const masked=new WeakMap()
+let revision=0
+function projected(s){
+ const chart=s.chart
+ if(masked.has(chart))return masked.get(chart)
+ const base=shape(809,s.size,s.land,s.count,0)
+ const map=chart.terrain.map(k=>k??4)
+ const w={...base,seed:809,key:'chart-'+(++revision),map,
+  homes:chart.homes,spawns:chart.spawns,keepers:chart.keepers,bays:chart.bays,
+  sites:s.towns.map(({at,home,name})=>({at,home,name})),
+  stones:base.C.filter(c=>map[c.i]===6).map(c=>c.i)}
+ masked.set(chart,w)
+ return w
+}
+const world=s=>s.chart?projected(s):shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland);
 return {sizes,lands,peoples,names,biomes,res,good,water,rng,shape,world}
 })();
 if(typeof module!=='undefined')module.exports=Sea;
 
 /* All actions, for people and planners, pass through the same legality check. */
 const Game=(()=>{
-const S=typeof Sea==='undefined'?require('./world.js'):Sea;
+const S=typeof Sea==='undefined'?require('./world.cjs'):Sea;
 const {world:W,good,water,peoples}=S;
 const roles=[['Rider',5,2,2,1,[4,2,0,0]],['Guard',8,1,3,1,[4,2,1,0]],['Bow',4,1,2,2,[3,4,0,0]],['Cutter',8,3,2,2,[4,3,0,0]],['Steward',4,1,1,1,[3,1,0,0]],
  ['Pike',7,2,2,1,[3,3,0,0]],['Thrower',4,1,2,3,[3,5,1,0]],['Runner',5,3,3,1,[3,2,0,0]],['Banner',6,2,1,1,[4,2,0,0]],['Galley',9,4,3,3,[3,4,0,0]]];
@@ -2725,6 +2742,8 @@ function sight(s,p){
   for(const i of w.disk(u.at,radius))seen.add(i);
   if(u.sky)for(const i of w.disk(u.sky.aim,u.sky.range))seen.add(i)
  }
+ // Local animation must not open a hole in the clouds before a save.
+ if(s.chart?.player===p)for(const i of seen)if(!s.chart.visible[i])seen.delete(i)
  return seen
 }
 function survey(s,p){
@@ -2961,7 +2980,7 @@ function evolution(s,u,line=0){
 
 const afford=(s,a)=>a&&a.cost.every((v,i)=>v<=s.sides[s.turn].stock[i]);
 const act=(k,i,j=i,v=0,cost=no,x={})=>({k,i,j,v,cost,...x});
-const choices=(s,p=s.turn)=>tech.flatMap((t,j)=>j>=16&&(s.style!=='dominion'||j<20&&(oath(s,p)!=null||!chartered(s,p)))||has(s,p,j)||s.sides[p].study||!t[2].every(x=>has(s,p,x))?[]:[act('study',-1,-1,j,[0,0,0,price(s,p,j)])]);
+const choices=(s,p=s.turn)=>s.chart?.options&&p===s.turn?s.chart.options.study:tech.flatMap((t,j)=>j>=16&&(s.style!=='dominion'||j<20&&(oath(s,p)!=null||!chartered(s,p)))||has(s,p,j)||s.sides[p].study||!t[2].every(x=>has(s,p,x))?[]:[act('study',-1,-1,j,[0,0,0,price(s,p,j)])]);
 // The worker is mandatory for initial harvest, investment and upgrades.
 const laborKeys=['project','gather','build','upgrade','port','repair','perk','salvage','charter','evolve','light'];
 const rooted=(s,u)=>u&&s.units.includes(u)&&unit(s,u.at)===u&&u.p===s.turn&&!u.done&&(!u.fast||u.piloted||u.boat&&has(s,u.p,4)&&W(s).map[u.at]===5);
@@ -2975,7 +2994,7 @@ const loc=(s,p,i)=>{
  return b?.p===p?b:undefined
 };
 const speed=(s,u)=>u.patrol!=null?2:Number(postRide(s,u))+[2+Number(has(s,u.p,3)),1+Number(has(s,u.p,5)),1+Number(has(s,u.p,7)),3+2*Number(has(s,u.p,8)),1+Number(has(s,u.p,6)),2,1,3,2,4][kind(s,u)]+Number(!u.boat&&u.r===4&&sig(s,u))+Number(spec(s,u)===1)+Number(signalMarch(s,u));
-const reach=(s,u)=>reachBase(s,u)+Number(skill(s,u)===12&&!u.moved&&(high(W(s).map[u.at])||native(s,u))||skill(s,u)===36&&shore(W(s),u.at));
+const reach=(s,u)=>u.shownRange??(reachBase(s,u)+Number(skill(s,u)===12&&!u.moved&&(high(W(s).map[u.at])||native(s,u))||skill(s,u)===36&&shore(W(s),u.at)));
 const reachBase=(s,u)=>u.r===9?3+Number(!u.moved&&has(s,u.p,36)):u.boat&&sig(s,u)?3:kind(s,u)===2&&has(s,u.p,11)&&(!u.moved||has(s,u.p,23))?3:roles[kind(s,u)][4];
 const produce=['Grain','Timber','Ore','Fruit','','Fish','','Stone'];
 const industries=[['Farm','Windmill',2,10],['Timber yard','Sawmill',3,11],['Mine','Foundry',1,9],['Fruit stand','Press',2,10],[],['Fish rack','Smokehouse',4,8],[],['Quarry','Foundry',1,9]];
@@ -3045,6 +3064,7 @@ function casualty(s,u){
  s.units.splice(s.units.indexOf(u),1)
 }
 function city(s,t){
+ if(s.chart?.options&&t&&t.p===s.turn&&s.winner===null)return s.chart.options.city[t.at]||[]
  if(!t||t.p!==s.turn||s.winner!==null||s.style==='dominion'&&siege(s,t))return [];
  const p=t.p,w=W(s),a=[],h=s.sides[p],dom=s.style==='dominion',n=regular(s,p);
  const loss=dom&&vacancies(h)>0,extra=!!(loss&&t.second&&t.lvl>=2);
@@ -3114,6 +3134,7 @@ function alarm(s,t,vis){
  if(missed.length||foes.length)return {posts,missed,foes}
 }
 function watch(s,t,report=alarm(s,t)){
+ if(s.chart?.options&&t&&t.p===s.turn&&s.winner===null)return s.chart.options.watch[t.at]
  if(!report||s.style!=='dominion'||t.p!==s.turn||s.winner!==null||t.used||s.sides[t.p].watchUsed||siege(s,t)||t.watchRound===s.round-1)return;
  const w=W(s),goals=report.foes.length?report.foes:report.missed;
  const dist=i=>Math.min(...goals.map(k=>w.dist(k,i)));
@@ -3395,6 +3416,7 @@ function fare(s,p,u){
  const cut=Number(s.bonus[p]===3)+2*Number(skill(s,u)===40),discount=Number(has(s,p,38));return has(s,p,6)?[Math.max(0,2+extra-cut),1+extra-discount,0,0]:[3+2*extra-cut,3+extra-discount,0,0]
 }
 function field(s,u){
+ if(s.chart?.options&&u&&u.p===s.turn&&s.units.includes(u)&&s.winner===null)return s.chart.options.field[u.at]||[]
  if(!u||u.p!==s.turn||s.winner!==null||!s.units.includes(u))return [];
  const w=W(s),p=u.p,t=town(s,u.at),a=[];
  if(u.patrol!=null)return patrolOrders(s,u);
@@ -3458,6 +3480,7 @@ function win(s,p,c){
 function execute(s,request){
  const a=legal(s,request);if(!a)return false;
  if(laborKeys.includes(a.k)&&(a.i!==a.j||!rooted(s,unit(s,a.j))))return false;
+ if(s.chart)delete s.chart.options
  const p=s.turn,h=s.sides[p],u=unit(s,a.i),t=town(s,a.i),w=W(s);
  h.stock=h.stock.map((n,i)=>n-a.cost[i]);
  if(wake(s)){
@@ -3758,6 +3781,7 @@ function end(s){
  for(const u of army(s,q)){u.done=u.moved=u.fast=false;delete u.piloted;delete u.sky}
  survey(s,q)
 }
+
 function finishSeat(s,p){const w=W(s);
  if(s.sides[p].watchUsed){
   s.units=s.units.filter(u=>u.patrol==null||u.p!==p);
@@ -3769,8 +3793,38 @@ function finishSeat(s,p){const w=W(s);
   if(item.ward)item.t.wall+=item.ward
  }
 }
-
-return {finishSeat,peaceful,pairKey,vacancies,regular,watch,alarm,customs,skill,homeNames,native,high,shore,signalMarch,sentinel,relief,links,roads,watchPower,cityGift,legacies,postRide,beaches,lastWatch,signal,winds,tailwind,fieldPlan,carryOrders,carryColumn,outlets,soundings,chores,supplied,crop,column,beds,burden,price,reserve,projects,district,blockaded,unlock,variant,spec,sig,melee,migrate,tuition,oath,chartered,harvest,crowned,wake,lamp,lit,working,cityBuilt,available,callLimit,calls,flights,breeze,raceValue,stellar,W,S,fireAt,invade,worth,ascents,gifts,deeds,evolved,rate,ledger,setup,harborNames,pilotOptions,supply,tierAt,milestone,gains,tally,fare,stones,claim,roles,tiers,tech,industries,produce,speed,reach,tasks,laborKeys,loc,yieldAt,peoples,clan,unit,town,port,army,mine,has,kind,hp,title,range,maxwall,isShip,cap,income,points,siege,start,execute,end,field,city,sight,choices,afford,same,legal}
+function dusk(s){const w=W(s);
+   if(s.style==='dominion'){barrage(s);if(s.winner!==null)return}
+   if(wake(s))freeze(s);
+   const held=s.sides.map((h,i)=>i).filter(i=>s.pending.includes(i)&&claim(s,i)).sort((a,b)=>raceValue(s,b)-raceValue(s,a));
+   if(held.length&&(held.length===1||raceValue(s,held[0])>raceValue(s,held[1]))){win(s,held[0],wake(s)?'alignment':'crown');return}
+   s.pending=s.sides.map((h,i)=>i).filter(i=>claim(s,i));
+   if(s.style!=='dominion'&&s.round>=s.limit){
+    const ranks=s.sides.map((h,p)=>({p,n:h.dead?-1:raceValue(s,p)})).sort((a,b)=>b.n-a.n);
+    win(s,ranks[0].n===ranks[1].n?-1:ranks[0].p,'time');return
+   }
+   s.round++
+}
+function beginSeat(s,q){const w=W(s),h=s.sides[q];
+ const payment=ledger(s,q),gain=payment.total;
+ if(s.style==='dominion'){
+  delete h.older;delete h.slip;
+  if(h.lostAfloat>=2)h.slip=true;
+  delete h.lostAfloat;
+  if(h.fresh){h.older=h.fresh;delete h.fresh}
+  if(h.pendingLoss){if(h.pendingLoss>=2||!regular(s,q))h.fresh=h.pendingLoss;delete h.pendingLoss}
+  const missed=[...new Set(payment.out.filter(d=>d.blocked).map(d=>d.i))];
+  if(missed.length&&s.round>1)h.missed=missed;else delete h.missed
+ }
+ if(s.round>1){h.paid=gain;h.stock=h.stock.map((v,i)=>v+gain[i])}
+ if(s.style==='dominion'&&s.round>1&&(harvest(s,q)||(s.round-1)%(s.round>W(s).limit?3:2)===0))h.draft=Math.min(reserve(s,q),h.draft+1);
+ delete h.raised;
+ h.study=false;if(wake(s))h.calls=[];
+ for(const t of mine(s,q)){t.used=false;delete t.second;}
+ for(const u of army(s,q)){u.done=u.moved=u.fast=false;delete u.piloted;delete u.sky}
+ survey(s,q)
+}
+return {peaceful,pairKey,finishSeat,dusk,beginSeat,mark,casualty,survey,vacancies,regular,watch,alarm,customs,skill,homeNames,native,high,shore,signalMarch,sentinel,relief,links,roads,watchPower,cityGift,legacies,postRide,beaches,lastWatch,signal,winds,tailwind,fieldPlan,carryOrders,carryColumn,outlets,soundings,chores,supplied,crop,column,beds,burden,price,reserve,projects,district,blockaded,unlock,variant,spec,sig,melee,migrate,tuition,oath,chartered,harvest,crowned,wake,lamp,lit,working,cityBuilt,available,callLimit,calls,flights,breeze,raceValue,stellar,W,S,fireAt,invade,worth,ascents,gifts,deeds,evolved,rate,ledger,setup,harborNames,pilotOptions,supply,tierAt,milestone,gains,tally,fare,stones,claim,roles,tiers,tech,industries,produce,speed,reach,tasks,laborKeys,loc,yieldAt,peoples,clan,unit,town,port,army,mine,has,kind,hp,title,range,maxwall,isShip,cap,income,points,siege,start,execute,end,field,city,sight,choices,afford,same,legal}
 })();
 if(typeof module!=='undefined')module.exports=Game;
 
@@ -4723,11 +4777,11 @@ function approach(s,p){
   if(fields.length>=6)return 'grow'
  }
  // Keep a consistent opening elsewhere. Local waters can entice a land clan.
- const pick=S.rng(s.seed*31+p*703+origin*61)();
+ const pick=S.rng((s.seed??809)*31+p*703+origin*61)();
  if([1,3].includes(s.land)&&pick<.53)return s.land===1?['scout','siege','grow','scout'][origin]:['grow','siege','grow','scout'][origin];
  if(pick<.63)return styles[origin];
  if(pick<.83)return ['grow','scout','sail','siege','sail'][s.land];
- return styles[(origin+1+(s.seed+p)%3)%4]
+ return styles[(origin+1+((s.seed??809)+p)%3)%4]
 }
 // Choose an observer by unexplored area and cost of giving up its ordinary turn.
 // The candidate score does not sample units, settlements or terrain in fog.
@@ -5590,7 +5644,7 @@ const Fieldbook=(()=>{
   ['Yen Tevi Sola Aren Lio Nima Suri Isa Elio Kiri Osa Renn','Vine Leaf Fern Rain Root Kite Moss Elm']
  ].map(a=>a.map(s=>s.split(' ')));
  function name(s,u){
-  const p=G.clan(s,u.p),[names,by]=houses[p],n=(s.seed%96+u.id*37+p*17)%96;
+  const p=G.clan(s,u.p),[names,by]=houses[p],n=((s.seed??809)%96+u.id*37+p*17)%96;
   return names[n%12]+' '+by[Math.floor(n/12)]+(u.id>=96?' '+(1+Math.floor(u.id/96)):'')
  }
  // Each crew keeps its own story at sea. A ship built as a Galley has its own voice.
@@ -6134,7 +6188,7 @@ const Painter=(()=>{
  ];
  function street(s,i,j,t,dock){
   const cl=G.clan(s,t.p),age=Civic.phase(t),a=w.C[i],b=w.C[j];
-  let seed=(Math.imul(i+11,27211)^Math.imul(j+53,7976951)^s.seed)>>>0;
+  let seed=(Math.imul(i+11,27211)^Math.imul(j+53,7976951)^(s.seed??809))>>>0;
   const roll=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const home=p=>towns.has(p);
   const entry=(p,o)=>{
@@ -6820,6 +6874,7 @@ const Painter=(()=>{
   }
   if(scale<.21){
    for(const [p,i] of w.homes.entries()){
+    if(i<0)continue;
     if(!s.sides[me].seen[i]&&!watch&&s.winner===null)continue;const c=w.C[i],t=towns.get(i);x.save();x.translate(c.X,c.Y);
     x.scale(1/scale,1/scale);oval(0,0,8.5,8.5,color(s,t?.p??p),cream,1.4);glyph('flag',0,0,11,cream,cream,2.2);x.restore()
    }
@@ -7370,6 +7425,7 @@ const Stands=(()=>{
   loading=true
   try{
    const r=await sendTable({op:'watch',code,ticket,round:+cmd.split(':')[1]},6000)
+   if(r.map?.chart){s.chart=r.map.chart;w=G.W(s)}
    if(r.tape)play(r.tape);else hub('That round left the recent list. Choose a newer one.')
   }catch{hub('Could not load the replay. Check your connection and try again.')}
   finally{loading=false}
@@ -7535,7 +7591,7 @@ const Tactics=(()=>{
 })()
 
 const Table=(()=>{
- let ticker,tickId,latest,seenVersion,sequence,queue=Promise.resolve(),button,seenNotice,writing=0,offline=false
+ let ticker,tickId,latest,seenVersion,sequence=0,queue=Promise.resolve(),button,seenNotice,writing=0,offline=false,confirmed=0,unconfirmed=false,blocked=false
  const paceName=p=>p?(p===180?'3 min':p+' sec'):'No clock'
  const rules=c=>(c.quiet?c.quiet+' peaceful rounds':'Fight from the start')+' · '+paceName(c.pace)
  const pace=()=>room.policy.pace?room.policy.pace+Math.min(45,Math.floor((s.round-1)/6)*15):0
@@ -7551,13 +7607,25 @@ const Table=(()=>{
   if(!button||Stands.active)return
   button.hidden=!room?.shared||!s||over()||v.busy||!!v.aim||document.body.classList.contains('onQuay')
   if(button.hidden)return
-  const n=left(),timer=n==null?'':format(n),label=offline?'Reconnecting':headline()
-  const html=ic('flag',16)+'<span>'+label+(timer?'<small>'+timer+' left</small>':'')+'</span>'
-  if(button.dataset.label!==label+timer){button.innerHTML=html;button.dataset.label=label+timer}
-  button.classList.toggle('urgent',n!=null&&n<=15)
+  const n=left(),timer=n==null?'':format(n)
+  const count=history.reduce((n,h)=>n+(h.orders?.length||1),0)
+  const saved=Math.min(count,confirmed),missing=count-saved
+  const pending=offline||unconfirmed||blocked
+  const label=blocked?'Review orders':offline?'Reconnecting':headline()
+  const progress=missing||writing||pending?(saved+' of '+count+' saved'):count+' saved'
+  const notice=room.sending?'Locking…':room.locked?'Locked':count?progress:''
+  const secondary=[timer?timer+' left':'',notice].filter(Boolean).join(' · ')
+  const html=ic('flag',16)+'<span>'+label+(secondary?'<small>'+secondary+'</small>':'')+'</span>'
+  if(button.dataset.label!==label+secondary){button.innerHTML=html;button.dataset.label=label+secondary}
+  button.setAttribute('aria-label','Diplomacy and turn clock. '+label+'. '+secondary)
+  button.classList.toggle('urgent',blocked||offline||n!=null&&n<=15)
   button.classList.toggle('offered',!!offer())
-  const status=offline?'Waiting for host':writing?'Saving…':room.locked?'Locked':history.length?'Plan saved':'No orders yet'
-  for(const node of document.querySelectorAll('[data-trial-time]'))node.textContent=timer?timer+' left · '+status:status
+  const status=room.locked?'Locked':room.sending?'Confirming lock…':blocked?'Another tab changed your orders. Check the saved plan.':
+    (count?progress:'No orders yet')+(offline?' · Reconnecting':'')+(missing&&pending?' · Keep this tab open':missing?' · Saving…':'')
+  for(const node of document.querySelectorAll('[data-trial-time]')){
+   const text=(timer?timer+' left · ':'')+status
+   if(node.textContent!==text)node.textContent=text
+  }
   if($('filmTimer'))$('filmTimer').textContent=timer?'Time left '+timer:''
   if(n!=null&&n<=15&&n>0&&seenNotice!==room.version){
    seenNotice=room.version
@@ -7581,7 +7649,8 @@ const Table=(()=>{
    window.addEventListener('online',()=>follow(true))
   }
   clearTimeout(tickId);clearInterval(ticker)
-  latest=JSON.stringify(d.draft||[]);seenVersion=d.version;sequence=0;writing=0;offline=false
+  latest=JSON.stringify(d.draft||[]);seenVersion=d.version;sequence++;writing=0;offline=false
+  confirmed=d.accepted??d.draft?.flat().length??0;unconfirmed=false;blocked=false
   room.until=0;room.neighbors=[];room.seq=0
   activeData(d)
   if(!over()){ticker=setInterval(draw,350);follow()}
@@ -7608,25 +7677,59 @@ const Table=(()=>{
     r.trialReading=true
     const d=await sendTable({op:'status',code:r.code,ticket:r.ticket,version,locked:false},4500)
     offline=false;update(d,r,version)
-    if(latest===null&&r.version===version&&!r.sending&&!r.locked)Harbour.remember()
+    if(latest===null&&r.version===version&&!r.sending&&!r.locked&&!writing&&!v.busy)Harbour.remember()
    }catch{offline=true;draw()}finally{r.trialReading=false}
    if(room===r&&version===r.version)follow()
   },now?0:document.hidden?3400:room.until?730:1550)
+ }
+ // The board is an optimistic preview restricted to already disclosed
+ // cells. Only an acknowledgement for this prefix can lift the fog.
+ function install(r,version,tag,preview){
+  if(room!==r||r.version!==version||tag!==sequence||r.sending||r.locked||!preview)return
+  if(v.busy||v.aim||Film.active||Tactics.active){
+   setTimeout(()=>install(r,version,tag,preview),110)
+   return
+  }
+  s=preview;w=G.W(s)
+  if(v.mode==='unit'&&active()?.p!==me||v.mode==='town'&&seat()?.p!==me)choose()
+  sync()
  }
  function draft(groups){
   if(!room||room.locked||room.sending||!s||over()||seenVersion!==room.version)return
   const encoded=JSON.stringify(groups)
   if(latest===encoded)return
   latest=encoded
-  const r=room,version=r.version,tag=++sequence
+  const r=room,version=r.version,tag=++sequence,n=groups.flat().length
+  const current=()=>room===r&&r.version===version&&!r.sending&&!r.locked
   writing++;draw()
-  queue=queue.then(async()=>{
-   if(room!==r||version!==r.version||r.sending||r.locked||tag!==sequence)return
+  queue=queue.catch(()=>{}).then(async()=>{
+   if(!current()||tag!==sequence)return
    try{
-    const d=await sendTable({op:'draft',code:r.code,ticket:r.ticket,version,groups},4500)
-    offline=false;update(d,r,version)
-   }catch{if(version===r.version&&tag===sequence){latest=null;offline=true}}
-  }).finally(()=>{if(r===room&&version===room.version){writing=Math.max(0,writing-1);draw()}})
+    const d=await sendTable({op:'draft',code:r.code,ticket:r.ticket,version,groups},6500)
+    if(!current())return
+    if(d.s||d.watching){update(d,r,version);return}
+    if(d.version!==version||d.accepted!==n)throw Error('Receipt mismatch')
+    confirmed=Math.max(confirmed,d.accepted)
+    offline=false;unconfirmed=false;blocked=false
+    update(d,r,version)
+    install(r,version,tag,d.preview)
+   }catch(err){
+    if(!current()||tag!==sequence)return
+    latest=null;unconfirmed=true;offline=true
+    if(err.message==='conflict')try{
+     const fresh=await sendTable({op:'read',code:r.code,ticket:r.ticket},6500)
+     if(!current()||tag!==sequence)return
+     if(fresh.watching||fresh.locked||fresh.version!==version){update(fresh,r,version);return}
+     const saved=fresh.draft?.flat()||[],mine=groups.flat()
+     if(!saved.every((a,i)=>mine[i]&&G.same(a,mine[i]))){
+      // Never silently discard a different device's accepted plan.
+      blocked=true
+      update(fresh,r,version)
+      toast('Orders changed in another tab. Showing the saved plan.',4600)
+     }
+    }catch{}
+   }
+  }).finally(()=>{if(r===room&&r.version===version){writing=Math.max(0,writing-1);draw()}})
  }
  const extend=()=>room.until&&!room.extended&&left()>0?btn('moreTime','Add 45 seconds','wide'):''
  function neighbors(){
@@ -7668,7 +7771,6 @@ const Table=(()=>{
  return {setup,draw,activeData,draft,talk,action,rules,brief,summary,extend,update,follow}
 })()
 
-
 // Reuse the game painter and the actor's real path. The movie never executes
 // an order or borrows a hidden unit from the final board.
 const Film=(()=>{
@@ -7708,7 +7810,10 @@ const Film=(()=>{
  function prepare(){
   const seen=[];for(const i of view.seen)seen[i]=1
   const h={...s.sides[me],seen,met:view.met,reports:view.towns,learned:view.learned,extra:view.extra,dead:false}
-  const boardState={...s,...(report.neutral?{broadcastMask:view.seen}:{}),winner:null,round:report.round,turn:me,units:Object.values(view.units),towns:Object.values(view.towns),
+  const past=s.chart?{chart:{...s.chart,player:null,options:null,
+   terrain:s.chart.terrain.map((tile,i)=>seen[i]?tile:null),
+   homes:s.chart.homes.map(i=>seen[i]?i:-1)}}:{}
+  const boardState={...s,...past,...(report.neutral?{broadcastMask:view.seen}:{}),winner:null,round:report.round,turn:me,units:Object.values(view.units),towns:Object.values(view.towns),
    sides:s.sides.map((b,i)=>i===me?h:b),works:view.works,taken:view.taken,volleys:[],fires:{}}
   const event=report.events[index],a=w.C[event.from??event.at],b=w.C[event.at]
   const z=Math.max(.48,Math.min(1.18,v.width/(Math.abs(a.X-b.X)+165),v.height/(Math.abs(a.Y-b.Y)+190)))
@@ -7915,7 +8020,7 @@ const Sail=(()=>{
    case 'charter':what=G.harborNames[a.v];break
    case 'study':who='Research';what=G.tech[a.v][0];img=null;break
    case 'train':who=here;what='Train '+G.roles[a.v][0];img=roleArt(me,a.v);break
-   case 'gather':what='Take '+a.amount+' '+names[a.stock];break
+   case 'gather':what=a.amount==null?'Gather resources':'Take '+a.amount+' '+names[a.stock];break
    case 'salvage':what='Salvage · 3 Insight and 2 Ore';break
    case 'hit':{
     const visible=G.sight(c,me).has(a.j)
@@ -7943,7 +8048,7 @@ const Sail=(()=>{
   }
   const report=list?'<ol class="orderList" tabindex="0" aria-label="Your orders in sequence">'+list+'</ol>':'<p class="finderHint">Skip this round and your crews stay put.</p>'
   const remaining=count?'<div class="crewLeft"><b>'+count+(count===1?' crew can':' crews can')+' still act</b><div>'+crew.map(u=>btn('crewGo:'+u.at,pic(teamPic(u))+'<span>'+title(s,u)+'</span>','','aria-label="Return to '+title(s,u)+' with '+u.hp+' HP"')).join('')+'</div></div>':''
-  const time='<div class="lockInfo">'+(room.total>1?room.sealed+' of '+room.total+' people locked. ':'')+Table.summary()+' <b data-trial-time></b></div>'+Table.extend()
+  const time='<div class="lockInfo">'+(room.total>1?room.sealed+' of '+room.total+' people locked. ':'')+Table.summary()+' <b data-trial-time role="status"></b></div>'+Table.extend()
   const button=btn('seal',n?'Lock '+n+' order'+(n===1?'':'s'):'Skip this round','wide'+(n?' main':'')),back=btn('close','Keep planning','wide'+(n?'':' main'))
   show('sendPlan','Round '+s.round+' · Review',report+(v.aim?'<p>The highlighted strike is only a preview.</p>':'')+remaining+'<div class="commitRow">'+time+(n?button+back:back+button)+'</div><details><summary>What if our orders clash?</summary>'+rules+'</details>')
   Table.draw()
@@ -8784,12 +8889,13 @@ const PlanDesk=(()=>{
   if(!planning||over())return
   if(canAct()){
    put('end','Review<small>'+words(count())+'</small>')
+   Table.draw()
    $('end').title='Preview only. Review and lock your plan.'
    put('activation','Plan · '+ready().length+' ready')
   }else if(looking())status()
  }
  function status(){
-  put('end',room.lost?'Offline<small>Retrying…</small>':(s.sides[me].dead?'Watching':'Locked')+'<small>'+room.sealed+' of '+room.total+' in</small>')
+  put('end',room.lost?'Offline<small>Retrying…</small>':(room.sending?'Locking…':s.sides[me].dead?'Watching':'Locked')+'<small>'+room.sealed+' of '+room.total+' in</small>')
   $('end').title='Showing the start of the round. Plans resolve together.'
  }
  return {help,review,result,receive,hud,status,rules}
@@ -9230,7 +9336,7 @@ function actionState(u,short=false){
  if(u.boat&&u.r!==9&&(G.has(s,u.p,16)||G.has(s,u.p,32)))return 'Land 2 + act';return n===1?'Move 1 · Attack range '+G.reach(s,u):'Move '+n+' · Attack range '+G.reach(s,u)
 }
 const knownSide=p=>p===me||over()||watching()||s.sides[me].met[p];
-const wallReport=p=>{const i=w.homes[p];return over()||watching()||G.sight(s,me).has(i)?G.town(s,i).wall:'?'};
+const wallReport=p=>{const i=w.homes[p];return over()||watching()||G.sight(s,me).has(i)?G.town(s,i)?.wall??'?':'?'};
 const publicShots=()=>s.volleys.filter(([i,p,j])=>watching()||over()||p===me||j===w.homes[me]&&knownSide(p)&&G.sight(s,me).has(i));
 const liveRival=()=>s.sides.map((h,p)=>p).filter(p=>p!==me&&knownSide(p)&&!s.sides[p].dead).sort((a,b)=>priority(b)-priority(a))[0];
 function priority(p){const r=G.tally(s,p);if(G.wake(s))return r.held*500+Number(r.eligible)*200+G.raceValue(s,p);return r.held*500+Number(r.eligible)*200+r.total}
@@ -11461,8 +11567,8 @@ const Harbour=(()=>{
    <p id="howWin"></p><label id="lastRound" hidden>Rounds<input id="cLimit" type="number" value="${c.limit}" min="5" max="99"></label>
    <div class="pair">${option('cTerrain','Land and water',S.lands,c.land)}${option('cSize','Map size',S.sizes.map(a=>a[0]),c.size)}</div>
    <div class="pair">${option('cFirst','First tie-break',['Player 1','Player 2','Random'],c.first<0?2:c.first)}${option('cStart','Starting places',['Home bays','Random bays'],+c.roam)}</div>
-   <div class="pair">${option('cGift','Extra discovery',['None','Random for all'],c.gift?1:0)}<label>Map number<input id="cSeed" type="number" min="1" max="999999" value="${c.seed}"></label></div>
-   ${b('space','Find more room to build','wide gapCheck')}<p id="gapNote" role="status"></p>
+   <div class="pair">${option('cGift','Extra discovery',['None','Random for all'],c.gift?1:0)}${d.secure?option('cSpread','Capital spacing',['Standard','More room'],Number(!!c.spread)):'<label>Map number<input id="cSeed" type="number" min="1" max="999999" value="'+c.seed+'"></label>'}</div>
+   ${d.secure?'<p class="clockExplain">The server draws a private map when you start. More room looks for a wider gap between capitals.</p>':b('space','Find more room to build','wide gapCheck')}<p id="gapNote" role="status"></p>
    <div class="harPair">${b('back','Cancel','key')}${b('apply','Use this map','main')}</div></div>`
   showPage(setup,'Map settings',true)
   const update=()=>{
@@ -11476,7 +11582,7 @@ const Harbour=(()=>{
   }
   $('turnPace').onchange=$('peaceLength').onchange=explainClock;explainClock()
   $('cMode').onchange=$('cSize').onchange=update;update()
-  for(const k of ['cSeed','cStart','cFirst','cMode','cSize','cGift','cTerrain'])$(k).addEventListener('input',()=>{$('gapNote').textContent=''})
+  for(const k of ['cSeed','cStart','cFirst','cMode','cSize','cGift','cTerrain'])$(k)?.addEventListener('input',()=>{$('gapNote').textContent=''})
  }
 
  const settingsLine=()=>S.sizes[d.config.size][0]+' '+S.lands[d.config.land]+' · '+formatNames[d.config.style]+(d.config.style==='season'?' · '+d.config.limit+' rounds':'')
@@ -11494,7 +11600,7 @@ const Harbour=(()=>{
   const offer=h?`<div class="homelandCard">${pic('cove'+pick)}<div><b>${h.place}</b><p>${benefit(pick,d.config.style)}</p></div></div>`:d.bots.length?'<p>Ask the host to remove a bot, or return with your seat key.</p>':'<p>Returning to this game? Use your private seat key.</p>'
   const action=(!joined||switching)&&h?b('join',(switching?'Switch to ':!d.players.length?'Host as ':'Join as ')+names[pick],'quayAction'):''
   const small=!code?'Pick a tribe to open your private room. Then invite friends or add bots.':joined?host?'You can change tribes until the game starts.':'You’re in. The host starts the match.':!available.length?'All four places are taken.':d.players.length?'Pick an open tribe. Each player needs their own device.':'The first player to join hosts this room. Pick your tribe first, then share the link.'
-  const map=`<div class="quayMap">${ic('map',24)}<div><strong>${settingsLine()}</strong><small>Map ${d.config.seed} · ${d.config.roam?'Random starts':'Home bays'}${d.config.gift?' · Random extra skill':''}</small></div>${host?b('world','Change','linkBtn'):''}</div>`
+  const map=`<div class="quayMap">${ic('map',24)}<div><strong>${settingsLine()}</strong><small>${d.secure?(d.config.spread?'Private map · More room':'Private map'):'Map '+d.config.seed} · ${d.config.roam?'Random starts':'Home bays'}${d.config.gift?' · Random extra skill':''}</small></div>${host?b('world','Change','linkBtn'):''}</div>`
   const botRow=host?`<div class="addBoats">${b('minus','−','key','aria-label="Remove last bot" '+(d.bots.length?'':'disabled'))}<strong>${d.bots.length} ${d.bots.length===1?'bot':'bots'}</strong>${b('add','+ Add bot','key',available.length?'':'disabled')}</div>`:''
   const occupied=d.players.map((c,i)=>`<li>${pic('roots'+c)}<b>${names[c]}</b><span>${i===d.seat?'You':(i===0?'Host':'Player '+(i+1))}${!i&&host?' · Host':''}</span>${host&&i>0?b('remove:'+i,'Remove','linkBtn','aria-label="Remove '+names[c]+'"'):''}</li>`).join('')+
    d.bots.map(c=>`<li>${pic('roots'+c)}<b>${names[c]}</b><span>Bot</span>${host?b('bot:'+c,'Remove','linkBtn','aria-label="Remove '+names[c]+' bot"'):''}</li>`).join('')
@@ -11576,17 +11682,29 @@ const Harbour=(()=>{
    if(!info.recovered&&mine?.version===info.version&&mine.seat===me&&Array.isArray(mine.groups)&&groups.flat().every((a,i)=>mine.groups.flat()[i]&&G.same(a,mine.groups.flat()[i])))groups=mine.groups
   }catch{}
   if(!groups?.length)return 0
-  const copy=structuredClone(s),list=[]
+  let copy=structuredClone(s),remaining=info.accepted||0
+  const list=[]
+  // Rebuild review history, then install the server's checkpoint exactly
+  // once. Local-only suffixes may extend it, never replace a saved prefix.
   try{
    for(const group of groups){
     const at=group[0].i,who=G.army(copy,me)
     const before={s:JSON.stringify(copy),routes:{},notes:0,mode:'unit',target:null,sel:at<0?(who.find(u=>!u.done)||who[0])?.at??w.spawns[me]:at,cam:{...v.cam}}
     if(!G.unit(copy,before.sel)||group[0].k==='train')before.mode=G.town(copy,before.sel)?'town':'land'
-    for(const order of group)if(!G.execute(copy,order))throw Error()
+    for(const order of group){
+     if(remaining>0&&info.preview){
+      if(!--remaining)copy=structuredClone(info.preview)
+      else G.execute(copy,order)
+     }else if(!G.execute(copy,order))throw Error()
+    }
     if(group.length===1)before.order=group[0];else before.orders=group
     list.push(before)
    }
-  }catch{return -1}
+  }catch{
+   // An outdated, device-only suffix must not strand accepted orders.
+   if(info.preview&&groups!==info.draft)return restoreDraft({...info,recovered:true})
+   return -1
+  }
   s=copy;w=G.W(s);history=list
   const last=groups.at(-1).at(-1),at=last.k==='hit'?last.i:last.j
   if(G.unit(s,at)?.p===me){v.sel=at;v.mode='unit'}
@@ -11597,12 +11715,12 @@ const Harbour=(()=>{
  function remember(){
   if(room?.shared&&canAct()&&!v.busy){
    const list=groups()
-   local(slot()+'.draft',JSON.stringify({version:room.version,seat:me,groups:list}))
+   room.localFailed=!local(slot()+'.draft',JSON.stringify({version:room.version,seat:me,groups:list}))
    if(planning)Table.draft(list)
   }
  }
  function gameInfo(){
-  if(planning)return show('sharedRoom','Planning room','<p>Your plans and results save online. To return on another device, keep your seat key private. <a href="./">Main menu</a></p>'+b('copy','Copy planning link','wide main')+bell.row()+'<p id="quayMessage" role="status"></p>'+backup()+btn('close','Back','wide'))
+  if(planning)return show('sharedRoom','Planning room','<p data-trial-time role="status"></p><p>Only saved orders count if time runs out. Keep this tab open until they save. To switch devices, keep your seat key private. <a href="./">Main menu</a></p>'+b('copy','Copy planning link','wide main')+bell.row()+'<p id="quayMessage" role="status"></p>'+backup()+btn('close','Back','wide'))
   show('sharedRoom','Your game',`<div class="wifiShare"><div class="hostName">${pic('roots'+G.clan(s,me))}<div><strong>${folk(me)[0]} · Player ${me+1}</strong><small>Round ${s.round} · ${formatNames[s.style]}</small></div></div>
    <p>End turn saves everyone’s progress online. ${canAct()?'Save & pause also keeps the orders you haven’t sent.':'Only the active player can pause during a turn.'}</p>
    ${canAct()?b('pause','Save & pause','wide main'):''}
@@ -11636,9 +11754,9 @@ const Harbour=(()=>{
   if(k==='drop'){op='remove';data.seat=n}
   if(k==='apply'){
    const value=j=>+$(j).value
-   for(const j of ['cSeed','cLimit'])if(!$(j).closest('label').hidden&&(!$(j).value||!$(j).checkValidity()))return $(j).reportValidity()
+   for(const j of ['cSeed','cLimit'])if($(j)&&!$(j).closest('label').hidden&&(!$(j).value||!$(j).checkValidity()))return $(j).reportValidity()
    const style=Object.keys(formatNames)[value('cMode')]
-   op='world';data.policy={quiet:[0,2,3,5][value('peaceLength')],pace:[0,45,90,180][value('turnPace')]};data.config={style,land:value('cTerrain'),size:value('cSize'),seed:value('cSeed'),limit:style==='season'?value('cLimit'):S.sizes[value('cSize')][4],roam:!!value('cStart'),first:value('cFirst')===2?-1:value('cFirst'),gift:value('cGift')?5:0}
+   op='world';data.policy={quiet:[0,2,3,5][value('peaceLength')],pace:[0,45,90,180][value('turnPace')]};data.config={style,land:value('cTerrain'),size:value('cSize'),...(d.secure?{spread:!!value('cSpread')}:{seed:value('cSeed')}),limit:style==='season'?value('cLimit'):S.sizes[value('cSize')][4],roam:!!value('cStart'),first:value('cFirst')===2?-1:value('cFirst'),gift:value('cGift')?5:0}
   }
   if(k==='join'){data.clan=pick;if(!code)op='host'}
   if(['bot','add','minus'].includes(k)){op='bot';data.clan=k==='add'?clans.filter(free).at(-1):k==='minus'?d.bots.at(-1):n}
@@ -11697,7 +11815,6 @@ const Harbour=(()=>{
  return {enter,send,receive,restoreDraft,remember,gameInfo}
 })()
 
-
 function invite(){
  if(room?.shared)return Harbour.gameInfo()
  if(!room)return;
@@ -11748,7 +11865,7 @@ function useTable(data){
   const rows=seenChanges(G,prior,data.s,me)
   room.feed=(room.feed||[]).concat(rows).slice(-100)
  }else room.feed=[]
- if(planning)Object.assign(room,{locked:data.locked,sealed:data.sealed,total:data.total,report:data.report})
+ if(planning)Object.assign(room,{secure:!!data.secure,locked:data.locked,sealed:data.sealed,total:data.total,report:data.report})
  const nextRound=s?.round!==data.s.round;s=data.s;room.received=true;room.lost=false;room.announce=arrived;room.version=data.version;room.seat=data.seat;room.sending=false;
  w=G.W(s);me=room.seat<0?s.turn:room.seat;history=[];notes=[];parked=[];pins={};routes={};rejected=null;clearLesson();v.aim=v.target=v.motion=v.fx=null;v.busy=false;
  if(watching()){v.mode='land';v.sel=w.homes[s.turn];v.cam={fit:true};if(nextRound)v.arrival=performance.now()}
@@ -11853,15 +11970,38 @@ async function joinRoom(code,ticket){
   stopStage();document.body.classList.remove('covered');close();room={code,ticket,links:d.seat===0?d.links:null};useTable(d)
  }catch{show('guide','Room unavailable','<p>Check the address or ask the host for a new seat link.</p>'+btn('new','Play locally','wide main'))}
 }
+// A lost acknowledgement is ambiguous. Read the committed version before
+// resending, and never submit orders from one round to a later one.
+async function lockPlan(r,moves){
+ const id={code:r.code,ticket:r.ticket},version=r.version
+ for(let attempt=0;attempt<3;attempt++){
+  try{return await sendTable({...id,op:'end',version,moves},9000)}
+  catch(err){
+   if(r!==room||r.version!==version)throw err
+   const d=await sendTable({...id,op:'read'},6500)
+   if(d.watching||d.version!==version||d.locked)return d
+   if(!d.draft?.flat().every((a,i)=>moves[i]&&G.same(a,moves[i]))){
+    d.conflictingDevice=true
+    return d
+   }
+   if(attempt===2)throw err
+   await new Promise(done=>setTimeout(done,450+attempt*600))
+  }
+ }
+}
 async function submitTurn(){
  if(!room||room.sending||watching())return;
  Guide.submitting();Guide.finish();const r=room;r.sending=true;close();sync();
  try{
-  const d=await sendTable({op:'end',code:r.code,ticket:r.ticket,version:r.version,moves:history.flatMap(h=>h.orders||[h.order])});
-  if(r===room)useTable(d)
+  const moves=history.flatMap(h=>h.orders||[h.order])
+  const d=await lockPlan(r,moves)
+  if(r===room){
+   useTable(d)
+   if(d.conflictingDevice)toast('Another tab saved different orders. Check the saved plan before locking.',5000)
+  }
  }catch(err){
   if(r!==room)return;
-  if(err.message==='conflict'){
+  if(!planning&&err.message==='conflict'){
    try{
     const fresh=await sendTable({op:'read',code:r.code,ticket:r.ticket});
     if(r!==room)return;
@@ -11869,7 +12009,7 @@ async function submitTurn(){
    }catch{}
   }
   if(r!==room)return;
-  r.sending=false;sync();show('retry','Turn not sent',(r.shared?'<p>Keep this tab open. Check your connection, then retry.</p>':'<p>Keep this page open and retry after reconnecting. Reloading will discard unsubmitted orders.</p>')+btn('retry','Retry turn','wide main')+btn('recover','Reload table','wide'))
+  r.sending=false;sync();if(planning){Table.follow(true);Harbour.remember()}show('retry','Lock not confirmed',(r.shared?'<p>Keep this tab open. Check your connection, then retry.</p>':'<p>Keep this page open and retry after reconnecting. Reloading will discard unsubmitted orders.</p>')+btn('retry','Retry turn','wide main')+btn('recover','Reload table','wide'))
  }
 }
 
@@ -12406,7 +12546,7 @@ function score(){
   const known=s.sides.flatMap((h,p)=>{
    if(!knownSide(p))return [];
    const i=w.homes[p],report=s.sides[me].reports[i],visible=watching()||G.sight(s,me).has(i);
-   const tag=visible?G.town(s,i).wall+' wall':report?'Last seen':'Uncharted';
+   const tag=visible&&G.town(s,i)?G.town(s,i).wall+' wall':report?'Last seen':'Uncharted';
    const row=banner(p)+'<b>'+tag+'</b>';
    return [report||visible?btn('focus:'+i,row,'row'):'<div class="row">'+row+'</div>']
   });
@@ -12476,7 +12616,7 @@ function chart(layer=0){
  }else{
   trail=s.sides.map((h,p)=>{if(!knownSide(p))return '';
    const i=w.homes[p],seen=seeAll||s.sides[me].seen[i],title=s.style==='dominion'?wallReport(p)+' wall':G.raceValue(s,p)+' '+ic('crown',17);
-   return seen?row(i,banner(p),h.dead?'Eliminated':G.town(s,i).name,title):'<div class="row">'+banner(p)+'<small>Uncharted</small><b>'+title+'</b></div>'
+   return seen&&G.town(s,i)?row(i,banner(p),h.dead?'Eliminated':G.town(s,i).name,title):'<div class="row">'+banner(p)+'<small>Uncharted</small><b>'+title+'</b></div>'
   }).join('');
   if(G.wake(s))trail+=lamps();trail+=btn('goal',s.style==='dominion'?'Siege report':'Standings','wide main')
  }
@@ -12520,7 +12660,7 @@ let endGuard=null;
 try{const pref=localStorage.getItem('starwake.confirmReady.v1');if(pref!=null)endGuard=pref==='on'}catch{}
 const guardTurn=()=>endGuard??(s.round<=3&&!tutorial);
 function menu(){
- show('menu','Wayfarers',`<p class="caption">${S.lands[s.land]} · ${S.sizes[s.size][0]} · Map ${s.seed} · ${formatNames[s.style]}</p>`+
+ show('menu','Wayfarers',`<p class="caption">${S.lands[s.land]} · ${S.sizes[s.size][0]} · ${s.chart?'Private map':'Map '+s.seed} · ${formatNames[s.style]}</p>`+
  (planning&&room&&!over()?btn('council','Diplomacy & clock','wide main'):'')+(room?.feed?.length?btn('replay','Watch last round','wide')+btn('turnEvents','What changed · '+room.feed.length,'wide'):'')+(planning?(canAct()?btn(Guide.on?'guide:skip':'guide:start',Guide.on?'Stop guide':'Guide my turn','wide')+Guide.routeButton()+FirstPlay.modeButton():'')+btn('planHelp','How planning works','wide')+(room.report?btn('planReport','Last round’s results','wide'):'')+btn('invite','Planning link &amp; seat key','wide'):room?.shared?(canAct()?btn('har:pause','Save &amp; pause','wide main'):'')+btn('invite','Room link &amp; seat key','wide'):room?btn('invite',room.links?'Invite friends · room links':'My player link','wide main')+btn('leave','Leave room','wide'):btn('new','New world','wide main'))+
  (!room&&canAct()&&s.mode==='solo'?btn('learn',ic('foot',20)+' Learn to play · practice safely','wide'):'')+
  (canAct()?btn('openings','Plan this turn','wide')+btn('homeland',folk(me)[0]+' · Homeland','wide')+btn('fleet','Fleet & ports','wide'):'')+(canAct()&&!planning?btn('endGuard','Ask before skipping crews · '+(endGuard===null?'First 3 rounds':guardTurn()?'On':'Off'),'wide','aria-pressed="'+guardTurn()+'"'):'')+btn('guide','How to play','wide')+btn('pearLive',pic('pear7a')+' An orchard story','wide pearOpen')+(s.mode==='solo'?btn('swift',ic('next',18)+(swift?'Quick turns on · Show rival moves':'Quick turns off · Skip rival animations'),'wide','aria-pressed="'+swift+'"'):'')+(watching()?btn('audio','Music and effects','wide')+btn('clean','Hide controls · tap scores to restore','wide'):'')+btn('goal','Standings','wide')+btn('log','Turn history','wide')+btn('grid',v.grid?'Hide grid':'Show grid','wide')+
