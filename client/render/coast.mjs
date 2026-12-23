@@ -334,7 +334,7 @@ const Coast = (() => {
   }
   // Cache a window of the original raster. All offsets stay on its pixel grid.
   // Drawing near an edge or zooming out widens the window before any pixels show.
-  function frame(w, v, sw, sh, old) {
+  function frame(w, v, sw, sh, old, slide = false) {
     const sx = sw / w.width,
       sy = sh / w.height
     let x0 = 0,
@@ -354,30 +354,102 @@ const Coast = (() => {
     }
     const pad = 148,
       box = (x, y, r, b) => ({ x, y, r, b, l: x / sx, t: y / sy, w: (r - x) / sx, h: (b - y) / sy })
-    if (
-      old &&
-      old.x <= x0 &&
-      old.y <= y0 &&
-      old.r >= x1 &&
-      old.b >= y1 &&
-      (old.r - old.x) * (old.b - old.y) <= Math.max(1350000, 2 * (x1 - x0 + 2 * pad) * (y1 - y0 + 2 * pad))
-    )
-      return old
+    // A subpixel pan can change ceil(right) - floor(left) by one. Reserve
+    // that pixel and both six-pixel sampling gutters, so a pan never
+    // resizes the backing store. At world edges keep the margin in bounds.
+    const fixed = slide && v && w.size >= 2
+    const extent = (pixels, limit) => Math.min(limit, Math.ceil(pixels / v.cam.z) + 13 + 2 * pad)
+    const width = fixed ? extent(v.width * sx, sw) : 0
+    const height = fixed ? extent((v.ctx.canvas.height * sy) / v.dpr, sh) : 0
+    if (old && old.x <= x0 && old.y <= y0 && old.r >= x1 && old.b >= y1) {
+      const ow = old.r - old.x,
+        oh = old.b - old.y
+      // A clipped corner can be smaller than half a viewport. Repainting
+      // the same window every frame there would never shrink it.
+      if (
+        (ow === width && oh === height) ||
+        // Keep a covering window through an active wheel or pinch. Cropping
+        // it at every intermediate scale forces a full rebuild on return.
+        // Never extend the lifetime of an oversized overview this way.
+        (fixed && (v.rolling || v.panning) && ow * oh <= 2000000) ||
+        ow * oh <= Math.max(1350000, 2 * (x1 - x0 + 2 * pad) * (y1 - y0 + 2 * pad))
+      )
+        return old
+    }
+    if (fixed) {
+      // Leave the still-covered axis alone. Spend more of the same
+      // margin ahead of a drag while preserving space to reverse.
+      const axis = (lo, hi, end, length, prev, next) => {
+        if (v.panning && prev <= lo && next >= hi && next - prev === length) return prev
+        let start = lo - pad
+        if (v.panning && old) {
+          if (lo < prev && hi <= next) start -= 63
+          if (hi > next && lo >= prev) start += 63
+        }
+        return Math.max(0, Math.min(start, end - length))
+      }
+      const x = axis(x0, x1, sw, width, old?.x, old?.r)
+      const y = axis(y0, y1, sh, height, old?.y, old?.b)
+      return box(x, y, x + width, y + height)
+    }
     return box(Math.max(0, x0 - pad), Math.max(0, y0 - pad), Math.min(sw, x1 + pad), Math.min(sh, y1 + pad))
   }
   // These surfaces are painted, then composited onto the map. Asking for a
   // read-optimized context makes WebKit stall on each new camera window.
   // Only the separate tide mask above actually needs CPU pixel access.
+  // Only immutable ground moves with the cached pixels. The viewport
+  // always repaints fog, settlements, units and orders from current state.
+  function slideGround(d, w, t, f, dx, dy, sx, sy) {
+    const a = d.canvas,
+      { width, height } = a
+    d.save()
+    d.resetTransform()
+    // Canvas self-copy snapshots its source before writing the overlap.
+    // Both offsets are integer pixels on the original raster.
+    d.drawImage(a, dx, dy)
+    const strip = (x, y, cols, rows) => {
+      d.save()
+      d.beginPath()
+      d.rect(x, y, cols, rows)
+      d.clip()
+      d.setTransform(sx, 0, 0, sy, -f.x, -f.y)
+      // Overdraw the fill across the integer clip to avoid a hairline
+      // from converting the edge to world coordinates and back.
+      surface(w, t.m, d, [(x + f.x - 2) / sx, (y + f.y - 2) / sy, (cols + 4) / sx, (rows + 4) / sy], t.z)
+      d.restore()
+    }
+    if (dx) strip(dx < 0 ? width + dx : 0, 0, Math.abs(dx), height)
+    if (dy) strip(Math.max(0, dx), dy < 0 ? height + dy : 0, width - Math.abs(dx), Math.abs(dy))
+    d.restore()
+  }
   function base(a, w, v) {
     const t = records.get(a),
-      f = frame(w, v, t.sw, t.sh, t.box)
-    if (f && t.box !== f) {
-      if (a.width !== f.r - f.x) a.width = f.r - f.x
-      if (a.height !== f.b - f.y) a.height = f.b - f.y
+      old = t.box,
+      f = frame(w, v, t.sw, t.sh, old, !batched || v?.panning)
+    if (f && old !== f) {
+      const width = f.r - f.x,
+        height = f.b - f.y
+      const sx = t.sw / w.width,
+        sy = t.sh / w.height
       const d = a.getContext('2d', { alpha: false })
-      d.reset()
-      d.setTransform(t.sw / w.width, 0, 0, t.sh / w.height, -f.x, -f.y)
-      surface(w, t.m, d, [f.l, f.t, f.w, f.h], t.z)
+      const dx = old && old.x - f.x,
+        dy = old && old.y - f.y
+      if (
+        old &&
+        v?.panning &&
+        width === a.width &&
+        height === a.height &&
+        Math.abs(dx) < width &&
+        Math.abs(dy) < height
+      ) {
+        slideGround(d, w, t, f, dx, dy, sx, sy)
+      } else {
+        if (a.width !== width) a.width = width
+        if (a.height !== height) a.height = height
+        d.reset()
+        d.setTransform(sx, 0, 0, sy, -f.x, -f.y)
+        surface(w, t.m, d, [f.l, f.t, f.w, f.h], t.z)
+      }
       t.box = f
     }
     return f
