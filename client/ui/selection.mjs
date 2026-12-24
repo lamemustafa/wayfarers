@@ -6,7 +6,7 @@ import { aimLabel } from '../combat/targeting.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
 import { amountName, btn, costText, folk, house, pic, teamPic } from './components.mjs'
-import { active, army, moored, over, ready, seat, standby, townReady } from '../runtime/selectors.mjs'
+import { active, army, moored, over, seat, standby } from '../runtime/selectors.mjs'
 import { gameTitle } from './notifications.mjs'
 import { growthLine } from '../settlements/benefits.mjs'
 import { actionState } from '../orders/readiness.mjs'
@@ -17,9 +17,9 @@ import { looking } from '../online/access.mjs'
 import { waitingCard } from '../online/waiting.mjs'
 import { craft, label, siteGain } from '../orders/labels.mjs'
 import { chooseOrder } from '../orders/options.mjs'
-import { options, orderKey } from '../orders/available.mjs'
+import { orderKey } from '../orders/available.mjs'
 import { model } from '../units/evolution.mjs'
-import { nextChoice } from '../orders/next.mjs'
+import { crewOrders } from '../orders/crew-card.mjs'
 import { short } from '../economy/shortage.mjs'
 import { canAct } from '../runtime/mode.mjs'
 
@@ -105,21 +105,25 @@ function card() {
         : opts.length
           ? 'Move up to 2 · then strike'
           : 'No target in reach'
-    keys =
-      (hit ? detail('aim', aimLabel(), 'attack') : '') +
-      detail('watchInfo', 'Duty') +
-      detail('cities', 'Towns')
+    if (hit) keys = detail('aim', aimLabel(), 'attack')
   } else if (mode === 'unit' && u?.p === session.player) {
-    const shots = opts.some((a) => a.k === 'hit'),
-      all = options(),
-      rank = all.some((a) => a.k === 'promote'),
-      charter = all.some((a) => a.k === 'charter'),
-      air = all.filter((a) => a.k === 'fly'),
-      acts = all.filter((a) => !['promote', 'charter', 'fly'].includes(a.k))
-    const k = session.world.map[i],
-      job = acts.find((o) => o.k === 'settle' || o.k === 'salvage')
+    const {
+      direct,
+      evolutionCount,
+      promotion: rank,
+      portUpgrade: charter,
+      project,
+      flight,
+      raid,
+      landing,
+      attack: shots,
+      work,
+      shortage,
+    } = crewOrders(opts, (o) => G.afford(session.game, o))
+    const job = direct.find((o) => o.k === 'settle' || o.k === 'salvage')
     title = G.title(session.game, u) + (u.rank ? ' ' + ['', 'I', 'II'][u.rank] : '')
     image = teamPic(u)
+    const hasMove = opts.some((a) => a.k === 'go')
     const tip =
       u.done && session.history.at(-1)?.order?.k === 'hit' && session.history.at(-1).order.i === u.at
         ? 'Attacked · ready next turn'
@@ -128,11 +132,11 @@ function card() {
           : k === 5 && !u.boat && !shots
             ? u.done
               ? 'Wading · acted'
-              : acts.some((o) => o.k === 'port')
+              : direct.some((o) => o.k === 'port')
                 ? 'Wading · ' +
                   (G.gains(
                     session.game,
-                    acts.find((o) => o.k === 'port')
+                    direct.find((o) => o.k === 'port')
                   )?.amount
                     ? 'port +1 growth'
                     : 'can build')
@@ -141,11 +145,23 @@ function card() {
               ? u.moved
                 ? 'Moved · Can attack'
                 : 'Attack range ' + G.reach(session.game, u)
-              : rank
-                ? 'Promote'
-                : job?.k === 'settle'
-                  ? t.name
-                  : actionState(u, true)
+              : job?.k === 'settle'
+                ? t.name
+                : u.moved &&
+                    !u.done &&
+                    !u.fast &&
+                    !evolutionCount &&
+                    !direct.length &&
+                    !work &&
+                    !flight &&
+                    !project &&
+                    !charter
+                  ? opts.some((o) => o.k === 'signal' && G.afford(session.game, o))
+                    ? 'Moved · can still scout'
+                    : 'Moved · no task here'
+                  : !hasMove && !u.done && !u.moved && !u.fast
+                    ? 'No open route'
+                    : actionState(u, true)
     const step = opts.some((a) => a.k === 'go' && a.path.length === 1 && !a.stop)
     const teach =
       step &&
@@ -164,105 +180,77 @@ function card() {
       '/' +
       G.hp(u) +
       ' · ' +
-      (teach ? (safe ? 'Tap a tile to preview' : 'Tap to move · Hold to preview') : tip)
-    if (air.length)
-      keys += detail(
-        'flight',
-        air.some((a) => a.raid) ? 'Skybreak' : 'Fly',
-        air.some((a) => a.raid) ? 'attack' : 'main'
-      )
-    if (rank) keys += detail('rank', 'Promote', 'gold')
+      (teach
+        ? safe
+          ? 'Tap a tile to preview'
+          : 'Tap to move · Hold to preview'
+        : tip.replace(/Attack range [0-9]+/, '<span class="crewRange">$&</span>'))
     if (shots) keys += detail('aim', aimLabel(), 'attack')
-    if (Tactics.support(u)) keys += detail('healing', 'Heal<small>At round end</small>', 'careKey')
-    if (session.game.style === 'dominion' && u.boat && opts.some((a) => a.land))
-      keys += detail('beaches', 'Beaches', 'main')
+    if (rank) keys += detail('rank', 'Promote', 'gold')
+    if (flight) keys += detail('flight', raid ? 'Skybreak' : 'Fly', raid ? 'attack' : 'main')
+    if (Tactics.canHelp(u, opts))
+      keys += detail('healing', 'Plan healing<small>At round end</small>', 'careKey')
+    if (session.game.style === 'dominion' && u.boat && landing)
+      keys += detail('beaches', 'Choose landing', 'main')
     if (charter) keys += detail('charters', 'Upgrade port<small>+1 crew slot</small>', 'gold')
-    const picks = acts.filter((o) => o.k !== 'evolve' && o.k !== 'signal')
-    if (picks.some((o) => o.k === 'project')) keys += detail('work', 'Build here', 'gold')
-    else if (
-      k === 9 &&
-      !t &&
-      !session.game.works[i] &&
-      !picks.some((o) => o.k === 'project') &&
-      !u.done &&
-      !u.fast
-    )
-      keys += detail('work', 'Open land')
-    const wind = acts.find((o) => o.k === 'signal')
-    const jobOrder = picks.find((o) => o.k === 'upgrade' || o.k === 'build')
-    const compare = !!wind || !!jobOrder || (G.lastWatch(session.game) && !u.done && (shots || !!jobOrder))
-    keys += picks
-      .filter((o) => o.k !== 'project' && (!compare || o !== jobOrder))
-      .map(chooseOrder)
-      .join('')
-    if (
-      k === 5 &&
-      !u.boat &&
-      !G.port(session.game, i) &&
-      !G.lamp(session.game, i) &&
-      !session.game.works[i] &&
-      !picks.some((o) => o.k === 'port')
-    )
-      keys += detail('portHelp:' + i, 'Port guide')
-    if (!keys && !jobOrder && t?.p === session.player) keys = detail('town:' + i, 'Manage', 'main')
-    if (u.sky) keys = detail('orders', 'Field orders', 'main') + keys
-    if (!compare && !keys && !opts.some((o) => o.k === 'go') && ready().length) {
-      const nextUp = nextChoice(),
-        nextUnit = nextUp?.[1] === 'unit' ? G.unit(session.game, nextUp[0]) : null
-      keys = detail(
-        'next',
-        nextUnit &&
-          !session.tutorial &&
-          session.game.round <= 3 &&
-          [0, 4].includes(nextUnit.r) &&
-          !nextUnit.boat &&
-          !G.evolved(session.game, nextUnit)
-          ? 'Select ' + G.title(session.game, nextUnit)
-          : 'Next crew',
-        'main'
+    if (project) keys += detail('projects', 'Choose building', 'gold')
+    keys += direct.map(chooseOrder).join('')
+    if (work) {
+      const amount = costText(work),
+        name = (work.k === 'upgrade' ? 'Upgrade to ' : 'Build ') + label(work, true),
+        gain = siteGain(work)
+      keys += btn(
+        orderKey(work),
+        '<span><b>' +
+          name +
+          '</b><small>' +
+          gain.replace('/turn', ' per round') +
+          (planning && session.room ? FirstPlay.growth(work) : '') +
+          '</small></span><span class="bid">' +
+          (amount ? 'Pay now' : 'Cost') +
+          '<b>' +
+          (amount || 'Free') +
+          '</b></span>',
+        'tradeOrder',
+        'aria-label="' +
+          name +
+          '. ' +
+          gain +
+          ' from next turn. ' +
+          (amount ? 'Costs ' + amount : 'Free') +
+          '"'
       )
     }
-    if (!compare && !keys && G.wake(session.game)) {
-      if (opts.some((o) => o.k === 'go')) keys = detail('steer', ic('compass', 18) + 'Course', 'main')
-      else if (ready().length) keys = detail('next', 'Next crew', 'main')
-      else if (townReady().length) keys = detail('cities', 'Train')
-      else keys = detail('goal', 'Goals')
+    if (evolutionCount) {
+      career = btn(
+        'guild:' + G.kind(session.game, u),
+        'Evolve · ' + evolutionCount,
+        'career gold',
+        'aria-haspopup="dialog" aria-label="Evolve. ' +
+          evolutionCount +
+          (evolutionCount === 1 ? ' path available' : ' paths available') +
+          '"'
+      )
     }
-    if (!compare && !keys && session.game.style !== 'dominion') keys = detail('work', 'Details')
-    if (!compare && !keys && !u.done && !u.fast && session.game.style === 'dominion')
-      keys = detail('work', 'Tile actions')
-    const helper =
+    if (shortage) {
+      const task = shortage.k === 'upgrade' ? 'Upgrade to ' + label(shortage, true) : label(shortage, true)
+      desc += '<span class="crewNeed">' + task + ' · Need ' + short(shortage) + '</span>'
+    }
+    // The opening explains targets without making movement a second mode.
+    if (
+      teach &&
       session.game.round === 1 &&
       u.r === 0 &&
-      !u.done &&
-      !u.moved &&
-      !air.length &&
-      !shots &&
+      !work &&
+      direct.length === 1 &&
+      !flight &&
       !rank &&
-      acts.length <= 1 &&
-      !(t?.p === session.player) &&
-      army().find((x) => x.r === 4 && !x.done && !x.boat && !x.fast)
-    if (
-      !session.tutorial &&
-      session.game.style === 'dominion' &&
-      u.done &&
-      !compare &&
-      !ready().length &&
-      G.chartered(session.game, session.player) &&
-      G.oath(session.game, session.player) == null &&
-      !keys
+      !project &&
+      !charter &&
+      !landing &&
+      !Tactics.support(u) &&
+      army().some((x) => x.r === 4 && !x.done && !x.boat && !x.fast)
     ) {
-      keys = detail('pledges', 'Town bonus', 'main')
-      const open = townReady()
-      if (open.length)
-        keys +=
-          open.length === 1
-            ? detail('localTrain:' + open[0].at, 'Train crew')
-            : detail('cities', 'Train crew')
-    }
-    // The opening already has Next crew. Use the free space to decode this
-    // Rider's actual choices without adding another mode or one more tap.
-    if (helper && teach && !compare && keys && keys.split('<button').length === 2) {
       const stop = opts.find((a) => a.k === 'go' && a.stop && !a.guided)
       keys +=
         '<div class="moveKey"><span><b>' +
@@ -271,44 +259,6 @@ function card() {
         (stop ? '<span><b class="endStep">' + stop.path.length + '</b>Move only</span>' : '') +
         '</div>'
     }
-    const evolutions = acts.filter((a) => a.k === 'evolve'),
-      trained = G.evolved(session.game, u)
-    const readyNow = evolutions.filter((a) => G.afford(session.game, a)).length
-    if (compare || (helper && !session.tutorial)) {
-      const job = jobOrder
-      if (wind && !job && !keys) keys += detail('chart:0', ic('compass', 16) + ' Map', 'main')
-      if (job) {
-        const amount = costText(job) || 'Free',
-          name = (job.k === 'upgrade' ? 'Upgrade to ' : 'Build ') + label(job, true),
-          gain = siteGain(job)
-        keys += btn(
-          orderKey(job),
-          '<span><b>' +
-            name +
-            '</b><small>' +
-            gain.replace('/turn', ' per round') +
-            (planning && session.room ? FirstPlay.growth(job) : '') +
-            '</small></span><span class="bid">' +
-            (G.afford(session.game, job) ? (costText(job) ? 'Pay now' : 'Cost') : 'Need ' + short(job)) +
-            '<b>' +
-            amount +
-            '</b></span>',
-          G.afford(session.game, job) ? 'tradeOrder' : 'tradeOrder short',
-          'aria-label="' + name + '. ' + gain + ' from next turn. Costs ' + amount + '"'
-        )
-      }
-      career = btn(
-        'guild:' + G.kind(session.game, u),
-        trained ? 'View trait' : readyNow ? 'Evolve · ' + readyNow : 'Upgrades',
-        readyNow ? 'career gold' : 'career',
-        'aria-haspopup="dialog"'
-      )
-    } else
-      keys += detail(
-        'guild:' + G.kind(session.game, u),
-        trained ? ic('check', 17) + 'Trait' : readyNow ? 'Evolve · ' + readyNow : 'Upgrades',
-        readyNow ? 'gold' : 'pathsBtn'
-      )
   } else if (mode === 'town' && t?.p === session.player) {
     title = t.name
     image = house(t)
@@ -389,13 +339,15 @@ function card() {
       image = 'invention' + (8 + session.game.works[i].project)
       if (!supply) desc = data[4]
     }
-    keys = supply ? detail('purse', 'Deliveries', 'main') : detail('next', 'Next crew', 'main')
+    keys = supply ? detail('purse', 'Deliveries', 'main') : e ? '' : detail('next', 'Next crew', 'main')
     if (known && session.game.style === 'dominion' && army().length >= 3) {
       const number = G.column(session.game, i, moored()).length
       keys = number
         ? detail('column:' + i, 'Preview march · ' + number, 'main') +
           (supply ? detail('purse', 'Income') : '')
-        : keys + detail('column:' + i, 'Group rules')
+        : e
+          ? keys
+          : keys + detail('column:' + i, 'Group rules')
     }
     if (known && k === 5 && !dock && !supply && !e && canAct() && !G.lamp(session.game, i)) {
       const reason = shoreStatus(i)
@@ -443,25 +395,36 @@ function card() {
   const ground = !a && mode === 'land' && session.game.sides[session.player].seen[i] && canAct()
   if (G.wake(session.game) && canAct() && !a && mode === 'unit' && u) {
     const b = G.lamp(session.game, i)
-    if (b && v.opts.some((a) => a.k === 'light')) desc = b.name + ' · relight'
+    if (b) {
+      const choices = opts.filter((o) => o.k === 'light')
+      if (choices.length) {
+        desc =
+          b.name +
+          ' · ' +
+          (choices.some((o) => G.afford(session.game, o))
+            ? 'Relight'
+            : 'Need ' + choices.map(short).join(' or '))
+      }
+    }
     if (u.done && b)
       desc = b.name + ' · ' + (b.p === session.player ? 'lit' : b.p < 0 ? 'resting' : 'blocked')
   }
   put(
     'card',
-    `<section class="detail" ${a ? 'data-battle role="button" tabindex="0" aria-label="Damage details"' : link ? 'data-detail="true" role="button" tabindex="0" aria-label="Unit and terrain details"' : ground ? 'data-ground role="button" tabindex="0" aria-label="Terrain and work details"' : ''}>${link && G.evolved(session.game, u) ? model(G.variant(session.game, u), u.p) : image ? pic(image) : ''}<div><h1>${title}</h1><small>${desc}</small></div></section>${career}<div class="actions">${keys}</div>`
+    `<section class="detail" ${a ? 'data-battle role="button" tabindex="0" aria-label="Damage details"' : link ? 'data-detail="true" role="button" tabindex="0" aria-label="Unit details"' : ground ? 'data-ground role="button" tabindex="0" aria-label="Terrain and work details"' : ''}>${link && G.evolved(session.game, u) ? model(G.variant(session.game, u), u.p) : image ? pic(image) : ''}<div><h1>${title}</h1><small>${desc}</small></div></section>${career}<div class="actions">${keys}</div>`
   )
   $('card').dataset.mode = a ? 'aim' : mode
   const card = $('card')
-  if (career) {
+  if (link) {
     const commands = card.lastElementChild,
       trade = commands.querySelector('.tradeOrder'),
       n = commands.childElementCount - Number(!!trade)
-    const rows = (n === 3 ? 1 : Math.ceil(n / 2)) + Number(!!trade)
+    const three = n === 3 && !commands.querySelector('.cost')
+    const rows = (three ? 1 : Math.ceil(n / 2)) + Number(!!trade)
     card.dataset.orders = rows
-    commands.classList.toggle('odd', n % 2 === 1 && n !== 3)
-    if (n === 3) commands.classList.add('three')
-    else if (n === 1 && !commands.querySelector('.kiteButton')) commands.classList.add('single')
+    commands.classList.toggle('odd', !three && n > 1 && n % 2 === 1)
+    if (three) commands.classList.add('three')
+    else if (n === 1) commands.classList.add('single')
     commands.classList.toggle('priced', !!trade)
   } else delete card.dataset.orders
 }

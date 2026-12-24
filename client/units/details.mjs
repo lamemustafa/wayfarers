@@ -1,5 +1,6 @@
 import { G } from '../runtime/core.mjs'
 import { Tactics } from '../combat/tactics.mjs'
+import { v } from '../runtime/preferences.mjs'
 import { session } from '../runtime/session.mjs'
 import { btn } from '../ui/components.mjs'
 import { active } from '../runtime/selectors.mjs'
@@ -33,14 +34,21 @@ function unitInfo() {
   ][k]
   if (looking()) return waitingUnit(u, k, ev, role, v0)
   const about =
-    (Tactics.support(u) && canAct() ? btn('healing', 'Check nearby wounds', 'wide') : '') +
+    (canAct() && Tactics.canHelp(u, v.opts) ? btn('healing', 'Plan healing', 'wide') : '') +
     btn('guild:' + k, ev ? 'View ' + G.title(session.game, u) : 'Compare evolutions', 'wide main') +
+    (session.world.map[u.at] === 5 &&
+    !G.port(session.game, u.at) &&
+    !u.boat &&
+    !G.lamp(session.game, u.at) &&
+    !session.game.works[u.at]
+      ? btn('portHelp:' + u.at, 'How to build a port', 'wide')
+      : '') +
     btn('ground', 'Terrain & work', 'wide')
   show(
     'unit',
     G.title(session.game, u) + (k === 0 ? ' · ' + regionalMount[cl] : ''),
     crewLead(u, true) +
-      '<p>Move once. A footprint leaves one action. Choose work or attack. Tap a target in range, then Strike. Other crews won’t rush to defend you. A defender can hit back in close combat.</p><p>' +
+      '<p>A footprint leaves one action. A numbered move uses it. To attack, tap a target in range, then Strike. A close defender can hit back.</p><p>' +
       (ev ? '<strong>Base role</strong> · ' : '') +
       role +
       '</p>' +
@@ -56,8 +64,8 @@ function unitInfo() {
         : '') +
       (u.rank < 2 && u.xp >= 2 ? btn('rank', 'Choose a promotion', 'wide gold') : '') +
       about +
-      '<p class="caption">Gold marks show where you can still act. Fight troops for XP. Skip movement and actions to rest.</p>' +
-      btn('work', 'Back to orders', 'wide')
+      '<p class="caption">Fight troops for experience. Skip movement and actions to rest.</p>' +
+      btn('work', 'Tile actions & requirements', 'wide')
   )
 }
 

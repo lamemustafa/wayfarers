@@ -1,8 +1,8 @@
-/* Late Domination. Inspect a trait by the name. Compare the orders separately. */
-main:has(#deck #card[data-orders]){--deck:190px}
-main:has(#deck #card[data-orders="2"]){--deck:246px}
-main:has(#deck #card[data-orders="3"]){--deck:302px}
-main:has(#deck #card[data-orders="4"]){--deck:358px}
+/* Shared crew card. Navigation stays in the toolbar below it. */
+main:has(#deck #card[data-orders]){--crew-height:190px;--deck:calc(var(--crew-height) + var(--crew-space,0px) + var(--crew-note,0px))}
+main:has(#deck #card[data-orders="2"]){--crew-height:246px}
+main:has(#deck #card[data-orders="3"]){--crew-height:302px}
+main:has(#deck #card[data-orders="4"]){--crew-height:358px}
 main #deck #card[data-orders]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:46px auto;column-gap:6px;row-gap:5px;align-content:center;align-items:center}
 #deck #card[data-orders] .detail{display:flex;align-items:center;gap:9px;min-height:44px}
 #deck #card[data-orders] .detail h1{font-size:20px;line-height:1.15;display:block;margin:0}
@@ -16,7 +16,7 @@ main #deck #card[data-orders]{display:grid;grid-template-columns:minmax(0,1fr) a
 #deck #card[data-orders] .actions button small{font-size:12px;font-weight:650;line-height:1.15;margin:0;color:inherit}
 #deck #card[data-orders] .actions .kiteButton{background:#dfefe9;color:#104e4a;border:1px solid #7ca99b}
 #deck #card[data-orders] .actions .attack{background:linear-gradient(#bb4123,#a3311a);color:#fffdf6}
-#deck #card[data-orders] .actions.odd .kiteButton,#deck #card[data-orders] .actions .tradeOrder{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding:4px 13px;gap:8px}
+#deck #card[data-orders] .actions .tradeOrder{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding:4px 13px;gap:8px}
 #deck #card[data-orders] .actions .tradeOrder{border-color:#bd8d39;background:#ffecae;color:#533710}
 #deck #card[data-orders] .actions .tradeOrder span:first-child{flex-direction:column;align-items:start;gap:2px;text-align:left}
 #deck #card[data-orders] .actions .tradeOrder span:first-child b{font-size:15px}
@@ -34,7 +34,7 @@ main #deck #card[data-orders]{display:grid;grid-template-columns:minmax(0,1fr) a
  #deck #card[data-orders] .detail small{font-size:12px}
  #deck #card[data-orders] .detail img{width:36px;height:38px}
  #deck #card[data-orders] .actions button{font-size:13.5px}
- #deck #card[data-orders] .actions .tradeOrder,#deck #card[data-orders] .actions.odd .kiteButton{padding-inline:7px}
+ #deck #card[data-orders] .actions .tradeOrder{padding-inline:7px}
  #deck #card[data-orders] .actions .bid b{font-size:12.5px}
  #deck #card[data-orders] .career{font-size:12.5px}
 }
@@ -59,11 +59,11 @@ main #deck #card[data-orders]{display:grid;grid-template-columns:minmax(0,1fr) a
 
 
 /* Preserve the existing board centre when comparing an upgrade with another order. */
-main:has(#deck #card[data-orders="2"] .tradeOrder),main:has(#deck #card[data-orders="1"] .tradeOrder){--deck:231px}
+main:has(#deck #card[data-orders="2"] .tradeOrder){--crew-height:231px}
 #deck #card[data-orders="2"]:has(.tradeOrder){grid-template-rows:44px auto;row-gap:4px}
 #deck #card[data-orders="2"] .actions.priced{grid-auto-rows:46px;row-gap:5px}
 #deck #card[data-orders="1"] .actions.priced{grid-auto-rows:57px}
-#deck #card[data-orders="1"]:has(.tradeOrder){row-gap:13px}
+#deck #card[data-orders="1"]:has(.tradeOrder){row-gap:5px}
 
 
 #panel .routeLink{justify-content:space-between;gap:11px;min-height:46px}

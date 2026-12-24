@@ -143,3 +143,107 @@
 #panel .jobShelf:has(.rolePick:nth-child(4):last-child) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+
+/* Crews without orders get one header. Camera controls share the same deck height. */
+main:has(#deck #card[data-orders='0']) {
+  --crew-height: 140px;
+}
+#deck #card[data-orders='0'] .actions {
+  display: none;
+}
+main #deck #card[data-orders='0'] {
+  grid-template-rows: auto;
+}
+#deck #card[data-orders] .detail {
+  cursor: pointer;
+}
+#deck #card[data-orders] .detail:not(:has(+ .career)) {
+  grid-column: 1 / -1;
+}
+#deck #card[data-orders] .detail .model {
+  flex: 0 0 44px;
+  width: 44px;
+  transform: none;
+}
+#deck #card[data-orders] .detail h1 {
+  letter-spacing: -0.025em;
+}
+#deck #card[data-orders] .detail:focus-visible {
+  outline: 2px solid #146258;
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+#deck #card[data-orders] .actions.odd button:nth-child(odd):nth-last-child(-n + 2) {
+  grid-column: 1 / -1;
+}
+#deck #card[data-orders] .crewNeed {
+  display: block;
+  color: #794017;
+  font-size: 12px;
+  margin-top: 2px;
+}
+main:has(#deck #card[data-orders] .crewNeed) {
+  --crew-note: 22px;
+}
+main #deck #card[data-orders]:has(.crewNeed) {
+  grid-template-rows: 68px auto;
+}
+#deck #card[data-orders] .actions button {
+  min-height: 44px;
+}
+#deck #card[data-orders] .actions button:focus-visible {
+  outline: 3px solid #185b56;
+  outline-offset: 2px;
+}
+#deck #card[data-orders] .actions .careKey {
+  color: #13483f;
+  background: #def1dc;
+  border: 1px solid #85b491;
+}
+#deck #card[data-orders] .actions .gain {
+  overflow: visible;
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 379px), (max-height: 500px) {
+  main:has(#deck #card[data-orders]) {
+    --crew-space: 12px;
+  }
+  main #deck #card[data-orders] {
+    grid-template-rows: 56px auto;
+  }
+  main #deck #card[data-orders]:has(.crewNeed) {
+    grid-template-rows: 78px auto;
+  }
+  #deck #card[data-orders] .detail small {
+    font-size: 12px;
+    line-height: 1.18;
+  }
+}
+
+#deck #card[data-orders] .actions .townFork .gain {
+  white-space: nowrap;
+}
+#deck #card[data-orders] .detail small {
+  text-wrap: balance;
+}
+#deck #card[data-orders] .detail small .crewRange {
+  white-space: nowrap;
+}
+
+#deck #card[data-orders] .actions button.careKey small {
+  color: #215346;
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  main:has(#deck #card[data-orders='3']) {
+    --crew-height: 284px;
+    --crew-space: 0px;
+  }
+  main #deck #card[data-orders='3'] {
+    grid-template-rows: 44px auto;
+  }
+  #deck #card[data-orders='3'] .actions {
+    grid-auto-rows: 46px;
+    row-gap: 4px;
+  }
+}

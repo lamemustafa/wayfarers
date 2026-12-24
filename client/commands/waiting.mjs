@@ -43,6 +43,7 @@ export function handleWaiting({ code, k, b, j }) {
         'end',
         'strike',
         'work',
+        'projects',
         'confirm',
         'sendWatch',
         'orders',

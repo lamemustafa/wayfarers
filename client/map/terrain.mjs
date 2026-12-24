@@ -177,16 +177,24 @@ function catalog(mode = 'work') {
     lev = session.game.works[u.at]?.level || 0,
     industry = G.industries[k],
     here = G.town(session.game, u.at)
-  const promote = mode === 'rank'
+  const promote = mode === 'rank',
+    projects = mode === 'projects'
   const picks = a
     .filter((o) => o.k !== 'evolve')
-    .filter((o) => (promote ? o.k === 'promote' : !['promote', 'charter'].includes(o.k)))
+    .filter((o) =>
+      projects
+        ? o.k === 'project' && G.afford(session.game, o)
+        : promote
+          ? o.k === 'promote'
+          : !['promote', 'charter'].includes(o.k)
+    )
+  if (projects && !picks.length) return
   const lamp = G.lamp(session.game, u.at),
     ix = industry?.[2 + lev],
     tech =
       !lamp && !here && !G.port(session.game, u.at) && ix != null && !G.has(session.game, session.player, ix)
   let extra = ''
-  if (!promote) {
+  if (!promote && !projects) {
     const dock = G.port(session.game, u.at)
     if (dock?.p === session.player) {
       if (a.some((o) => o.k === 'charter'))
@@ -245,7 +253,7 @@ function catalog(mode = 'work') {
       btn('guild:' + G.kind(session.game, u), ic('star', 18) + 'Evolution paths', 'wide') +
       marchButton(u.at)
   }
-  if (session.game.style === 'dominion' && !promote && !session.room)
+  if (session.game.style === 'dominion' && !promote && !projects && !session.room)
     extra +=
       btn(
         'park:' + u.id,
@@ -255,10 +263,12 @@ function catalog(mode = 'work') {
       '<small class="caption">This doesn’t trigger an attack. Visible rivals within 4 tiles put the crew back in Next. You can always select it.</small>'
   if (lamp && !promote) extra = towerHelp() + extra
   show(
-    promote ? 'rank' : 'work',
-    promote
-      ? 'Battle honors'
-      : lamp?.name || here?.name || (G.port(session.game, u.at) && 'Harbor') || S.biomes[k],
+    promote ? 'rank' : projects ? 'projects' : 'work',
+    projects
+      ? 'Choose a building'
+      : promote
+        ? 'Battle honors'
+        : lamp?.name || here?.name || (G.port(session.game, u.at) && 'Harbor') || S.biomes[k],
     crewLead(u) +
       (promote
         ? '<p class="caption">Use 2 battle points (XP). Only this crew changes. It keeps the skill.</p>'
@@ -266,7 +276,7 @@ function catalog(mode = 'work') {
       picks
         .map((o) =>
           btn(
-            o.k === 'evolve' ? 'guild:' + o.v : orderKey(o),
+            orderKey(o),
             (promote ? ic(o.v === 1 ? 'sword' : 'guard', 32) : pic(iconFor(o, u))) +
               '<strong>' +
               label(o, true) +

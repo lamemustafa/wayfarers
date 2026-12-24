@@ -66,16 +66,22 @@ export function createTactics({
         })
       )
     }
-    function routes() {
+    function canHelp(u, opts) {
+      return support(u) && !u.done && !u.fast && routes(u, opts, true).length > 0
+    }
+    function routes(player, oldOptions, firstOnly = false) {
+      const unitID = player.id
       const allies = army().filter((f) => f !== player && f.patrol == null && f.hp < G.hp(f))
       const best = new Map()
       if (!allies.length) return []
       const known = G.sight(session.game, session.player),
         viable = [null, ...oldOptions.filter((a) => a.k === 'go' && a.path?.every((i) => known.has(i)))]
       const w0 = session.world,
-        staying = predicted(session.game, unitID)
+        near = (at) => allies.some((f) => w0.dist(f.at, at) <= 2)
+      if (!viable.some((move) => near(move?.j ?? player.at))) return []
+      const staying = predicted(session.game, unitID)
       for (const move of viable) {
-        if (move && !allies.some((f) => w0.dist(f.at, move.j) <= 2)) continue
+        if (move && !near(move.j)) continue
         const test = structuredClone(session.game)
         if (move && !G.execute(test, move)) continue
         const h = G.army(test, session.player).find((f) => f.id === unitID)
@@ -94,6 +100,7 @@ export function createTactics({
         for (const f of allies) {
           const res = heals.get(f.id)
           if (!res || res.extra <= 0) continue
+          if (firstOnly) return [f]
           const score = 10000 * res.extra + Number(!move) * 5000 + total * 12 - (move?.path.length || 0)
           const prev = best.get(f.id)
           if (!prev || score > prev.score)
@@ -140,7 +147,7 @@ export function createTactics({
       fromVersion = session.room?.version
       choices =
         mode === 'heal'
-          ? routes()
+          ? routes(player, oldOptions)
           : oldOptions
               .filter((a) => a.k === 'hit' && G.legal(session.game, a))
               .map((a) => {
@@ -453,6 +460,7 @@ export function createTactics({
     }
     return {
       support,
+      canHelp,
       open,
       dismiss,
       get active() {

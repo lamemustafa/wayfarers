@@ -10,7 +10,7 @@ import { center, paint } from '../map/camera.mjs'
 import { audio, suit } from '../ui/dialogs.mjs'
 import { battleInfo, legend } from '../map/legend.mjs'
 import { preview } from '../map/move-preview.mjs'
-import { catalog, groundInfo } from '../map/terrain.mjs'
+import { groundInfo } from '../map/terrain.mjs'
 import { titleFor } from '../setup/opening.mjs'
 import { dismissStudy } from '../guide/unlocks.mjs'
 import { cancel } from '../combat/aim.mjs'
@@ -28,7 +28,7 @@ document.addEventListener('click', (e) => {
     return
   }
   if (e.target.closest('[data-detail]') && !v.busy && session.game) {
-    catalog()
+    op('unit')
     return
   }
   const b = e.target.closest('button')
@@ -54,7 +54,7 @@ document.addEventListener('keydown', (e) => {
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-ground],[data-detail]')) {
     e.preventDefault()
-    e.target.closest('[data-ground]') ? groundInfo() : catalog()
+    e.target.closest('[data-ground]') ? groundInfo() : op('unit')
     return
   }
 

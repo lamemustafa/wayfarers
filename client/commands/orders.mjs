@@ -41,7 +41,7 @@ export function handleOrders({ code, k, b, j }) {
     select(j, G.unit(session.game, j)?.p === session.player ? 'unit' : 'land', null, true)
     return
   }
-  if (k === 'rank' || k === 'work') {
+  if (k === 'rank' || k === 'work' || k === 'projects') {
     catalog(k)
     return
   }
