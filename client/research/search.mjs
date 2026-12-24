@@ -139,11 +139,11 @@ function discoveryIndex() {
   show(
     'index',
     'What do you need?',
-    '<div class="routeSearch"><input id="seek" type="search" autocomplete="off" placeholder="Search for a job or a name" aria-label="Find research">' +
+    '<div class="routeSearch"><input id="seek" type="search" autocomplete="off" placeholder="Search a goal, crew, or discovery" aria-label="Find research">' +
       pinned +
       '</div><div id="goals">' +
       topics +
-      '</div><p class="estimate">Pick a goal. The price includes all the steps to get there.</p><div id="entries">' +
+      '</div><p class="estimate">Choose what you want to do. Each result shows the steps and today’s total cost.</p><div id="entries">' +
       tracks +
       '</div><p id="noMatch" hidden>Try a shorter word, like heal, farm or ship.</p>' +
       btn('node:' + returnTo, 'Back to ' + G.tech[returnTo][0], 'wide')

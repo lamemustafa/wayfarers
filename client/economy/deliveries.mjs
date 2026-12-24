@@ -1,68 +1,62 @@
 import { G, ic } from '../runtime/core.mjs'
 import { Sail } from '../online/planning.mjs'
 import { session } from '../runtime/session.mjs'
-import { amountName, btn, gkeys, names, pic } from '../ui/components.mjs'
+import { btn, gkeys, names, costText } from '../ui/components.mjs'
 import { show } from '../ui/dialogs.mjs'
-import { craft } from '../orders/labels.mjs'
-import { dockArt } from '../navy/dock-art.mjs'
-import { material } from './budget.mjs'
+import { sourceRows } from './sites.mjs'
 
 function economy() {
-  const h = session.game.sides[session.player],
-    l = G.ledger(session.game, session.player)
-  const summary = `<p class="stockRule">Stock is yours to spend now. The <b>+</b> numbers arrive at the start of your next turn.</p><table class="cargo"><thead><tr><th>Resource</th><th>Stock</th><th>Received</th><th>Next turn</th></tr></thead><tbody>${names.map((name, j) => '<tr><th>' + ic(gkeys[j], 17) + name + '</th><td>' + h.stock[j] + '</td><td>+' + (h.paid[j] || 0) + '</td><td>+' + l.total[j] + '</td></tr>').join('')}</tbody></table>`
-  const rows = G.mine(session.game, session.player)
+  const g = session.game,
+    p = session.player,
+    h = g.sides[p],
+    l = G.ledger(g, p)
+  const table = `<table class="cargo"><thead><tr><th>Resource</th><th>Now</th><th>Income</th><th>Next turn</th></tr></thead><tbody>${names.map((name, i) => '<tr><th>' + ic(gkeys[i], 17) + name + '</th><td>' + h.stock[i] + '</td><td class="incoming">+' + l.total[i] + '</td><td>' + (h.stock[i] + l.total[i]) + '</td></tr>').join('')}</tbody></table>`
+  const rows = G.mine(g, p)
     .map((t) => {
       const plots = l.out.filter((x) => x.town === t.at)
-      if (!plots.length) return ''
-      return (
-        '<h3>' +
-        t.name +
-        '</h3>' +
-        plots
-          .map((o) =>
-            btn(
-              'dock:' + o.i,
-              (session.game.works[o.i] && session.world.map[o.i] !== 9
-                ? pic(craft(session.world.map[o.i], session.game.works[o.i].level))
-                : o.source === 'Port'
-                  ? pic(dockArt(t))
-                  : '') +
-                '<strong>' +
-                o.source +
-                (o.plus ? ' · Store +1' : '') +
-                '</strong>' +
-                (o.blocked
-                  ? '<span class="impact">' +
-                    (G.town(session.game, o.town)?.port === o.i &&
-                    G.blockaded(session.game, G.town(session.game, o.town))
-                      ? 'Blockade'
-                      : 'Occupied') +
-                    ' · 0 ' +
-                    names[o.stock] +
-                    '</span>'
-                  : '<b>+' + o.n + ' ' + amountName(o.n, o.stock) + '</b>'),
-              'row'
-            )
-          )
-          .join('')
-      )
+      return plots.length ? '<h3>' + t.name + '</h3>' + sourceRows(plots) : ''
     })
+    .join('')
+  const received = h.paid.some(Boolean) ? '<p>Last delivery · ' + costText({ cost: h.paid }) + '</p>' : ''
+  const council = l.total[3] - l.out.reduce((n, o) => n + (o.stock === 3 ? o.n : 0), 0)
+  const sources = rows
+    ? rows + btn('chart:1', 'See supplies on the map', 'wide')
+    : '<p class="emptySites">No working sites yet. Move a crew onto a resource near town. Take it once or build there to earn supplies every turn.</p>'
+  const help = names
+    .map(
+      (name, i) =>
+        '<div><b>' +
+        name +
+        '</b><span>' +
+        [
+          'Gather grain, fruit or fish. Train crews with Food.',
+          'Gather from a grove. Build a timber yard with Trails.',
+          'Gather at hills or peaks. Ore pays for armour and upgrades.',
+          'Spend on one discovery per round. Search a barrow for more.',
+        ][i] +
+        '</span></div>'
+    )
     .join('')
   show(
     'stores',
-    'Deliveries',
-    summary +
-      (Sail.actor()
-        ? Sail.supplies()
-        : '<p>For Logs, move to a grove. Trails lets you build a timber yard near town.</p>') +
-      '<p class="caption">Food feeds new crews. Logs and Ore pay for equipment and buildings. Spend Insight on one discovery per round.</p><p class="caption">The forecast assumes sites stay open. The builder can leave. An occupying rival or a naval blockade stops delivery. Sites belong to their town.</p>' +
-      rows +
-      '<p>Council · 2 Insight per turn. Town or larger · +1. Academy · +2. Siege pauses the town’s contribution. Combined limit · 7.</p><p>Next settlement · ' +
-      material(G.fare(session.game, session.player)) +
-      '</p>' +
-      btn('chart:1', 'Show existing sites', 'wide')
+    'Supplies & income',
+    table +
+      '<p class="caption">Income arrives at the start of your turn. The last column assumes no spending or raids.</p>' +
+      (Sail.actor() ? Sail.supplies() : '') +
+      '<p class="councilLine">' +
+      ic('idea', 19) +
+      ' Council & towns <b>+' +
+      council +
+      ' Insight per turn</b></p>' +
+      sources +
+      '<details class="moreRules"><summary>Where do resources come from?</summary><div class="sourceHelp">' +
+      help +
+      '</div><p>Leave a site after building. An enemy on it or a port blockade stops deliveries. The council gives 2 Insight. Each Town or larger adds 1 and each Academy adds 2, up to 7 together. Besieged towns stop contributing.</p>' +
+      received +
+      '</details>' +
+      '<p class="caption">Next settlement · ' +
+      (costText({ cost: G.fare(g, p) }) || 'Free') +
+      ' before crew discounts.</p>'
   )
 }
-
 export { economy }

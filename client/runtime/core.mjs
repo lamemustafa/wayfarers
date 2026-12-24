@@ -8,8 +8,20 @@ const $ = (id) => document.getElementById(id),
   put = (id, html) => ($(id).innerHTML = html),
   ic = Glyph.mark
 // Explain the actual research effect independently from the survey option.
+// Keep display copy out of the shared rules and saved records.
+const buildingEffects = [
+  'Earn 2 Food each turn.',
+  'Earn 1 Insight each turn. Extra towns add 1 less to research costs.',
+  'Add 2 beds. Your crew on this tile gets 2 extra defence.',
+  'Add 2 beds. Each turn your crews within 2 tiles heal up to 2 HP.',
+]
 const G = {
     ...Game,
+    projects: Game.projects.map((entry, i) => [
+      ...entry.slice(0, 4),
+      buildingEffects[i] ?? entry[4],
+      ...entry.slice(5),
+    ]),
     tech: Game.tech.map((t, i) =>
       i !== 12 ? t : [t[0], t[1], t[2], 'Ships see at least 6 tiles. Tidebound adds 1 more.', t[4]]
     ),

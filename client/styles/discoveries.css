@@ -256,6 +256,38 @@
   background: #ece6c9;
   gap: 8px;
 }
+#panel .study .routeFirst {
+  color: #164d4c;
+  background: #e5eee6;
+  border-color: #7ba69b;
+  box-shadow: none;
+}
+#panel .study .routeFirst small {
+  color: #315f59;
+}
+#panel .study button.compareDiscovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  color: #134e4a;
+  text-align: left;
+  gap: 9px;
+  padding: 8px 0;
+  border-top: 1px solid #e4d9bc;
+  font-size: 15px;
+}
+#panel .compareDiscovery b {
+  font-size: 13px;
+  white-space: nowrap;
+}
+#panel .compareDiscovery small {
+  display: block;
+  font-size: 13px;
+  color: #405852;
+  font-weight: 550;
+}
 .studyMessage,
 .studyWarning,
 .canReach {

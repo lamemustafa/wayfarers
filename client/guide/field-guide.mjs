@@ -22,56 +22,83 @@ function terrainAdvice() {
     'A Runner can slip past a defended crossing with Wildpaths. A Galley can shut a port from the next water tile.',
   ][session.game.land]
 }
+function topic(title, body) {
+  return '<details class="moreRules"><summary>' + title + '</summary><p>' + body + '</p></details>'
+}
 function guide() {
   if (session.game.style === 'dominion')
     return show(
       'guide',
-      'How to win',
-      '<h3>' +
-        S.lands[session.game.land] +
-        ' · ' +
-        folk(session.player)[0] +
-        '</h3><p>' +
+      'How to play',
+      '<p>' +
         objective() +
-        '</p><p>' +
-        terrainAdvice() +
-        '</p><p>' +
-        benefit(G.clan(session.game, session.player), session.game.style) +
         '</p>' +
         (planning
           ? '<h3>Plan together</h3>' + PlanDesk.rules()
-          : '<h3>Whose turn is it?</h3><p>Move your crews one at a time. A footprint keeps one action. Work here or attack once. Your rivals wait for End turn. They play in order, then your supplies arrive.</p>') +
-        '<h3>What do the numbers mean?</h3><p>Health (HP) belongs to a crew. A shield shows a town’s wall. Beds tell you how many crews you can have. Recruits are people ready to train. Insight pays for research.</p><h3>Roads and towers</h3><p>' +
-        roadHelp +
-        '</p><p>' +
-        watchHelp +
-        '</p><h3>' +
-        G.legacies[G.clan(session.game, session.player)][0] +
-        '</h3><p>At 7 growth, keep a working ' +
-        G.legacies[G.clan(session.game, session.player)][1].toLowerCase() +
-        ' here. ' +
-        G.legacies[G.clan(session.game, session.player)][2] +
-        ' Check Growth in any settlement.</p>' +
-        '<h3>Your first town</h3><p>Move onto a new resource and gather. A new kind gives 2 growth. At 3 growth your hamlet becomes a Town. Choose one tradition in Research.</p>' +
-        '<h3>Food now or a farm?</h3><p>Take food once, or learn Sowing and build a farm on a meadow. Walk away and it still pays. Caravans saves 1 log per land soldier in a town with crops. An enemy standing on the farm stops both benefits.</p>' +
-        '<h3>When a post goes quiet</h3><p>Tap Posts if a delivery fails or you spot a raider beside a site. Spend 2 Food, 1 Log and the settlement’s training turn to call a local watch. It can move two steps on land, then strike once near a post. It goes home at turn end. A strong garrison still matters.</p>' +
-        '<h3>After a battle</h3><p>Tap Towns to check beds, recruits and training orders. Lose at least two crews in a turn cycle and the next two turns let you replace them. When recruits run out, pay 2 extra Food per replacement. Cities and Beacons can train twice. Lose two ships and one City port can launch an extra Cutter this turn for 1 more Log if clear water is available.</p>' +
-        '<h3>Win the siege</h3><p>Two close fighters beside the same town each hit its walls for 2 more. A ship needs a coastal target unless it’s a Galley with Long guns. Hold a Sunstone for two round ends from round ' +
-        G.fireAt(session.game) +
-        ' to help break a visible capital within 3 tiles of your units.</p>' +
-        '<h3>Find a coast</h3><p>Open Map, then Scout routes. Compare how much new ground each move uncovers. A longer trip can cost the crew its action. Rivals in the fog stay hidden until you arrive.</p>' +
+          : '<p>Select one crew, then tap a tile. A footprint leaves one action. A numbered move uses it. Tap an enemy in range to preview a strike. Rivals wait for you to end your turn.</p>') +
+        btn('legend', 'Read the map symbols', 'wide main') +
+        topic(
+          'Where should I start?',
+          S.lands[session.game.land] +
+            ' · ' +
+            terrainAdvice() +
+            '</p><p>' +
+            folk(session.player)[0] +
+            ' · ' +
+            benefit(G.clan(session.game, session.player), session.game.style)
+        ) +
+        topic(
+          'Gather once or build?',
+          'Take supplies to spend now. Or bring a crew onto a meadow near home and build a farm with Sowing. Food arrives every turn, even after the crew leaves. An enemy standing there stops the delivery. Caravans saves 1 Log per land soldier in a town with working crops.'
+        ) +
+        topic(
+          'How do I grow a town?',
+          'Take a new kind of resource near home for 2 growth. At 3 growth your hamlet becomes a Town. Pick one tradition in Research. At 7 growth, move a crew into your City to choose a Citadel or Academy. Tap a town name for its buildings and next milestone.'
+        ) +
+        topic(
+          'Training, beds and replacements',
+          'Beds limit how many crews you can keep. Recruits are people ready to train. Check Towns for a free bed and a settlement that can train. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.'
+        ) +
+        topic(
+          'Research and evolution',
+          'Spend Insight to learn one discovery per round. Tap a crew’s name to compare evolutions. Pin a research goal to track what to learn next. When you have the discoveries and supplies, Evolve appears on the crew.'
+        ) +
+        topic(
+          'Exploring and moving together',
+          'Open Map, then Scout routes. A longer trip can use the crew’s action. Rivals beyond your sight stay hidden. When several crews can reach toward an explored tile, preview the march. Only confirm if you want the listed crews to move.'
+        ) +
+        topic(
+          'Ports and landings',
+          portRules() +
+            '</p><p>Choose a Cutter near land and tap Choose landing. A one-step landing saves an action. Tidebound or Landing craft can extend this to two. A Galley cannot land.'
+        ) +
+        topic('Roads and towers', roadHelp + '</p><p>' + watchHelp) +
+        topic(
+          'Raids and town watch',
+          'When a site is threatened, inspect it from Towns. A local watch costs 2 Food, 1 Log and the settlement’s training turn. It moves up to two land tiles, can strike once near a site and goes home at turn end.'
+        ) +
+        topic(
+          'Attacks and sieges',
+          'HP is a crew’s health. A shield shows wall strength. Two close fighters beside the same enemy wall each hit it for 2 more. A ship needs a coastal target unless it’s a Galley with Long guns. From round ' +
+            G.fireAt(session.game) +
+            ', hold a Sunstone for two round ends to help break a visible rival capital near your troops.'
+        ) +
+        topic(
+          G.legacies[G.clan(session.game, session.player)][0] + ' · City benefit',
+          'At 7 growth keep a working ' +
+            G.legacies[G.clan(session.game, session.player)][1].toLowerCase() +
+            ' here. ' +
+            G.legacies[G.clan(session.game, session.player)][2]
+        ) +
         (session.game.count < 3 || session.game.settings?.options?.crewSearch
           ? ''
-          : '<h3>Optional survey kite</h3><p>Once a capital falls, or in round ' +
-            Math.ceil(session.world.limit * 0.75) +
-            ' if sooner, choose a ready crew, open the objective and tap Scout by kite. Two logs and its action buy a view into the fog or a faster march through familiar land. You can launch again three rounds later.</p>') +
-        '<h3>Build your first port</h3><p>' +
-        portRules() +
-        '</p><h3>Bring the fleet ashore</h3><p>Choose a Cutter near land and tap Beaches. Compare cover, enemy reach and any strike you could make. A one-step landing saves your action. Tidebound or Landing craft extends that to two. A Galley can support the attack with Landing craft but cannot take the final wall point.</p>' +
-        '<h3>Give fewer orders</h3><p>Select an explored tile, preview the march, then confirm Move. Tap Ready next turn to continue. Gather nearby sends free Stewards to local resources. Check the group before moving. Tap a unit’s name to put it on watch.</p>' +
-        '<h3>Pick a goal</h3><p>Upgrades shows what a unit needs. Evolve appears when you can upgrade. Tap a lock to find the right discovery. Pin a goal to return to it whenever you open Research.</p>' +
-        btn('legend', 'Map key', 'wide main') +
-        btn('goal', 'Capitals', 'wide')
+          : topic(
+              'Scouting by kite',
+              'After a capital falls or round ' +
+                Math.ceil(session.world.limit * 0.75) +
+                ', whichever comes first, check your objective for a scouting option. Spend 2 Logs and one action to see through fog or speed up a march. Wait three rounds to launch again.'
+            )) +
+        btn('goal', 'Check capitals', 'wide')
     )
 
   if (G.wake(session.game))

@@ -14,6 +14,9 @@ import { cameraDeck } from '../spectate/playback.mjs'
 const option = (id, title, list, value) =>
   `<label>${title}<select id="${id}">${list.map((a, j) => `<option value="${j}" ${j === value ? 'selected' : ''}>${a}</option>`).join('')}</select></label>`
 
+const choice = (group, value, title, copy, selected) =>
+  `<button type="button" class="setupChoice" data-choice="${group}" data-value="${value}" aria-pressed="${selected}"><b>${title}</b><small>${copy}</small></button>`
+
 const newSeed = () => 1 + Math.floor(Math.random() * 999999)
 function fresh() {
   if (wifiLobby)
@@ -145,10 +148,19 @@ function settings(config = session.draft) {
     `<div class="setup">
  <div class="voyage chartCoast"><canvas id="tidemap" width="360" height="230" role="img"></canvas><div id="founders"></div></div>
  <div class="forecastKey"><span id="worldCode"></span>${btn('random', ic('compass', 16) + ' Reroll', 'remap')}</div>
- <div class="pair playPair">${option('kind', 'Play', Object.values(types), m)}${option('rivals', 'Total players', ['Two', 'Three', 'Four'], config.count - 2)}</div>
- <div class="seatMatch">${option('humans', 'Human players', ['None', 'One', 'Two', 'Three', 'Four'], o.humans ?? 2)}<p class="scenario" id="seats"></p></div>
- <div class="pair single">${option('style', 'Victory', Object.values(formatNames), style)}</div>
+ <section class="setupStep"><div class="setupLead"><b>How will you play?</b><small id="modeHint"></small></div>
+ <div class="setupChoices" id="modeChoices" role="group" aria-label="How will you play?"></div>
+ <select id="kind" class="choiceValue" aria-hidden="true" tabindex="-1">${Object.values(types)
+   .map((name, j) => `<option value="${j}" ${j === m ? 'selected' : ''}>${name}</option>`)
+   .join('')}</select></section>
+ <section class="setupStep"><div class="setupLead"><b id="partyLabel">How many rivals?</b><small id="partyHint"></small></div>
+ <div class="setupChoices partyChoices" id="partyChoices" role="group" aria-labelledby="partyLabel"></div>
+ <select id="rivals" class="choiceValue" aria-hidden="true" tabindex="-1"><option value="0" ${config.count === 2 ? 'selected' : ''}>Two</option><option value="1" ${config.count === 3 ? 'selected' : ''}>Three</option><option value="2" ${config.count === 4 ? 'selected' : ''}>Four</option></select>
+ <p class="scenario setupReadout" id="seats" aria-live="polite"></p></section>
+ <details class="courseDetails" id="courseRules"><summary><span>Course & rules</span><small id="courseSummary"></small></summary><div class="courseFields">
+ <div class="pair single">${option('style', 'Match goal', Object.values(formatNames), style)}</div>
  <p class="scenario" id="scenario"></p>
+ <div class="seatMatch" id="humanMatch">${option('humans', 'People playing', ['None', 'One', 'Two', 'Three', 'Four'], o.humans ?? 2)}</div>
  <div class="pair single" id="surveyRule">${option('survey', 'Scouting', ['Crews only', 'Crews + survey kites'], o.crewSearch ? 0 : 1)}<small class="caption" id="scoutRule"></small></div>
  <div id="deadline"><label>Rounds<input id="rounds" type="number" min="5" max="99" value="${o.limit || 20}"></label></div>
  <div class="pair">${option('shape', 'Geography', S.lands, config.land)}${option(
@@ -157,16 +169,65 @@ function settings(config = session.draft) {
    S.sizes.map(([n, x, y]) => n + ' · ' + x + '×' + y),
    config.size
  )}</div>
-
  <details id="extras"><summary>People, skills & map seed</summary>
  <div class="pair">${option('people', 'First people', [...G.peoples.map((p) => p[0]), 'Random'], o.shufflePeople ? 4 : config.cl)}${option('gift', 'Extra skill', [...G.gifts.map((x) => x[0]), 'Random for all'], o.gift || 0)}</div>
  <p class="scenario" id="homegift"></p>
  <div class="pair">${option('roam', 'Starts', ['Home bays', 'Random bays'], Number(!!o.roam))}${option('seat', 'First move', ['Player one', 'Player two', 'Random'], config.first < 0 ? 2 : config.first)}</div>
  <div class="seedRow"><label>Map seed<input id="seed" type="number" min="1" max="999999" value="${config.seed}"></label></div>
- <p class="caption">A seed is the map number. Use the same number and settings to play this coast again. Starts stay hidden until contact.</p></details><details><summary>Load a coast</summary><label>Paste a starting code<input id="coastInput" maxlength="55"></label>${btn('import', 'Preview coast', 'wide')}<small id="issue"></small></details></div>
+ <p class="caption">A seed is the map number. Use the same number and settings to play this coast again. Starts stay hidden until contact.</p></details></div></details>
+ <details class="courseDetails"><summary><span>Load a coast</span><small>Use a saved map code</small></summary><label>Paste a starting code<input id="coastInput" maxlength="55"></label>${btn('import', 'Preview coast', 'wide')}<small id="issue"></small></details></div>
  <div class="launch">${btn('surprise', ic('compass', 21) + ' Surprise me', 'key')}${btn('start', 'Start match', 'gold')}</div>`
   )
   let mode = m
+  const party = (k, players) => {
+    const titles =
+        k === 0
+          ? ['1 bot', '2 bots', '3 bots']
+          : k === 1
+            ? ['2 people', '3 people', '4 people']
+            : k === 2
+              ? ['2 players', '3 players', '4 players']
+              : ['2 friends', '3 friends', '4 friends'],
+      copies =
+        k === 0
+          ? ['A focused first voyage', 'More pressure on the coast', 'A crowded coast']
+          : k === 1
+            ? ['A simple handoff', 'Three turns per round', 'Four turns per round']
+            : k === 2
+              ? ['A short match to follow', 'A busier match to follow', 'A full match to follow']
+              : ['Private link after launch', 'Private links after launch', 'Private links after launch']
+    return titles.map((title, i) => choice('party', i + 2, title, copies[i], players === i + 2)).join('')
+  }
+  const modes = (selected) =>
+    [
+      ['solo', 'Play solo', 'Choose a people. Bots wait for your turn.'],
+      ['pass', 'Share this device', 'Pass it between turns. The map stays covered.'],
+      ['watch', 'Watch a match', 'See bot players explore without taking a side.'],
+      ['room', 'Play online', 'Create private links for friends on their devices.'],
+    ]
+      .slice(0, wifiLobby || config.options?.mode === 'room' ? 4 : 3)
+      .map(([key, title, copy], i) => choice('mode', i, title, copy, selected === i))
+      .join('')
+  const choose = (event) => {
+    const button = event.target.closest('button[data-choice]')
+    if (!button) return
+    if (button.dataset.choice === 'mode') {
+      const k = +button.dataset.value,
+        players = +$('rivals').value + 2
+      $('kind').value = k
+      $('humans').value = k === 0 ? 1 : k === 2 ? 0 : players
+      mode = k
+    } else {
+      const players = +button.dataset.value
+      $('rivals').value = players - 2
+      const k = +$('kind').value
+      $('humans').value = k === 0 ? 1 : k === 2 ? 0 : players
+    }
+    update()
+    button.focus({ preventScroll: true })
+  }
+  $('modeChoices').addEventListener('click', choose)
+  $('partyChoices').addEventListener('click', choose)
   const update = () => {
     const h = $('humans'),
       players = +$('rivals').value + 2,
@@ -187,7 +248,41 @@ function settings(config = session.draft) {
       : 'Late in the game, spend 2 Logs and a crew’s action for a wider view.'
     titleFor(o.style)
     coastSilhouette(c)
-    h.parentElement.hidden = k !== 1 && k !== 3
+    $('humanMatch').hidden = k !== 1 && k !== 3
+
+    put('modeChoices', modes(k))
+    put('partyChoices', party(k, players))
+    const modeLine = [
+      'Choose a people, then bots wait until you end your turn.',
+      'Each person gets a private handoff on this device.',
+      'Watch the whole coast. No player belongs to you.',
+      'Friends join by private links after you create the room.',
+    ][k]
+    put('modeHint', modeLine)
+    put(
+      'partyLabel',
+      k === 0
+        ? 'How many rivals?'
+        : k === 1
+          ? 'Who takes turns?'
+          : k === 2
+            ? 'How many players?'
+            : 'Who is invited?'
+    )
+    put(
+      'partyHint',
+      k === 0
+        ? 'One rival is the clearest first match.'
+        : k === 1
+          ? 'Everyone shares this screen.'
+          : k === 2
+            ? 'You can pause or leave at any time.'
+            : 'Only invited friends can enter.'
+    )
+    put(
+      'courseSummary',
+      formatNames[o.style] + ' · ' + S.sizes[c.size][0] + ' ' + S.lands[c.land].toLowerCase()
+    )
 
     $('worldCode').textContent = 'Map ' + c.seed + ' · ' + preset(c)
     const scene = [
@@ -227,7 +322,7 @@ function settings(config = session.draft) {
     put(
       'seats',
       k === 2
-        ? 'Every seat is a bot. Watch the whole map.'
+        ? 'Every player is a bot. Watch the whole map.'
         : k === 3
           ? n +
             ' people' +

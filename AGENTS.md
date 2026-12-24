@@ -42,3 +42,7 @@ For discovery, movement or training changes also run `node tools/check-research.
 Keep discovery IDs stable. Add prerequisites to the rules catalog, never to the layout. `client/research/graph.mjs` follows those links, rejects cycles and counts a shared requirement once. `islands.mjs` shows only the current selection and its immediate connections, with pages for wide branches. Supply a purpose and a concrete effect in `effects.mjs`, a picture in `tree.mjs` and useful synonyms in `search.mjs`. The rules still decide what can be bought. Keep the short modes' subset and tradition exclusions covered in tests.
 
 For room changes test legacy and protected games in separate browser contexts. Scout, refresh after confirmation, disconnect during an order, drop a lock reply, restore a seat and finish a round with a bot. Check a nonmember, two separate rooms and a delayed spectator. Inspect the replies for hidden terrain and rival orders. Keep load tests on isolated test servers. Report local and hosted checks separately.
+
+## Publishing
+
+Read [deploy/README.md](deploy/README.md). A push to main publishes `docs/` on GitHub Pages. Require explicit release authorization for pushes and deployments. Include the generated pages with their sources and verify the public version after the Pages build finishes. The online site has a separate backend. Keep all room data, credentials, host bindings and player links private. Use the optional Cloudflare adapter only for an independently authorized host.

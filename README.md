@@ -1,8 +1,10 @@
 # Wayfarers
 
-[Play in your browser](https://wayfarers.outercoconut256.chatgpt.site/) · [Solo and pass & play](https://lamemustafa.github.io/wayfarers/)
+[Play Wayfarers](https://lamemustafa.github.io/wayfarers/) · [Original saves and online games](https://wayfarers.outercoconut256.chatgpt.site/)
 
 Settle an island, raise a fleet and defend your capital. One to four players can play on a phone or a computer. You do not need to install anything or create an account.
+
+GitHub Pages runs solo, practice and pass & play. Each site stores solo and pass & play campaigns in its own browser storage. To resume, open the site where you started, on the same device and browser. Hosting from GitHub opens the original online site, so old invites and seat keys keep working.
 
 ## Play with friends
 
@@ -18,6 +20,10 @@ Online games use Domination. Capturing the last rival capital wins. At the end, 
 **Fog and privacy.** In new online games, the server chooses the map and sends each seat its explored terrain, visible opponents and last known towns. Scouting appears after the server accepts the order. You can choose the geography and starting distance. Custom map numbers remain available in local play. Players who lose their capital can watch delayed public battles. The private alternate defence exercise stays off in these rooms. Rooms created before the update keep the earlier browser-side fog and save format, including any map numbers. Start a new room to get server-controlled fog.
 
 Keep the invitation within your group and your seat key to yourself. Private browsing and clearing site data can lose your seat. Keep the link and key separately. This is a casual game played without accounts. Friends can still share information or a key.
+
+## Publish from GitHub
+
+See the [deployment guide](deploy/README.md) for GitHub Pages, the existing online service and a separate multiplayer option using Cloudflare Workers Free.
 
 ## Run your own server
 

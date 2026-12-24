@@ -17,7 +17,8 @@ const marchButton = (i) =>
   session.game.style === 'dominion' &&
   canAct() &&
   army().length >= 3 &&
-  session.game.sides[session.player].seen[i]
+  session.game.sides[session.player].seen[i] &&
+  G.column(session.game, i, moored()).length
     ? btn('column:' + i, ic('flag', 17) + 'Preview group move', 'wide')
     : ''
 function marchPreview(i) {

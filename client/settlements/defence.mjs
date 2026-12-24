@@ -40,12 +40,9 @@ function response(t, r) {
     '<p class="caption">' +
     caution +
     '</p>' +
-    btn(
-      'sendWatch:' + t.at,
-      'Call watch · 2 Food + 1 Log',
-      G.afford(session.game, call) ? 'wide main' : 'wide'
-    ) +
-    (G.afford(session.game, call) ? '' : '<p class="caption">' + missingTip(call) + '</p>')
+    (G.afford(session.game, call)
+      ? btn('sendWatch:' + t.at, 'Call watch · 2 Food + 1 Log', 'wide main')
+      : '<p class="caption">Watch costs 2 Food and 1 Log. ' + missingTip(call) + '</p>')
   )
 }
 function defences(i) {

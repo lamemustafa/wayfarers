@@ -145,8 +145,8 @@ function research(j) {
   else if (missing.length)
     action = btn(
       'node:' + first,
-      'View ' + G.tech[first][0] + ' first<small>' + price(first) + ' Insight</small>',
-      'wide main payStudy'
+      'See the first requirement<small>' + G.tech[first][0] + ' · ' + price(first) + ' Insight</small>',
+      'wide routeFirst payStudy'
     )
   else if (pending(j)) action = status('Grow a hamlet to a Town first. It needs 3 growth.')
   else if (!canAct()) action = status('You can learn on your turn.')
@@ -171,7 +171,7 @@ function research(j) {
   const route =
     stepCount > 1 && !estimate.closed
       ? `<details class="journey"><summary>${stepCount} steps · ${estimate.sum} Insight total · ${estimate.eta}</summary>
-   <p>Current prices · One discovery per turn</p><ol>${chain.map((k) => '<li>' + step(k) + '</li>').join('')}</ol></details>`
+   <p>Learn these in order. You can learn one discovery each turn.</p><ol>${chain.map((k) => '<li>' + step(k) + '</li>').join('')}</ol></details>`
       : ''
   const follow =
     !earned(j) && !estimate.closed && (!session.room || Sail.enabled())
@@ -203,6 +203,10 @@ function research(j) {
     war && vow == null && G.chartered(session.game, session.player)
       ? btn('pledges', 'Compare the four traditions', 'wide compare')
       : ''
+  const alternatives = graph.ids.filter((k) => k !== j && !earned(k) && ready(k))
+  const readyChoices = alternatives.length
+    ? `<details class="readyChoices moreRules"><summary>Compare ${alternatives.length} other ${alternatives.length === 1 ? 'choice' : 'choices'} you can learn now</summary><div>${alternatives.map((k) => btn('node:' + k, '<span>' + G.tech[k][0] + '<small>' + purpose[k] + '</small></span><b>' + price(k) + ' Insight</b>', 'compareDiscovery')).join('')}</div></details>`
+    : ''
   const start = graph.group(j)
   const box = `<div class="journeyMap">
     <div class="atlasTools">
@@ -221,7 +225,7 @@ function research(j) {
    <div class="techTitle"><strong>${title}</strong><b>${earned(j) ? 'Learned' : n + ' Insight'}</b>${follow}</div>
    <div class="outcome">${pic(art[j] || art[start] || 'trades4')}<div><strong>${purpose[j] || title}</strong><span>${change}</span></div></div>
    ${delta > 0 ? '<div class="canReach">Your ' + G.title(session.game, u) + ' can reach ' + delta + ' more ' + (delta === 1 ? 'tile' : 'tiles') + ' from here.</div>' : ''}
-   ${route}${warning}${action}${compareGoal}
+   ${route}${warning}${action}${readyChoices}${compareGoal}
    <details class="howStudy"><summary>How to use ${title}</summary><p>${how}</p>
    ${j === Kin.study(session.game, cl) ? '<p>Your Riders and Stewards also wear ' + kitNames[cl] + ' to show your progress.</p>' : ''}
    <p>Learn one discovery per turn. Unspent Insight carries over. ${war && overhead ? 'Your extra towns add ' + overhead + ' Insight to this price.' : war ? 'New towns can raise future prices.' : ''}</p></details>

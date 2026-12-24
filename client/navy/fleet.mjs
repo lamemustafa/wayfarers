@@ -65,7 +65,7 @@ function fleetDesk() {
                     ? 'Learn Sails to use a captured port.'
                     : a
                       ? missingTip(a) ||
-                        'Ready to launch · ' +
+                        'Cutter · ' +
                           costText(a) +
                           (a.relief ? ' incl. replacement fee' : '') +
                           ' · acts next round.'
@@ -84,28 +84,29 @@ function fleetDesk() {
   }
   if (!ports.length) out += firstPort()
   else out += secondCoast()
-  out +=
-    btn('node:0', 'Sails', 'key') +
-    ' ' +
-    btn('node:4', 'Nets', 'key') +
-    ' ' +
-    btn('node:8', 'Shipyards', 'key') +
-    '<h3>Cutter · 4 food, 3 logs</h3><p>New Cutters carry a Guard. Land to capture. A crew that boards at your port keeps its own role. Fire arrows give Bows +2 against ships. Armoured hull cancels that bonus.</p>'
-  if (war)
-    out +=
-      '<h3>Galley · 3 food, 4 logs</h3><p>Range 3. Block a port from an adjacent tile. Cannot land. Inland walls require Long guns.</p>' +
-      btn('node:24', G.has(session.game, session.player, 24) ? 'Oar banks learned' : 'Find Oar banks', 'key')
-  if (war)
-    out +=
-      '<p>Tap Beaches on a Cutter to compare landings. Land in one step and you can attack. ' +
+  const links = (ids) =>
+    ids
+      .filter((k) => !G.has(session.game, session.player, k))
+      .map((k) => btn('node:' + k, 'See ' + G.tech[k][0], 'key'))
+      .join(' ')
+  const vessels = `<details class="moreRules"><summary>Ship roles & research</summary>${links(ports.length ? [0, 4, 8] : [4, 8])}`
+  let help =
+    vessels +
+    '<h3>Cutter · 4 Food, 3 Logs</h3><p>A new Cutter carries a Guard. Land to take a town. Crews boarding at a port keep their role. Fire arrows give Bows +2 against ships. Armoured hull cancels that bonus.</p>'
+  if (war) {
+    help +=
+      '<h3>Galley · 3 Food, 4 Logs</h3><p>Shoot up to 3 tiles and block an adjacent port. A Galley cannot land. Long guns lets it hit inland walls.</p>' +
+      links([24]) +
+      '<p>Tap Choose landing on a Cutter to compare beaches. You can attack after landing in one step. ' +
       (G.has(session.game, session.player, 16) || G.has(session.game, session.player, 32)
         ? 'Your crews can also act after landing in two steps.'
         : 'Tidebound or Landing craft lets you act after landing in two steps.') +
       '</p>' +
-      btn('node:32', 'Landing craft', 'key')
-  if (war && G.clan(session.game, session.player) === 0)
-    out +=
-      '<p>Tide pilots · Train land soldiers in a City with an open port. Research Nets and they can embark from shore without returning to a port.</p>'
+      links([32])
+    if (G.clan(session.game, session.player) === 0)
+      help +=
+        '<p>Train land soldiers in a City with an open port. With Nets those soldiers can board from a clear shore.</p>'
+  }
   if (ships.length)
     out +=
       '<h3>At sea</h3>' +
@@ -125,7 +126,7 @@ function fleetDesk() {
           )
         )
         .join('')
-  show('fleet', 'Fleet & ports', out)
+  show('fleet', 'Fleet & ports', out + help + '</details>')
 }
 
 export { fleetDesk }

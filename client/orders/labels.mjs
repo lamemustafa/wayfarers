@@ -62,7 +62,11 @@ function explain(a) {
       : '+1 food per turn · rest heals 3' + (a.bonus ? ' · +2 home growth' : '')
   if (a.k === 'fly')
     return a.raid ? 'Once per game · silence their light' : 'Arrive spent · one landing per round'
-  if (a.k === 'project') return G.projects[a.v][4] + growthNote(a)
+  if (a.k === 'project') {
+    const gain = growthNote(a)
+    const effect = G.projects[a.v][4]
+    return gain ? effect.replace(/\.$/, '') + gain : effect
+  }
   if (a.k === 'settle' && session.game.style === 'dominion')
     return (
       (G.has(session.game, session.player, 18) ? 'Town · +2 beds' : 'Hamlet · +1 bed') +

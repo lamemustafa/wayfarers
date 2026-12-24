@@ -1,5 +1,6 @@
 import { G } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
+import { recruitment } from './availability.mjs'
 import { canAct } from '../runtime/mode.mjs'
 
 function replacementNote() {
@@ -26,30 +27,22 @@ function replacementNote() {
     '</div>'
   )
 }
+function trainingChoice(t, orders = G.city(session.game, t)) {
+  const g = session.game,
+    p = session.player,
+    h = g.sides[p],
+    war = g.style === 'dominion'
+  const n = G.regular(g, p)
+  return recruitment(orders, (o) => G.afford(g, o), {
+    siege: war && G.siege(g, t),
+    used: t.used && !(war && t.lvl >= 2 && t.second && G.vacancies(h)),
+    full: n >= G.cap(g, p),
+    waiting: war && !h.draft && !G.vacancies(h) && n > 0,
+  })
+}
 function trainingStatus(t) {
   if (session.room && !canAct()) return 'Train on your turn'
-  const actions = G.city(session.game, t),
-    h = session.game.sides[session.player],
-    slot = actions[0]
-  if (G.siege(session.game, t)) return 'Under siege'
-  if (slot)
-    return (
-      (slot.extra
-        ? 'Train a replacement'
-        : G.vacancies(h) > 1 &&
-            t.lvl >= 2 &&
-            G.cap(session.game, session.player) - G.regular(session.game, session.player) >= 2
-          ? '2nd hire possible'
-          : 'Train a crew') +
-      (slot.relief
-        ? ' · extra Food'
-        : actions.some((a) => G.afford(session.game, a))
-          ? ''
-          : ' · need supplies')
-    )
-  if (t.used && (!t.second || !G.vacancies(h))) return 'Used this round'
-  if (G.regular(session.game, session.player) >= G.cap(session.game, session.player)) return 'Beds full'
-  return !h.draft && !G.vacancies(h) ? 'Waiting for recruits' : 'No open ground'
+  const state = trainingChoice(t)
+  return state.reason || state.label
 }
-
-export { replacementNote, trainingStatus }
+export { replacementNote, trainingStatus, trainingChoice }

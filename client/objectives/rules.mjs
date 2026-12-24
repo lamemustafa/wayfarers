@@ -15,7 +15,7 @@ function objective() {
   return (
     'Reach ' +
     session.world.goal +
-    ' and hold a Sunstone or rival capital at two consecutive round ends. The highest qualifying score wins. A tie continues. At round ' +
+    ' renown and hold a Sunstone or rival capital at two consecutive round ends. The highest qualifying score wins. A tie continues. At round ' +
     session.game.limit +
     ', resolve holds first, then renown.'
   )

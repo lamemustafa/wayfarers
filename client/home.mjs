@@ -2,7 +2,16 @@ import { recentRoomsKey, localSlot } from './persistence/keys.mjs'
 
 const root =
   location.host === 'lamemustafa.github.io' ? 'https://wayfarers.outercoconut256.chatgpt.site/' : './'
-document.getElementById('host').href = root + 'game.html#host'
+const host = document.getElementById('host')
+host.href = root + 'game.html#host'
+if (root !== './') {
+  host.querySelector('small').textContent = 'Invite friends on the original site'
+  const saved = document.createElement('a')
+  saved.href = root
+  saved.className = 'originalGames'
+  saved.textContent = 'Open saves on the original site'
+  document.querySelector('footer').before(saved)
+}
 try {
   const list = JSON.parse(localStorage.getItem(recentRoomsKey) || '[]')
   const names = ['Veyra', 'Keld', 'Orra', 'Neris']

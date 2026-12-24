@@ -11,7 +11,6 @@ import { challenge } from '../setup/share.mjs'
 import { kiteBrief, scoutLink } from '../map/scout.mjs'
 import { formatNames } from '../setup/preset.mjs'
 import { canAct, watching } from '../runtime/mode.mjs'
-import { muster } from '../settlements/train.mjs'
 import { charge, terrainAdvice } from '../guide/field-guide.mjs'
 import { objective } from './rules.mjs'
 
@@ -131,7 +130,11 @@ function score() {
           : !firstTown
             ? btn(
                 (planning && session.room ? 'guide:town:' : 'town:') + capital.at,
-                'Grow ' + capital.name + ' · ' + need + ' more growth',
+                (planning && session.room ? 'Find growth for ' : 'Show ') +
+                  capital.name +
+                  ' · ' +
+                  need +
+                  ' growth to Town',
                 'wide main'
               )
             : vow == null
@@ -150,20 +153,18 @@ function score() {
         G.maxwall(capital) +
         ' wall points. A rival who captures it eliminates you.</p>' +
         brief +
-        scoutLink() +
+        (target || session.signal?.kind === 'sword' ? '' : scoutLink()) +
         kiteBrief() +
-        '<p>' +
+        '<p class="caption">' +
         (!firstTown
           ? 'Take a new kind of wild resource near home for 2 growth. '
           : target
             ? 'Station two melee troops beside the same wall for +2 damage each. '
             : '') +
-        terrainAdvice() +
-        '</p>' +
+        (!firstTown ? '' : terrainAdvice()) +
+        '</p><h3>Known capitals</h3>' +
         known.join('') +
-        '<p class="caption">' +
-        muster() +
-        ' · Enemies next to a town block recruitment.</p><details><summary>Sunstone fire · round ' +
+        '<details class="moreRules"><summary>Sunstone fire · round ' +
         G.fireAt(session.game) +
         '</summary><p>Hold a stone for two round ends. It strikes a visible rival capital within 3 tiles of your troops for up to 3 wall damage.</p>' +
         session.world.stones

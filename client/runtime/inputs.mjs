@@ -28,7 +28,7 @@ document.addEventListener('click', (e) => {
     return
   }
   if (e.target.closest('[data-detail]') && !v.busy && session.game) {
-    op('unit')
+    op(e.target.closest('[data-detail]').dataset.detail === 'manage' ? 'manage' : 'unit')
     return
   }
   const b = e.target.closest('button')
@@ -54,7 +54,9 @@ document.addEventListener('keydown', (e) => {
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-ground],[data-detail]')) {
     e.preventDefault()
-    e.target.closest('[data-ground]') ? groundInfo() : op('unit')
+    e.target.closest('[data-ground]')
+      ? groundInfo()
+      : op(e.target.closest('[data-detail]').dataset.detail === 'manage' ? 'manage' : 'unit')
     return
   }
 

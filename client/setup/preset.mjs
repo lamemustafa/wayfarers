@@ -7,7 +7,9 @@ const formatNames = {
   dominion: 'Domination',
   wake: 'Starwake',
 }
-const types = { solo: 'Vs bots', pass: 'Pass & play', watch: 'Watch bots' }
+// Keep the local match role explicit: room creation is a setup choice too, not
+// an accidental fall-through to solo when a host revisits the course screen.
+const types = { solo: 'Vs bots', pass: 'Pass & play', watch: 'Watch bots', room: 'Play online' }
 const roleArt = (p, k, up = false) =>
   P.livery(session.game, p, k, up) ||
   (k === 9

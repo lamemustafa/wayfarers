@@ -178,7 +178,7 @@ function ordersAtSea() {
           ? 'Learn Sails to enter shoals'
           : G.unit(session.game, i)?.p === session.player
             ? 'Build port · ' + portPrice(G.unit(session.game, i))
-            : 'Step onto the shoal to build · ' + portCost() + ' Logs',
+            : 'Step onto the shoal to build · ' + portPrice(),
       }
   }
   return null

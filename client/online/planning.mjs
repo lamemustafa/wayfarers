@@ -149,7 +149,7 @@ const Sail = (() => {
         pay =
           btn(
             'hire:' + k,
-            '<strong>Train ' + name(k) + '</strong><span>' + price + '</span>',
+            '<strong>' + (a.launch ? 'Launch ' : 'Train ') + name(k) + '</strong><span>' + price + '</span>',
             'wide main payCrew'
           ) +
           '<div class="crewHint">Uses 1 bed' +
@@ -207,7 +207,7 @@ const Sail = (() => {
     }
     const note =
       k === 8
-        ? 'Heals neighbours by up to 2 HP after combat. Tap Heal to see who is in reach. Cannot take a town.'
+        ? 'Heals adjacent allies by up to 2 HP at round end. Plan healing shows who benefits. Cannot take a town.'
         : info[k]
     const free = Math.max(0, G.cap(session.game, session.player) - G.regular(session.game, session.player))
     const header = `<div class="crewMeta">${free} free bed${free === 1 ? '' : 's'}${war ? ' · ' + muster() : ''}</div>`

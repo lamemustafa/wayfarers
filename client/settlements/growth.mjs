@@ -28,22 +28,22 @@ function growthStudy() {
     artboard = () => document.createElement('canvas')
   show(
     'growth',
-    t.name,
+    'Preview · ' + t.name,
     Guide.landmark(t) +
       `<div class="townStudy">
   <p class="growthIntro"><b>${t.grow} growth</b> · ${t.lvl < 3 ? G.milestone(t) - t.grow + ' more for ' + G.tiers[t.lvl + 1] : 'Final stage'}. ${t.lvl < 3 ? 'Gather or build nearby to grow this settlement. ' : ''}Growth stays here. Food is yours to spend.</p>
   <div class="look"><canvas id="lookout" width="960" height="624" role="img"></canvas><div id="ageName"></div></div>
-  <div class="scaleLine"><label for="year">Growth <output id="ageValue" for="year"></output></label><button class="key" id="asBuilt">Now · ${now}</button></div>
+  <div class="scaleLine"><label for="year">Growth <output id="ageValue" for="year"></output></label><button class="key" id="asBuilt">Reset to ${now}</button></div>
   <input type="range" min="0" max="12" step="1" value="${now}" id="year">
   <div class="epochs">${[0, 3, 7, 12].map((n) => `<button data-age="${n}">${G.tiers[G.tierAt(n)]}<small>${n}</small></button>`).join('')}</div>
-  <div id="districts" aria-label="Preview city buildings" role="group">${['Base', 'Citadel', 'Academy'].map((d, j) => `<button data-district="${j}">${d}</button>`).join('')}</div>
+  <div id="districts" aria-label="Preview city buildings" role="group">${['No perk', 'Citadel', 'Academy'].map((d, j) => `<button data-district="${j}">${d}</button>`).join('')}</div>
   <div id="hearthStory" aria-live="polite"></div>
   <div id="powers" aria-live="polite"></div>
   <details id="outfits"><summary>How the crews change</summary>
    <div id="uniforms"></div>
    <small class="studyTip">Your largest settlement sets the dress of these four crews. Town and City outfits change their look. Evolving a unit changes its abilities.</small>
   </details>
-  <small class="studyTip">Preview only. Uses your land and work sites. ${now < 12 ? 'Gather or build to grow.' : 'This is the final stage.'}</small>
+  <small class="studyTip">This preview won’t build anything or spend resources. ${now < 12 ? 'Gather or build to grow.' : 'This is the final stage.'}</small>
  </div>`
   )
   const canvas = $('lookout'),

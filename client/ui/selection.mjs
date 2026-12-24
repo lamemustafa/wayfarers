@@ -8,6 +8,7 @@ import { v } from '../runtime/preferences.mjs'
 import { amountName, btn, costText, folk, house, pic, teamPic } from './components.mjs'
 import { active, army, moored, over, seat, standby } from '../runtime/selectors.mjs'
 import { gameTitle } from './notifications.mjs'
+import { trainingChoice } from '../settlements/recruitment.mjs'
 import { growthLine } from '../settlements/benefits.mjs'
 import { actionState } from '../orders/readiness.mjs'
 import { knownSide } from '../objectives/progress.mjs'
@@ -262,27 +263,20 @@ function card() {
   } else if (mode === 'town' && t?.p === session.player) {
     title = t.name
     image = house(t)
+    const state = trainingChoice(t, opts)
+    const occupant = u?.p === session.player ? u : null
+    const war = session.game.style === 'dominion'
+    const alert = war && G.alarm(session.game, t)
+    const tradition = war && !session.tutorial && t.lvl >= 1 && G.oath(session.game, session.player) == null
     desc = 'Wall ' + t.wall + '/' + G.maxwall(t) + ' · ' + growthLine(t)
-    if (opts.length) keys += detail('train', opts[0].extra ? 'Train again' : 'Train', 'main')
+    if (state.reason) desc += '<span class="crewNeed">' + state.reason + '</span>'
+    if (alert && !session.game.sides[session.player].watchUsed)
+      keys += detail('posts:' + i, 'Inspect raid', 'attack')
+    if (state.label) keys += detail('train', state.label, state.ready ? 'main' : '')
     else if (t.used && planning && session.room?.shared && canAct()) keys += Compass.other(t)
-    if (
-      !session.tutorial &&
-      session.game.style === 'dominion' &&
-      t.lvl >= 1 &&
-      G.oath(session.game, session.player) == null
-    )
-      keys += detail('pledges', 'Town bonus')
-    if (G.alarm(session.game, t) && !session.game.sides[session.player].watchUsed)
-      keys += detail(
-        'posts:' + i,
-        G.watch(session.game, t) ? 'Watch' : 'Posts',
-        G.watch(session.game, t) ? 'gold' : ''
-      )
-    keys += detail(
-      'growth',
-      planning && session.room && t.lvl < 3 ? 'Grow · ' + t.grow + '/' + G.milestone(t) : 'Growth'
-    )
-    keys += detail('manage', u?.p === session.player ? 'Crew inside' : 'Details')
+    if (occupant) keys += detail('select:' + i, 'Select ' + G.title(session.game, occupant))
+    if (tradition) keys += detail('pledges', 'Choose tradition', 'gold')
+    if (!occupant && !tradition && !alert && t.lvl < 3) keys += detail('growth', 'Preview growth')
   } else {
     const visible = G.sight(session.game, session.player).has(i),
       known = session.game.sides[session.player].seen[i],
@@ -320,9 +314,10 @@ function card() {
                 'Salvage on site',
                 'Build with research',
               ][session.world.map[i]]
-    const pay = session.game.works[i]
-        ? G.ledger(session.game, session.player).out.filter((o) => o.i === i)
-        : [],
+    const pay =
+        known && session.game.works[i]
+          ? G.ledger(session.game, session.player).out.filter((o) => o.i === i)
+          : [],
       supply = pay[0]
     if (supply && !e) {
       title = supply.source
@@ -333,21 +328,36 @@ function card() {
           '/turn · ' +
           G.town(session.game, supply.town).name
     }
+    if (
+      known &&
+      visible &&
+      !e &&
+      !supply &&
+      session.game.works[i]?.project == null &&
+      session.game.works[i] &&
+      G.industries[k]?.length
+    ) {
+      const item = session.game.works[i]
+      title = G.industries[k][item.level - 1]
+      image = craft(k, item.level)
+      desc = 'Worked land'
+    }
     if (known && visible && !e && session.game.works[i]?.project != null) {
       const data = G.projects[session.game.works[i].project]
       title = data[0]
       image = 'invention' + (8 + session.game.works[i].project)
       if (!supply) desc = data[4]
     }
-    keys = supply ? detail('purse', 'Deliveries', 'main') : e ? '' : detail('next', 'Next crew', 'main')
+    if (supply && !e) keys = detail('purse', 'View income')
     if (known && session.game.style === 'dominion' && army().length >= 3) {
       const number = G.column(session.game, i, moored()).length
-      keys = number
-        ? detail('column:' + i, 'Preview march · ' + number, 'main') +
-          (supply ? detail('purse', 'Income') : '')
-        : e
-          ? keys
-          : keys + detail('column:' + i, 'Group rules')
+      if (number) keys = detail('column:' + i, 'Preview march · ' + number, 'main') + keys
+    }
+    if (known && visible && !e && !report && !dock && !session.game.works[i]) {
+      if (k === 8 && session.game.taken[i]) desc = 'Relic already taken'
+      if (G.industries[k]?.length && session.game.cool[i] > session.game.round)
+        desc = 'Gather in round ' + session.game.cool[i]
+      if (k === 9 && !G.loc(session.game, session.player, i)) desc = 'Outside your towns’ reach'
     }
     if (known && k === 5 && !dock && !supply && !e && canAct() && !G.lamp(session.game, i)) {
       const reason = shoreStatus(i)
@@ -392,6 +402,7 @@ function card() {
       more
   }
   const link = !a && mode === 'unit' && u?.p === session.player && canAct()
+  const settlement = !a && mode === 'town' && t?.p === session.player && canAct()
   const ground = !a && mode === 'land' && session.game.sides[session.player].seen[i] && canAct()
   if (G.wake(session.game) && canAct() && !a && mode === 'unit' && u) {
     const b = G.lamp(session.game, i)
@@ -411,15 +422,15 @@ function card() {
   }
   put(
     'card',
-    `<section class="detail" ${a ? 'data-battle role="button" tabindex="0" aria-label="Damage details"' : link ? 'data-detail="true" role="button" tabindex="0" aria-label="Unit details"' : ground ? 'data-ground role="button" tabindex="0" aria-label="Terrain and work details"' : ''}>${link && G.evolved(session.game, u) ? model(G.variant(session.game, u), u.p) : image ? pic(image) : ''}<div><h1>${title}</h1><small>${desc}</small></div></section>${career}<div class="actions">${keys}</div>`
+    `<section class="detail" ${a ? 'data-battle role="button" tabindex="0" aria-label="Damage details"' : settlement ? 'data-detail="manage" role="button" tabindex="0" aria-label="Town details, growth and buildings"' : link ? 'data-detail="true" role="button" tabindex="0" aria-label="Unit details"' : ground ? 'data-ground role="button" tabindex="0" aria-label="Terrain and work details"' : ''}>${link && G.evolved(session.game, u) ? model(G.variant(session.game, u), u.p) : image ? pic(image) : ''}<div><h1>${title}</h1><small>${desc}</small></div></section>${career}<div class="actions">${keys}</div>`
   )
   $('card').dataset.mode = a ? 'aim' : mode
   const card = $('card')
-  if (link) {
+  if (link || settlement || (!a && canAct() && mode === 'land')) {
     const commands = card.lastElementChild,
       trade = commands.querySelector('.tradeOrder'),
       n = commands.childElementCount - Number(!!trade)
-    const three = n === 3 && !commands.querySelector('.cost')
+    const three = !settlement && n === 3 && !commands.querySelector('.cost')
     const rows = (three ? 1 : Math.ceil(n / 2)) + Number(!!trade)
     card.dataset.orders = rows
     commands.classList.toggle('odd', !three && n > 1 && n % 2 === 1)

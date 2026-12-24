@@ -2,7 +2,7 @@ import { Fieldbook } from '../people/fieldbook.mjs'
 import { G, S, ic } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
-import { amountName, btn, cost, folk, names, pic, teamPic } from '../ui/components.mjs'
+import { amountName, btn, costText, folk, names, pic, teamPic } from '../ui/components.mjs'
 import { active } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
 import { towerHelp } from '../objectives/lights.mjs'
@@ -13,6 +13,7 @@ import { dockArt } from '../navy/dock-art.mjs'
 import { portStatus } from '../units/evolution.mjs'
 import { crewLead } from '../units/summary.mjs'
 import { marchButton } from '../orders/march.mjs'
+import { short } from '../economy/shortage.mjs'
 import { canAct } from '../runtime/mode.mjs'
 
 function groundNote(i) {
@@ -41,7 +42,7 @@ function groundNote(i) {
       : port
         ? 'Board here from land. Leave the berth open when you want to launch a new ship.'
         : site?.project != null
-          ? G.projects[site.project][4] + '.'
+          ? G.projects[site.project][4]
           : site
             ? 'The site sends supplies each turn. An enemy standing here stops delivery.'
             : k === 6
@@ -132,27 +133,47 @@ function groundNote(i) {
       stock +
       '/turn before port bonuses.</p>'
     if (!G.has(session.game, session.player, tech))
-      out += btn('node:' + tech, 'Research ' + G.tech[tech][0], 'wide')
+      out += btn('node:' + tech, 'View ' + G.tech[tech][0], 'wide')
     else if (!G.loc(session.game, session.player, i))
       out += '<p>Outside your reach. Grow a nearer settlement first.</p>'
     else if (!unit || unit.p !== session.player) out += '<p>Bring a ready crew onto this tile.</p>'
     if (k === 5 && use && canAct()) out += btn('portHelp:' + i, 'Check port conditions instead', 'wide')
   }
   if (war && k === 9 && use) {
-    for (const [name, tech, cost, growth, text] of G.projects)
-      out += btn(
-        'node:' + tech,
+    out += G.loc(session.game, session.player, i)
+      ? '<p>Move a crew here to build one permanent improvement.</p>'
+      : '<p>Grow or settle closer before building here.</p>'
+    for (const [idx, [name, tech, price, , text]] of G.projects.entries()) {
+      const known = G.has(session.game, session.player, tech)
+      const duplicate =
+        idx === 3 &&
+        G.mine(session.game, session.player).some((t) =>
+          t.plots.some((j) => session.game.works[j]?.project === 3)
+        )
+      const fee = options().find((a) => a.i === i && a.k === 'project' && a.v === idx)
+      const line =
         '<strong>' +
-          name +
-          '<small class="sub">' +
-          text +
-          '</small></strong><span>' +
-          G.tech[tech][0] +
-          '</span>',
-        'row'
-      )
+        name +
+        '<small class="sub">' +
+        text +
+        '</small><small class="sub">' +
+        (duplicate
+          ? 'Already built'
+          : (fee ? 'Cost ' : 'Base cost ') + (costText(fee || { cost: price }) || 'Free')) +
+        '</small></strong>'
+      out +=
+        known || duplicate
+          ? '<div class="row">' + line + '</div>'
+          : btn('node:' + tech, line + '<span>See ' + G.tech[tech][0] + '</span>', 'row requirement')
+    }
   }
-  if (unit?.p === session.player && canAct()) out += btn('work', 'Orders here', 'wide main')
+  if (
+    unit?.p === session.player &&
+    canAct() &&
+    v.mode === 'unit' &&
+    options().some((a) => a.i === i && !['promote', 'evolve'].includes(a.k) && G.afford(session.game, a))
+  )
+    out += btn('work', 'See actions here', 'wide main')
   return out
 }
 function groundInfo() {
@@ -209,7 +230,7 @@ function catalog(mode = 'work') {
           portStatus(dock) +
           '</small></strong></div>'
     }
-    if (k === 9 && !session.game.works[u.at]) {
+    if (k === 9 && !session.game.works[u.at] && !here && !lamp) {
       extra +=
         '<p class="caption">' +
         (G.loc(session.game, session.player, u.at)
@@ -238,7 +259,7 @@ function catalog(mode = 'work') {
     }
     if (!session.game.works[u.at] && session.game.cool[u.at] > session.game.round)
       extra += '<p class="caption">Next collection on turn ' + session.game.cool[u.at] + '.</p>'
-    if (!lamp && !G.loc(session.game, session.player, u.at) && industry?.length)
+    if (!here && !lamp && !dock && !G.loc(session.game, session.player, u.at) && industry?.length)
       extra += '<p class="caption">Beyond town reach. Gather here or settle nearby to build.</p>'
     else if (tech)
       extra += btn('node:' + ix, ic('lock', 15) + 'Unlock ' + industry[lev] + ' · ' + G.tech[ix][0], 'wide')
@@ -274,19 +295,32 @@ function catalog(mode = 'work') {
         ? '<p class="caption">Use 2 battle points (XP). Only this crew changes. It keeps the skill.</p>'
         : '') +
       picks
-        .map((o) =>
-          btn(
-            orderKey(o),
+        .map((o) => {
+          const item =
             (promote ? ic(o.v === 1 ? 'sword' : 'guard', 32) : pic(iconFor(o, u))) +
-              '<strong>' +
-              label(o, true) +
-              '<small class="sub">' +
-              explain(o) +
-              '</small></strong>' +
-              cost(o.cost),
-            'row' + (G.afford(session.game, o) ? '' : ' need')
+            '<strong>' +
+            label(o, true) +
+            '<small class="sub">' +
+            explain(o) +
+            '</small></strong>'
+          const price = costText(o)
+          if (!G.afford(session.game, o))
+            return (
+              '<div class="row tileChoice">' +
+              item +
+              '<span class="missingCost">Need ' +
+              short(o) +
+              '</span></div>'
+            )
+          return btn(
+            orderKey(o),
+            item +
+              (price
+                ? '<span class="actionPrice">' + (o.k === 'signal' ? 'Preview' : 'Pay ' + price) + '</span>'
+                : ''),
+            'row tileChoice'
           )
-        )
+        })
         .join('') +
       extra
   )

@@ -5,75 +5,85 @@ import { session } from '../runtime/session.mjs'
 import { btn, house, pic, teamPic } from '../ui/components.mjs'
 import { army } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
-import { growthLine, townEffect } from './benefits.mjs'
+import { growthLine } from './benefits.mjs'
 import { actionState } from '../orders/readiness.mjs'
-import { replacementNote, trainingStatus } from './recruitment.mjs'
+import { replacementNote, trainingChoice } from './recruitment.mjs'
 import { muster } from './train.mjs'
+import { canAct } from '../runtime/mode.mjs'
 
 function cities() {
-  const war = session.game.style === 'dominion',
-    h = session.game.sides[session.player],
-    home = G.mine(session.game, session.player),
-    active = war && home.some((t) => G.alarm(session.game, t))
-  const head = war
-    ? '<div class="sum">' +
-      G.regular(session.game, session.player) +
-      '/' +
-      G.cap(session.game, session.player) +
-      ' beds used · ' +
-      muster() +
-      '</div>' +
-      replacementNote() +
-      (active ? btn('posts', ic('sword', 20) + ' Inspect posts', 'wide gold') : '') +
-      '<details><summary>How can I train more?</summary><p>Food and equipment pay for a crew. It also needs a free bed and usually a recruit. Each safe settlement can train once per round. Recruits come from a shared pool. Ships share beds with land troops. Grow a town, build a port or add a City perk for more space. A working windmill or press with Free towns brings one recruit each turn.</p><p>Lose two or more troops between your turns, or lose your last one, to replace each loss over your next two turns. Each hire fills a loss first. If a replacement is still due after the first hire, a City or Beacon can train again. With no recruits, a replacement costs 2 extra Food. You still need beds and supplies. Each port normally launches one ship. Lose two ships in one turn cycle and one City or Beacon may launch an extra Cutter this turn. You need a clear water tile beside the new ship and 1 extra Log.</p></details>'
-    : '<div class="sum">' +
-      army().length +
-      '/' +
-      G.cap(session.game, session.player) +
-      ' army · ' +
-      home.length +
-      ' settlements</div>'
+  const g = session.game,
+    p = session.player,
+    homes = G.mine(g, p),
+    war = g.style === 'dominion'
+  const planning = Sail.actor(),
+    player = canAct(),
+    capacity = G.cap(g, p),
+    free = capacity - G.regular(g, p)
+  const head = `<div class="hireLimits"><b>${Math.max(0, free)} of ${capacity} beds free</b>${war ? '<span>' + muster() + '</span>' : ''}</div>`
+  const rows = homes
+    .map((t) => {
+      const choice = trainingChoice(t),
+        alert = war && player && G.alarm(g, t)
+      const text = [growthLine(t), 'Wall ' + t.wall + '/' + G.maxwall(t)]
+      const sub = [
+        alert ? 'Raid nearby' : '',
+        player ? choice.reason : '',
+        t.port >= 0 ? G.harborNames[t.charter || 0] : '',
+      ].filter(Boolean)
+      const focus = btn(
+        'town:' + t.at,
+        `${pic(house(t))}<strong>${t.name}<small class="sub">${text.join(' · ')}</small>${sub.length ? '<small class="townReason">' + sub.join(' · ') + '</small>' : ''}</strong>`,
+        'row'
+      )
+      const hire =
+        player && choice.ready
+          ? btn(
+              (planning ? 'schoolAt:' : 'localTrain:') + t.at,
+              choice.label === 'Launch ship'
+                ? 'Launch'
+                : choice.label === 'Train again'
+                  ? 'Train again'
+                  : 'Train',
+              'townHire',
+              'aria-label="' + choice.label + ' at ' + t.name + '"'
+            )
+          : ''
+      return '<div class="townEntry">' + focus + hire + '</div>'
+    })
+    .join('')
+  const armyList = army()
+    .map((u) =>
+      btn(
+        'select:' + u.at,
+        `${pic(teamPic(u))}<strong>${G.title(g, u)}<small class="sub">${u.hp}/${G.hp(u)} HP · ${actionState(u)}</small></strong>${ic(u.done ? 'check' : 'next')}`,
+        'row'
+      )
+    )
+    .join('')
+  const help = war
+    ? '<details class="moreRules"><summary>How do I train more crews?</summary>' +
+      Compass.training() +
+      '<p>Each crew needs a free bed and supplies. Grow a settlement, add a port or build a City perk to make room. Ships use the same beds.</p><p>Normally, each safe settlement trains once per round. All towns share recruits. With Free towns, a working windmill or press brings a recruit each turn.</p><p>Lose at least two crews between turns or lose your last crew and you can replace them over the next two turns. A City or Beacon can train twice while a replacement is still due. After recruits run out, a replacement costs 2 extra Food.</p><p>After two ship losses, one City or Beacon port can launch a second Cutter this turn for 1 extra Log. It needs clear water beside your first launch.</p></details>'
+    : ''
+  const hasFleet = homes.some((t) => t.port >= 0) || army().some((u) => u.boat)
+  const links =
+    (planning ? btn('guide:places', 'Where to settle', 'wide') : '') +
+    btn('fleet', ic('anchor', 18) + (hasFleet ? 'Fleet & ports' : 'How to build a port'), 'wide')
   show(
     'towns',
-    'Your realm',
-    Compass.training() +
-      head +
-      (Sail.actor()
-        ? '<div class="townLinks">' +
-          btn('guide:places', ic('flag', 19) + 'Settle a village', '') +
-          btn('fleet', ic('anchor', 19) + 'Fleet & ports', '') +
-          '</div>'
-        : btn('fleet', ic('anchor', 21) + ' Fleet & ports', 'wide')) +
-      home
-        .map(
-          (t) =>
-            (Sail.actor() ? '<div class="townEntry">' : '') +
-            btn(
-              'town:' + t.at,
-              `${pic(house(t))}<strong>${t.name}<small class="sub">${growthLine(t)} · Wall ${t.wall}${war ? '<br><b>' + trainingStatus(t) + '</b><br>' + townEffect(t) : ''}${t.port >= 0 ? ' · ' + (session.game.charters && t.lvl && !t.charter ? 'Port upgrade available' : G.harborNames[t.charter || 0]) : ''}</small></strong>${G.siege(session.game, t) ? ic('sword') : t.used && !G.city(session.game, t).length ? ic('check') : ic('hammer')}`,
-              'row'
-            ) +
-            (Sail.actor()
-              ? btn(
-                  'schoolAt:' + t.at,
-                  G.city(session.game, t).length ? 'Train' : 'Crews',
-                  'townHire',
-                  'aria-label="Choose a crew at ' + t.name + '"'
-                ) + '</div>'
-              : '')
-        )
-        .join('') +
-      '<h3>Army</h3>' +
-      army()
-        .map((u) =>
-          btn(
-            'select:' + u.at,
-            `${pic(teamPic(u))}<strong>${G.title(session.game, u)}<small class="sub">${u.hp}/${G.hp(u)} HP · ${actionState(u)}</small></strong>${ic(u.done ? 'check' : 'next')}`,
-            'row'
-          )
-        )
-        .join('')
+    'Towns & crews',
+    head +
+      replacementNote() +
+      (war && player && homes.some((t) => G.alarm(g, t))
+        ? btn('posts', ic('sword', 20) + 'Check threatened sites', 'wide attack')
+        : '') +
+      rows +
+      help +
+      (armyList ? '<h3>Crews</h3>' + armyList : '') +
+      '<div class="placeLinks">' +
+      links +
+      '</div>'
   )
 }
-
 export { cities }

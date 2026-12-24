@@ -1,0 +1,277 @@
+/* The board handles orders. Supporting information opens from names and disclosure rows. */
+#panel .moreRules {
+  border-top: 1px solid #d9cdb1;
+  margin-top: 9px;
+}
+#panel .moreRules summary {
+  padding: 13px 0;
+  min-height: 46px;
+  color: #114e49;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 760;
+  line-height: 1.35;
+}
+#panel .moreRules[open] summary {
+  padding-bottom: 7px;
+}
+#panel .moreRules > p {
+  font-size: 15px;
+  margin: 5px 0 12px;
+  line-height: 1.45;
+}
+#panel .moreRules > div:not(.townEffects) {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#panel .moreRules summary:focus-visible,
+#panel button:focus-visible {
+  outline: 2px solid #11675f;
+  outline-offset: 1px;
+}
+#panel .townEntry {
+  border-bottom: 1px solid #d9cdb1;
+  gap: 7px;
+}
+#panel .townEntry .row {
+  border: 0;
+  min-height: 71px;
+  padding-block: 11px;
+}
+#panel .townHire {
+  max-width: 93px;
+}
+#panel .townReason,
+#panel .missingCost,
+#panel .siteExtra {
+  color: #78401a;
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+#panel .siteExtra {
+  color: #415749;
+  font-size: 12px;
+}
+#panel .missingCost {
+  max-width: 50%;
+  text-align: right;
+}
+#panel .hireLine .missingCost {
+  padding-block: 6px;
+}
+#panel .placeLinks {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+#panel .placeLinks > button {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.15;
+  padding: 7px;
+  gap: 6px;
+}
+#panel .placeLead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#panel .placeLead b {
+  display: block;
+  font:
+    700 20px/1.15 Georgia,
+    serif;
+}
+#panel .placeLead span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+#panel .placeProgress {
+  margin: 12px 0 5px;
+}
+#panel .placeProgress > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 16px;
+}
+#panel .placeProgress progress {
+  display: block;
+  width: 100%;
+  height: 11px;
+  accent-color: #22655b;
+  margin: 6px 0;
+}
+#panel .placeProgress small {
+  font-size: 14px;
+  font-weight: 620;
+}
+#panel .placeProgress p,
+#panel .emptySites {
+  font-size: 15px;
+  margin: 7px 0 10px;
+  color: #36554c;
+}
+#panel .placeLinks + .wide {
+  font-size: 15px;
+}
+#panel .sourceHelp > div {
+  display: grid;
+  grid-template-columns: 65px 1fr;
+  gap: 5px;
+  margin-block: 7px;
+}
+#panel .councilLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--line);
+  padding: 11px 0;
+  margin-bottom: 8px;
+}
+#panel .councilLine b {
+  margin-left: auto;
+}
+#panel .incoming {
+  color: #11644f;
+  font-weight: 730;
+}
+#panel .siteLink,
+#panel .tileChoice,
+#panel .requirement {
+  min-height: 61px;
+  gap: 10px;
+  line-height: 1.25;
+}
+#panel .siteLink .sub {
+  color: #156052;
+}
+#panel .tileChoice > .actionPrice,
+#panel .requirement > span {
+  font-size: 14px;
+  max-width: 38%;
+  color: #155854;
+  text-align: right;
+}
+#panel .tileChoice > .missingCost {
+  max-width: 34%;
+}
+#panel .menuLink {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  gap: 9px;
+  min-height: 48px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 0;
+  line-height: 1.15;
+  color: #123e38;
+}
+#panel .menuLink + .menuLink {
+  border-top: 1px solid #e4d9bc;
+}
+#panel .menuLink b {
+  font-size: 14px;
+  color: #1d6155;
+  flex: none;
+}
+#panel .moreRules .menuLink {
+  font-size: 15px;
+  min-height: 46px;
+  font-weight: 580;
+  padding-inline: 8px 1px;
+}
+#panel[data-kind='menu'] .moreRules {
+  margin-top: 0;
+}
+#panel[data-kind='menu'] .moreRules[open] {
+  padding-bottom: 8px;
+}
+#panel[data-kind='menu'] .caption:last-child {
+  margin: 10px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#deck #card[data-mode='town'][data-orders] .actions button,
+#deck #card[data-mode='land'][data-orders] .actions button {
+  line-height: 1.1;
+}
+#deck #card[data-mode='town'][data-orders] .detail small {
+  margin-top: 2px;
+}
+#deck #card[data-mode='town'][data-orders] .detail img {
+  transform: scale(1.14);
+  transform-origin: center 80%;
+}
+@media (max-width: 369px) {
+  #panel .townEntry .row {
+    gap: 6px;
+  }
+  #panel .townEntry .row .sub {
+    font-size: 12px;
+  }
+  #panel .townEntry .row strong {
+    font-size: 15px;
+  }
+  #panel .townHire {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  #panel .tileChoice .portrait {
+    width: 34px;
+  }
+  #panel .tileChoice .actionPrice {
+    font-size: 13px;
+  }
+  #panel .menuLink {
+    font-size: 15px;
+  }
+  #panel .menuLink b {
+    font-size: 13px;
+    max-width: 32%;
+  }
+  #panel .cargo {
+    font-size: 14px;
+  }
+  #panel .cargo thead {
+    font-size: 12px;
+  }
+}
+#panel .hireLine .missingCost:only-child {
+  max-width: 100%;
+  text-align: left;
+}
+#panel[data-kind='projects'] .tileChoice {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  column-gap: 10px;
+  row-gap: 5px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+#panel[data-kind='projects'] .tileChoice > img {
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 48px;
+  object-fit: contain;
+}
+#panel[data-kind='projects'] .tileChoice > strong,
+#panel[data-kind='projects'] .tileChoice > span {
+  grid-column: 2;
+  max-width: 100%;
+  text-align: left;
+}
+#panel[data-kind='projects'] .tileChoice > .actionPrice {
+  font-weight: 800;
+  font-size: 14px;
+}

@@ -5,7 +5,7 @@ import { session } from '../runtime/session.mjs'
 import { btn, folk, house, names, pic, teamPic } from '../ui/components.mjs'
 import { army } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
-import { portRules, shoreStatus } from '../navy/ports.mjs'
+import { portPrice, portRules, shoreStatus } from '../navy/ports.mjs'
 import { portYield } from '../navy/yield.mjs'
 import { craft, label } from '../orders/labels.mjs'
 import { benefit } from '../setup/opening.mjs'
@@ -314,38 +314,37 @@ function pickOrder(j) {
 }
 function firstPort() {
   const known = G.has(session.game, session.player, 0),
-    n = G.clan(session.game, session.player) === 0 ? 2 : 4,
     h = session.game.sides[session.player],
     vis = G.sight(session.game, session.player)
   const next = (text, op, caption) =>
     '<p>' + text + '</p>' + btn(op, ic('anchor', 18) + caption, 'wide main portNext')
   if (!known) return next(portRules(), 'node:0', 'Research Sails')
-  const price =
+  const price = (builder) =>
     'Choose Build port for ' +
-    n +
-    ' Logs. Your crew becomes a Cutter and has acted. +1 growth up to the limit and ' +
+    portPrice(builder) +
+    '. Your crew becomes a Cutter and has acted. +1 growth up to the limit and ' +
     portYield() +
     '.'
   const sites = army()
     .map((u) => ({ u, a: G.field(session.game, u).find((a) => a.k === 'port') }))
     .filter((x) => x.a)
   if (sites.length) {
-    const { u, a } = sites[0],
+    const { u, a } = sites.find((x) => G.afford(session.game, x.a)) || sites[0],
       name = G.title(session.game, u)
     return G.afford(session.game, a)
       ? next(
-          'Your ' + name + ' is on a shoal by ' + G.town(session.game, a.town).name + '. ' + price,
+          'Your ' + name + ' is on a shoal by ' + G.town(session.game, a.town).name + '. ' + price(u),
           'select:' + u.at,
           'Select ' + name + ' to build'
         )
-      : next('Your ' + name + ' is in position. ' + missingTip(a) + ' ' + price, 'purse', 'Find logs')
+      : next('Your ' + name + ' is in position. ' + missingTip(a) + ' ' + price(u), 'purse', 'Find logs')
   }
   const open = (i) => !shoreStatus(i, vis)
   const nearby = [...vis].filter(open)
   const crew = army().find((u) => open(u.at))
   if (crew)
     return next(
-      G.title(session.game, crew) + ' is on the shoal. Wait until next turn to build. ' + price,
+      G.title(session.game, crew) + ' is on the shoal. Wait until next turn to build. ' + price(crew),
       'select:' + crew.at,
       'Find the builder'
     )
@@ -356,7 +355,7 @@ function firstPort() {
         'Step onto the shoal by ' +
           G.loc(session.game, session.player, step.j).name +
           ' to keep your action. ' +
-          price,
+          price(u),
         'portStep:' + u.at + ':' + step.j,
         'Preview ' + G.title(session.game, u) + ' route'
       )
@@ -364,7 +363,10 @@ function firstPort() {
   const empty = nearby.find((i) => !G.unit(session.game, i))
   if (empty != null)
     return next(
-      'Move a ready crew onto the shoal by ' + G.loc(session.game, session.player, empty).name + '. ' + price,
+      'Move a ready crew onto the shoal by ' +
+        G.loc(session.game, session.player, empty).name +
+        '. ' +
+        price(null),
       'dock:' + empty,
       'Show the shoal'
     )
@@ -375,7 +377,9 @@ function firstPort() {
       'Inspect the shoal'
     )
   return (
-    '<p>No open shoal in view. Explore the coast or settle within two tiles of a shoal. ' + price + '</p>'
+    '<p>No open shoal in view. Explore the coast or settle within two tiles of a shoal. ' +
+    price(null) +
+    '</p>'
   )
 }
 function secondCoast() {

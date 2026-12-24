@@ -31,7 +31,7 @@ const rolesHelp = [
   'Pike · +3 against Riders and Runners. Retaliates for 2.',
   'Thrower · range 3. Hit walls for 6. Move or shoot until War train.',
   'Runner · see 4 tiles, cross groves, strike after 2 steps. +2 vs Bows and Throwers.',
-  'Banner · Tap Heal to check who can recover. Adjacent allies heal up to 2 HP at round end. Cannot take towns.',
+  'Banner · Nearby allies recover up to 2 HP at round end. Plan healing shows who benefits. Cannot take towns.',
   'Galley · range 3. +2 vs ships and walls. Block adjacent ports. Never lands.',
 ]
 function train(pref) {
@@ -44,7 +44,7 @@ function train(pref) {
     'Stop Riders and Runners. Hit them for 3 more. Hit back for 2.',
     'Shoot a wall for 6 from up to 3 tiles away. Stay still to shoot until you learn War train.',
     'See 4 tiles away. Run 2 steps and strike. Hit Bows and Throwers for 2 more.',
-    'Tap Heal to find wounded allies. Neighbours recover up to 2 HP after combat. Cannot take a town.',
+    'Heals adjacent allies by up to 2 HP at round end. Cannot take a town.',
     'Shoot up to 3 tiles. Hit ships and walls for 2 more. Stop trade at the next port. Cannot land.',
   ]
   if (planning && session.room) return Sail.school(seat(), info, pref)
@@ -63,14 +63,16 @@ function train(pref) {
       .filter(Boolean)
       .join(' · ')
     const id = 'crewCost' + a.v
+    const noContribution = !can && a.cost.every((n, k) => !n || !session.game.sides[session.player].stock[k])
+    const pay = noContribution ? '' : '<b id="' + id + '">' + price.replace(/(\d) /g, '$1&nbsp;') + '</b>'
     return `<section class="hireChoice">${pic(roleArt(session.player, a.v))}<div><strong>${name}</strong><span>${info[a.v]}</span>${note ? '<small>' + note + '</small>' : ''}</div>
-    <div class="hireLine"><b id="${id}">${price.replace(/(\d) /g, '$1&nbsp;')}</b>${btn('hire:' + a.v, can ? 'Train ' + name : 'Need ' + short(a), can ? 'main' : 'shortage', 'aria-describedby="' + id + '"')}</div></section>`
+    <div class="hireLine">${pay}${can ? btn('hire:' + a.v, (a.launch ? 'Launch ' : 'Train ') + name, 'main', 'aria-describedby="' + id + '"') : '<span class="missingCost">Need ' + short(a) + '</span>'}</div></section>`
   }
   show(
     'train',
     'Train at ' + seat().name,
     `<div class="hireLimits"><b>${Math.max(0, cap - used)} of ${cap} beds free</b>${session.game.style === 'dominion' ? '<span>' + muster() + '</span>' : ''}</div>
-    <p class="trainingHint">New crews can act in round ${session.game.round + 1}.</p>` +
+    <p class="trainingHint">${v.opts.some((a) => a.k === 'train' && G.afford(session.game, a)) ? 'Pay now. Ready in round ' + (session.game.round + 1) + '.' : 'Gather the missing supplies to train here.'}</p>` +
       (v.opts[0]?.replacement
         ? '<div class="reinforce"><b>' +
           (v.opts[0].extra ? 'Second order · ' : '') +
@@ -87,8 +89,9 @@ function train(pref) {
         .filter((a) => a.k === 'train')
         .map(offer)
         .join('') +
-      (seat().port >= 0 ? btn('fleet', 'Port busy? Check fleet', 'wide') : '') +
-      btn('manage', 'Town details', 'wide')
+      (seat().port >= 0 && !v.opts.some((o) => o.launch)
+        ? btn('fleet', 'Why can’t I launch a ship?', 'wide')
+        : '')
   )
 }
 

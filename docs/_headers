@@ -1,0 +1,8 @@
+/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+/index.html
+  Cache-Control: no-cache
+/game.html
+  Cache-Control: no-cache
