@@ -45,4 +45,4 @@ For room changes test legacy and protected games in separate browser contexts. S
 
 ## Publishing
 
-Read [deploy/README.md](deploy/README.md). A push to main publishes `docs/` on GitHub Pages. Require explicit release authorization for pushes and deployments. Include the generated pages with their sources and verify the public version after the Pages build finishes. The online site has a separate backend. Keep all room data, credentials, host bindings and player links private. Use the optional Cloudflare adapter only for an independently authorized host.
+Read [deploy/README.md](deploy/README.md). Treat a push to main as a production release for Cloudflare and GitHub Pages. Require explicit release authorization for pushes and deployments. Include the generated pages with their sources and verify the public version after the Pages build finishes. Cloudflare hosts new online games. Keep its existing Worker, SQLite class, namespace, coordinator name and migration history stable. The earlier site retains its separate backend. Keep all private room data, credentials and player links out of Git.

@@ -1,10 +1,12 @@
 # Wayfarers
 
-[Play Wayfarers](https://lamemustafa.github.io/wayfarers/) · [Original saves and online games](https://wayfarers.outercoconut256.chatgpt.site/)
+[Play Wayfarers](https://wayfarers-game.tapishkhandelwal13.workers.dev/)
 
 Settle an island, raise a fleet and defend your capital. One to four players can play on a phone or a computer. You do not need to install anything or create an account.
 
-GitHub Pages runs solo, practice and pass & play. Each site stores solo and pass & play campaigns in its own browser storage. To resume, open the site where you started, on the same device and browser. Hosting from GitHub opens the original online site, so old invites and seat keys keep working.
+Use the same link for practice, solo, pass & play and hosting a private game for friends and bots. Send friends the invite from your room so they join the right match.
+
+**Looking for an earlier game?** Use the original room link or open [the original site](https://wayfarers.outercoconut256.chatgpt.site/) or [GitHub Pages](https://lamemustafa.github.io/wayfarers/) in the browser where you started. Each site keeps its own saves and online seats.
 
 ## Play with friends
 
@@ -23,7 +25,7 @@ Keep the invitation within your group and your seat key to yourself. Private bro
 
 ## Publish from GitHub
 
-See the [deployment guide](deploy/README.md) for GitHub Pages, the existing online service and a separate multiplayer option using Cloudflare Workers Free.
+See the [deployment guide](deploy/README.md) for the production Cloudflare Worker, its GitHub integration and the earlier hosts.
 
 ## Run your own server
 
@@ -43,7 +45,7 @@ npm run dev
 The preview prints a local URL on a free port. Each process owns a temporary room directory and builds browser pages in memory on reload. Restart for server changes.
 
 * [Contributor guide](AGENTS.md) maps each feature to its source, contracts and tests. Start at [the game entry point](client/main.mjs), [command dispatch](client/runtime/dispatch.mjs) or [the multiplayer API](server/api.cjs). Run `npm run trace -- server/app/rules/combat.cjs` to find direct imports and callers.
-* The browser and both room adapters share the [rules](server/app/rules) and [bot planners](server/app/ai). The simultaneous resolver validates submitted orders again on the server. The network protocol, seat visibility and room storage stay out of the client bundle.
+* The browser and room adapters share the [rules](server/app/rules) and [bot planners](server/app/ai). The simultaneous resolver validates submitted orders again on the server. The network protocol, seat visibility and room storage stay out of the client bundle.
 * Run `npm run build` to regenerate both standalone pages in `docs/` from the client sources, then `npm run verify`. Commit the regenerated pages with their sources. Keep the art in `docs/source` and `docs/art` available with the pages.
 * Run `node tools/check-browser.cjs` with Playwright and its Chromium and WebKit binaries available to compare an older save through an attack, reload and turn change. The check needs the baseline commit in local Git history.
 * `server/visibility.cjs` filters replies for one seat. `server/room-store.cjs` uses eight rotating, conditionally written objects per new hosted room and reads legacy rooms at their original key. Preserve both storage prefixes on upgrades.

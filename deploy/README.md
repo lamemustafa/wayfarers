@@ -1,32 +1,36 @@
 # Publishing Wayfarers
 
-## GitHub Pages
+[Play the game](https://wayfarers-game.tapishkhandelwal13.workers.dev/) · [Cloudflare build instructions](https://developers.cloudflare.com/workers/ci-cd/builds/)
 
-[The live start page](https://lamemustafa.github.io/wayfarers/) comes from `main` → `docs/`. It needs no ChatGPT login to update. A contributor with GitHub write access can ship solo, practice and shared-device play here. Follow the [release checks](../AGENTS.md), regenerate both pages with `npm run build`, verify them and include them with their sources in the same approved push to main. Check the Pages build for that commit and play a fresh game before reporting it live.
+## Production
 
-Host a game takes players to the [existing multiplayer site](https://wayfarers.outercoconut256.chatgpt.site/). It serves its own copy of the game and remembers old rooms. A Pages push alone does not change that copy. GitHub Pages [serves static files](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Solo and shared-device saves also belong to the browser and site where they started.
+Treat every push to `main` as a production change. Follow the [release checks](../AGENTS.md) and include both generated pages with their source in an approved push. The checked-in configuration deploys the UI, art and multiplayer API together to the existing Worker. It uses private SQLite-backed Durable Object storage on Workers Free. No Cloudflare credentials belong in the repository.
 
-## Independent online host on Cloudflare Free
+### GitHub connection
 
-This optional target serves the whole game including new online rooms. It shares the game and server rules with the existing hosts. Each host has its own private store, invites and seat keys. Old links still work on the original host. No copies of real games, credentials or private room links belong in this repository.
+One-time setup for the owner in **Workers & Pages → wayfarers-game → Settings → Builds**. Connect the Cloudflare GitHub App only to `lamemustafa/wayfarers`. Use the root of the repository, Node 22.13 or later and these production settings.
 
-Use Node 22.13+ from the repository root. Run the release checks first. Try the optional host locally with disposable games.
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Build | `npm run build && npm run verify` |
+| Deploy | `npx wrangler deploy` |
+| Non-production branch builds | Off |
 
-```sh
-npx wrangler@4.151.3 dev --local --ip 127.0.0.1
-```
+Use the existing Worker. Do not create a second service, change its storage bindings or add a second deploy trigger. Keep Workers on the Free plan. If a provider asks for billing, an upgrade or paid access, stop. A successful Pages job alone does not establish a Cloudflare release. Check the Worker’s Builds page for the pushed commit, compare served files with `docs/` and reopen an isolated test room. If the integration is disconnected, an authorized maintainer can run the checked-in deployment manually after the same checks.
 
-In separate browser profiles, host a room, join the invitation, add a bot and complete a round. Reload both players. Stop and restart the local server with the same storage directory and reopen a test invite. Keep `.wrangler/` private.
+### Existing games
 
-For an approved first deployment, use an account on **Workers Free**. Authenticate on the maintainer’s own machine and verify the target account and Worker name before deploying. If the name is taken by an unrelated Worker, choose another name in `wrangler.jsonc` before the first deploy. Stop if asked for billing, plan upgrades or payments.
+Keep the account, Worker name, object class, `wayfarers-v1` coordinator name, bindings and existing migration entries stable. Keep the SQLite records, invitations and saved device keys backwards compatible. For a bad release, redeploy a compatible prior version against the same storage. Never clear storage or delete the Worker to update code.
 
-```sh
-npx wrangler@4.151.3 login
-npx wrangler@4.151.3 whoami
-npx wrangler@4.151.3 deploy
-```
+- [GitHub Pages](https://lamemustafa.github.io/wayfarers/) publishes `docs/` from `main` and keeps browser-based games on its own origin. Its Host button sends new rooms to Cloudflare.
+- The [original site](https://wayfarers.outercoconut256.chatgpt.site/) keeps its existing multiplayer server, earlier invitations and local saves. Keep this address available. Never transfer seat keys or a private invite to a new origin.
 
-Keep the account, Worker name, Durable Object class, object name and migration history stable on updates. Use the printed HTTPS address for new games only after a fresh multiplayer check. Roll back client changes by rebuilding the last compatible commit with the same binding. Never wipe storage to deploy code.
+### Local checks
+
+Use Node 22.13+ from the repository root. Run `npm ci --ignore-scripts`, `npm run build` and `npm run verify`. Check both game clients in separate profiles against disposable storage with `npx wrangler@4.151.3 dev --local --ip 127.0.0.1`. Start a game with a bot, reload both seats, restart the server using the same temporary storage and verify both seats again. Keep `.wrangler/` private.
+
+For an authorized manual deployment, authenticate on the maintainer’s machine with `npx wrangler@4.151.3 login`, confirm the free account and target with `npx wrangler@4.151.3 whoami` and the dashboard, then run `npx wrangler@4.151.3 deploy`. A self-hosting fork should use its own account, Worker and links. Never import existing private matches.
 
 ### Capacity
 
