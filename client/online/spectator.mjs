@@ -8,7 +8,7 @@ import { btn, folk, pic } from '../ui/components.mjs'
 import { resize } from '../map/camera.mjs'
 import { pointers } from '../map/pointers.mjs'
 import { close, show } from '../ui/dialogs.mjs'
-import { sendTable } from './request.mjs'
+import { sendTable, watchTable } from './request.mjs'
 
 /** @type {typeof import("./replay.mjs").Film} */
 let Film
@@ -102,7 +102,7 @@ const Stands = (() => {
     clock = setTimeout(
       async () => {
         try {
-          const q = await sendTable({ op: 'read', code, ticket, version: info.version, onStand: true }, 5500)
+          const q = await watchTable({ op: 'read', code, ticket, version: info.version, onStand: true }, 5500)
           if (!q.watching) throw Error()
           const fresh = !q.same || failed
           if (!q.same) Object.assign(info, q)

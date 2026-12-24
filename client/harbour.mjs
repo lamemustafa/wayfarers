@@ -19,7 +19,7 @@ import { formatNames } from './setup/preset.mjs'
 import { option } from './setup/options.mjs'
 import { canAct } from './runtime/mode.mjs'
 import { stopStage } from './spectate/playback.mjs'
-import { sendTable } from './online/request.mjs'
+import { sendTable, watchTable } from './online/request.mjs'
 import { useTable } from './transport.mjs'
 
 // Shared lobby. The link identifies only a room. A separate, random browser
@@ -286,7 +286,7 @@ const Harbour = (() => {
       async () => {
         if (tag !== serial || busy) return
         try {
-          const q = await sendTable({ op: 'look', code, ticket, version: d.version })
+          const q = await watchTable({ op: 'look', code, ticket, version: d.version })
           if (tag !== serial) return
           if (!q.same) return receive(q, d.stage === q.stage)
           if ($('quayMessage')?.textContent.startsWith('Can’t reach')) message()

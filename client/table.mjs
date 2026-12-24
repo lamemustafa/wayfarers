@@ -11,7 +11,7 @@ import { toast } from './ui/notifications.mjs'
 import { close, show } from './ui/dialogs.mjs'
 import { choose, sync } from './runtime/selection.mjs'
 
-import { sendTable } from './online/request.mjs'
+import { sendTable, watchTable } from './online/request.mjs'
 
 /** @type {typeof import("./harbour.mjs").Harbour} */
 let Harbour
@@ -168,6 +168,9 @@ const Table = (() => {
   function update(d, r, version) {
     if (session.room !== r || r.version !== version || !session.game) return
     if (d.s || d.watching) {
+      // The lock response may already have installed this exact board while
+      // a background read was in flight. Keep the camera and selection intact.
+      if (r.locked && d.locked && d.version === version) return
       if (v.busy || r.sending) {
         setTimeout(() => update(d, r, version), 120)
         return
@@ -196,7 +199,7 @@ const Table = (() => {
         if (!r.sending && !r.trialReading)
           try {
             r.trialReading = true
-            const d = await sendTable(
+            const d = await watchTable(
               { op: 'status', code: r.code, ticket: r.ticket, version, locked: false },
               4500
             )

@@ -28,7 +28,7 @@ import { stopStage } from './spectate/playback.mjs'
 
 import { unitInfo } from './units/details.mjs'
 import { research } from './research/tree.mjs'
-import { sendTable } from './online/request.mjs'
+import { sendTable, watchTable } from './online/request.mjs'
 
 /** @type {typeof import("./harbour.mjs").Harbour} */
 let Harbour
@@ -222,7 +222,7 @@ function pollRoom(now = false) {
       const version = r.version
       r.reading = true
       try {
-        const d = await sendTable(
+        const d = await watchTable(
           { op: 'read', code: r.code, ticket: r.ticket, version, locked: r.locked },
           6500
         )

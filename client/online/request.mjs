@@ -12,3 +12,17 @@ async function sendTable(input, timeout = 0) {
   return await reply.json()
 }
 export { sendTable }
+
+// Background reads only. Older hosts ignore the empty cursor and keep
+// their previous cadence. A foreground command never queues behind a read.
+let lastWatch
+export async function watchTable(input, timeout = 0) {
+  const { code, ticket, op, version, locked, onStand } = input
+  const key = JSON.stringify([code, ticket, op, version, locked, onStand])
+  const cursor = lastWatch?.key === key ? lastWatch.cursor : ''
+  const current = { key, cursor: '' }
+  lastWatch = current
+  const data = await sendTable({ ...input, cursor }, cursor ? 30000 : timeout)
+  if (data.same && typeof data.cursor === 'string') current.cursor = data.cursor
+  return data
+}

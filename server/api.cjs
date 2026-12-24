@@ -34,11 +34,24 @@ async function table(request,store,origin=new URL(request.url).origin){
    return answer(response(room,x,lobby.run(room,{op:'look',ticket:x.ticket},now)))
   }
   if(!operations.has(x.op)||!valid(x.code))return fail(400)
+  let waited=false
   for(let attempt=0;attempt<9;attempt++){
-   const current=await store.load(x.code)
+   let current=await store.load(x.code)
    if(!current)return answer({error:'missing'})
    let changed,out
    try{out=lobby.run(current.value,x,Date.now(),room=>{changed=room})}catch{return fail(409)}
+   if(!changed&&out?.same&&store.watch&&typeof x.cursor==='string'&&['look','status','read'].includes(x.op)){
+    // Wait at most once. Authenticate and project again after a commit or a clock expiry.
+    const pending=store.watch(current.value,x,out,request.signal,!waited)
+    if(pending){
+     current=null
+     waited=true
+     await pending
+     if(request.signal?.aborted)return fail(503)
+     attempt--
+     continue
+    }
+   }
    // Never disclose scouting until the exact plan which earned it is durable.
    if(!changed||await store.save(changed,current.tag))return out?answer(response(changed||current.value,x,out)):fail(409)
    await new Promise(resolve=>setTimeout(resolve,15+Math.random()*100))

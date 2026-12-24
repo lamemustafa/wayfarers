@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
 import table from '../server/api.cjs'
+import { withWaits } from './waits.mjs'
 import { sqlStore } from './sql-store.mjs'
 
 // One shared coordinator keeps the game logic inside the Durable Object.
@@ -8,6 +9,7 @@ export class WayfarersRooms extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env)
     this.store = sqlStore(ctx.storage.sql)
+    this.store = withWaits(this.store)
   }
   fetch(request) {
     return table(request, this.store)
