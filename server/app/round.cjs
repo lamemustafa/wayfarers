@@ -16,7 +16,7 @@ const {
 } = require('./rules/settlements.cjs')
 const { finishSeat, dusk, beginSeat, end } = require('./rules/turn.cjs')
 const { mark, survey, lastWatch, winds, sight } = require('./rules/vision.cjs')
-const { casualty, vacancies, regular, city } = require('./rules/training.cjs')
+const { casualty, vacancies, regular, trainingSupply, townSupply, city } = require('./rules/training.cjs')
 const { watch, alarm } = require('./rules/watch.cjs')
 const {
   customs,
@@ -121,6 +121,8 @@ module.exports = {
   survey,
   vacancies,
   regular,
+  trainingSupply,
+  townSupply,
   watch,
   alarm,
   customs,

@@ -18,7 +18,7 @@ import { short } from '../economy/shortage.mjs'
 import { commit } from '../orders/commit.mjs'
 import { roleArt } from '../setup/preset.mjs'
 import { canAct, watching } from '../runtime/mode.mjs'
-import { bedMath, muster, train } from '../settlements/train.mjs'
+import { trainingPrice, bedMath, muster, train } from '../settlements/train.mjs'
 import { quote } from '../research/route.mjs'
 
 /** @type {typeof import("../table.mjs").Table} */
@@ -220,6 +220,7 @@ const Sail = (() => {
         shelf +
         '</div>' +
         detail +
+        trainingPrice(action) +
         pay +
         bedMath() +
         '<div class="moreCrew">' +

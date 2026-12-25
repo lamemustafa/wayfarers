@@ -250,3 +250,43 @@ main #deck #card[data-orders]:has(.crewNeed) {
 #panel .bedMath {margin:8px 0;font-size:15px}
 #panel .bedMath summary {cursor:pointer;min-height:44px;padding:12px 0;color:#115853;font-weight:750}
 #panel .bedMath div {display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6d7bc}
+#panel .hireGrowth {
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-inline-start: 3px solid #9c5225;
+  background: #f9eacb;
+  color: #553718;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+}
+#panel .hireGrowth b {
+  display: block;
+  font-size: 15px;
+}
+#deck #card[data-orders] .hireSaving {
+  color: #14594a;
+}
+#panel[data-kind="train"] .crewMeta {
+  text-wrap: balance;
+}
+#panel .bedMath table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#panel .bedMath :is(th, td) {
+  text-align: right;
+  border-bottom: 1px solid #d7c8aa;
+  padding: 6px 2px;
+}
+#panel .bedMath th:first-child {
+  text-align: left;
+}
+#panel .bedMath th:last-child {
+  width: 34%;
+}
+#panel .bedMath tfoot {
+  font-weight: 800;
+  color: #14594a;
+}

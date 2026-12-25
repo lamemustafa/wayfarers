@@ -1,4 +1,4 @@
-const { army, unit, town, has, port, clan, kind, no } = require('./pieces.cjs')
+const { army, mine, unit, town, has, port, clan, kind, no } = require('./pieces.cjs')
 const { siege, cap, blockaded, cityGift } = require('./settlements.cjs')
 const { W, water } = require('./geography.cjs')
 const { lamp } = require('./lights.cjs')
@@ -6,6 +6,8 @@ const { act } = require('./actions.cjs')
 const { roles, unlock } = require('./catalog.cjs')
 const { sight } = require('./vision.cjs')
 const { supplied } = require('./research.cjs')
+const { supply } = require('./income.cjs')
+
 // A town trains only. Surveying its other plots does not create any resource order.
 // Losses open replacement orders for the following two friendly turns.
 // Ordinary hires also fill vacancies. A vacancy never creates a bed.
@@ -22,6 +24,20 @@ function casualty(s, u) {
   s.units.splice(s.units.indexOf(u), 1)
 }
 
+const townSupply = (s, t) => 1 + Number(t.port >= 0) + supply(s, t).length
+
+// Beds still set the hard limit. Only a larger army needs extra gear.
+// Count owned structures, not income or enemy occupancy. A temporary raid
+// may interrupt deliveries, but cannot change the quoted expansion price.
+function trainingSupply(s, p = s.turn, count = regular(s, p)) {
+  if (s.musterRule !== 1 || s.style !== 'dominion') return
+  const supported = mine(s, p).reduce((n, t) => n + townSupply(s, t), 2)
+  const peak = s.sides[p].mustered ?? 2
+  const next = count + 1
+  const extra = next > supported && next > peak && !vacancies(s.sides[p]) ? 2 : 0
+  return { supported, peak, next, extra }
+}
+
 function city(s, t) {
   if (s.chart?.options && t && t.p === s.turn && s.winner === null) return s.chart.options.city[t.at] || []
   if (!t || t.p !== s.turn || s.winner !== null || (s.style === 'dominion' && siege(s, t))) return []
@@ -34,8 +50,17 @@ function city(s, t) {
   const loss = dom && vacancies(h) > 0,
     extra = !!(loss && t.second && t.lvl >= 2)
   if ((t.used && !extra) || n >= cap(s, p) || (dom && !h.draft && n && !loss)) return []
+  const expansion = trainingSupply(s, p, n)?.extra || 0
+  // Never change the shared role catalog. Include expansion before any
+  // emergency trade, so converting Logs cannot bypass or hide the cost.
+  function priceFor(role) {
+    const cost = [...roles[role][5]]
+    cost[0] += expansion
+    return cost
+  }
   function prices() {
     for (const action of a) {
+      if (expansion) action.expansion = expansion
       if (extra) action.extra = true
       if (loss) {
         action.replacement = true
@@ -52,8 +77,8 @@ function city(s, t) {
     (i) => !lamp(s, i) && !unit(s, i) && !water(w.map[i]) && w.map[i] !== 2 && (i === t.at || !town(s, i))
   )
   if (t.port >= 0 && !blockaded(s, t) && !unit(s, t.port) && has(s, p, 0)) {
-    a.push(act('train', t.at, t.port, 3, roles[3][5], { launch: true }))
-    if (has(s, p, 24)) a.push(act('train', t.at, t.port, 9, roles[9][5], { launch: true }))
+    a.push(act('train', t.at, t.port, 3, priceFor(3), { launch: true }))
+    if (has(s, p, 24)) a.push(act('train', t.at, t.port, 9, priceFor(9), { launch: true }))
   }
   // One replacement Cutter off the slipway. The new ship in the
   // original berth must have been launched here this turn. No old
@@ -74,7 +99,7 @@ function city(s, t) {
     if (unlock[k] != null && !has(s, p, unlock[k])) continue
     // A stranded realm can always field one steward.
     const ration = supplied(s, t) && k !== 4
-    const cost = [...roles[k][5]]
+    const cost = priceFor(k)
     if (ration) cost[1]--
     const boon = k !== 4 && gift ? gift[0] : null
     if (boon && clan(s, p) === 2) cost[0]--
@@ -99,4 +124,4 @@ function city(s, t) {
   }
   return prices()
 }
-module.exports = { city, casualty, vacancies, regular }
+module.exports = { city, casualty, vacancies, regular, trainingSupply, townSupply }

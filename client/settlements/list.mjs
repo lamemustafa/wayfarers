@@ -5,7 +5,7 @@ import { session } from '../runtime/session.mjs'
 import { btn, house, pic, teamPic } from '../ui/components.mjs'
 import { army } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
-import { growthLine } from './benefits.mjs'
+import { trainingRule, growthLine } from './benefits.mjs'
 import { actionState } from '../orders/readiness.mjs'
 import { replacementNote, trainingChoice } from './recruitment.mjs'
 import { muster } from './train.mjs'
@@ -64,6 +64,7 @@ function cities() {
   const help = war
     ? '<details class="moreRules"><summary>How do I train more crews?</summary>' +
       Compass.training() +
+      trainingRule() +
       '<p>Each crew needs a free bed and supplies. Grow a settlement, add a port or build a City perk to make room. Ships use the same beds.</p><p>Normally, each safe settlement trains once per round. All towns share recruits. With Free towns, a working windmill or press brings a recruit each turn.</p><p>Lose at least two crews between turns or lose your last crew and you can replace them over the next two turns. A City or Beacon can train twice while a replacement is still due. After recruits run out, a replacement costs 2 extra Food.</p><p>After two ship losses, one City or Beacon port can launch a second Cutter this turn for 1 extra Log. It needs clear water beside your first launch.</p></details>'
     : ''
   const hasFleet = homes.some((t) => t.port >= 0) || army().some((u) => u.boat)

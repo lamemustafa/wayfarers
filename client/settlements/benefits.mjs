@@ -70,4 +70,32 @@ function guardText() {
     : 'Hit walls for 3. Learn Forging to deal 3 more if you stay still or have help.'
 }
 
-export { giftBrief, growthLine, growthNote, guardText, roadHelp, townEffect, townPowers, watchHelp }
+// Quote the next crew, not a future delivery or an increase in bed capacity.
+function lowerTrainingPrice(orders) {
+  if (session.game.musterRule !== 1) return ''
+  const order = orders.find(
+    (a) => ['build', 'project', 'settle', 'port'].includes(a.k) && G.afford(session.game, a)
+  )
+  if (!order) return ''
+  const q = G.trainingSupply(session.game, session.player)
+  if (!q?.extra || q.next !== q.supported + 1) return ''
+  return (order.k === 'settle' ? 'Settle' : 'Build') + ' here to save ' + q.extra + ' Food on training'
+}
+
+function trainingRule() {
+  if (session.game.musterRule !== 1) return ''
+  return '<p>Your capital lets you train up to 3 crews at the usual price. Each extra settlement, work site or port covers one more crew. Captured sites count too. Upgrading a site doesn’t add another.</p><p>Each new crew above that number costs 2 extra Food when you train it. There’s no upkeep. Rebuilding to your previous army size skips this charge, even if you lost a town.</p>'
+}
+
+export {
+  lowerTrainingPrice,
+  trainingRule,
+  giftBrief,
+  growthLine,
+  growthNote,
+  guardText,
+  roadHelp,
+  townEffect,
+  townPowers,
+  watchHelp,
+}

@@ -5,7 +5,7 @@ import { v } from '../runtime/preferences.mjs'
 import { btn, costText, pic } from '../ui/components.mjs'
 import { seat } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
-import { giftBrief, guardText } from './benefits.mjs'
+import { trainingRule, giftBrief, guardText } from './benefits.mjs'
 import { short } from '../economy/shortage.mjs'
 import { roleArt } from '../setup/preset.mjs'
 
@@ -72,7 +72,8 @@ function train(pref) {
     'train',
     'Train at ' + seat().name,
     `<div class="hireLimits"><b>${Math.max(0, cap - used)} of ${cap} beds free</b>${session.game.style === 'dominion' ? '<span>' + muster() + '</span>' : ''}</div>
-    <p class="trainingHint">${v.opts.some((a) => a.k === 'train' && G.afford(session.game, a)) ? 'Uses 1 bed. Ready in round ' + (session.game.round + 1) + '.' : 'Gather the missing supplies to train here.'}</p>` +
+    <p class="trainingHint">${v.opts.some((a) => a.k === 'train' && (a.expansion || G.afford(session.game, a))) ? 'Uses 1 bed. Ready in round ' + (session.game.round + 1) + '.' : 'Gather the missing supplies to train here.'}</p>` +
+      trainingPrice(v.opts.find((a) => a.k === 'train')) +
       (v.opts[0]?.replacement
         ? '<div class="reinforce"><b>' +
           (v.opts[0].extra ? 'Second order · ' : '') +
@@ -96,10 +97,36 @@ function train(pref) {
   )
 }
 
+function trainingPrice(offer) {
+  if (!offer?.expansion) return ''
+  const q = G.trainingSupply(session.game, session.player)
+  const gap = q.next - q.supported
+  const save =
+    gap === 1
+      ? 'Build a work site or claim a town first to save that Food.'
+      : 'Add ' + gap + ' sites or settlements first to save that Food.'
+  return `<div class="hireGrowth"><b>Prices include ${offer.expansion} extra Food</b><span>You can supply ${q.supported} crews. ${save}</span></div>`
+}
+
 function bedMath() {
   const s = session.game,
     p = session.player
   if (s.style !== 'dominion') return ''
+  const q = G.trainingSupply(s, p)
+  if (q) {
+    const homes = G.mine(s, p)
+    const row = (name, beds, supply) =>
+      `<tr><th scope="row">${name}</th><td>${beds}</td><td>${supply}</td></tr>`
+    const recovering = q.peak > q.supported && q.next <= q.peak
+    return `<details class="bedMath"><summary>How beds and training prices work</summary>
+      <p>Beds limit your army size. Supplies keep training costs down. Ships count too.</p>
+      <table><thead><tr><th scope="col">Source</th><th scope="col">Beds</th><th scope="col">Crews supplied</th></tr></thead>
+      <tbody>${row('Base beds', 3, 2)}${homes.map((t) => row(t.name, G.beds(s, t), G.townSupply(s, t))).join('')}</tbody>
+      <tfoot>${row('Total', G.cap(s, p), q.supported)}</tfoot></table>
+      <div>Every side starts with 3 beds plus 1 in the capital. Grow a town or build a port to add beds.</div>
+      ${recovering ? '<p><b>Rebuild to ' + q.peak + ' crews without the extra training charge.</b></p>' : ''}
+      ${trainingRule()}</details>`
+  }
   return (
     '<details class="bedMath"><summary>Where do my ' +
     G.cap(s, p) +
@@ -112,4 +139,4 @@ function bedMath() {
     '<p>Grow a settlement or add a port for more beds. Gathering once can pay for a crew without building a farm.</p></details>'
   )
 }
-export { bedMath, muster, rolesHelp, train }
+export { trainingPrice, bedMath, muster, rolesHelp, train }
