@@ -50,7 +50,7 @@
   padding: 3px 4px 5px;
 }
 #panel .townChip {
-  flex: 1 0 118px;
+  flex: 1 0 132px;
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr);
   align-items: center;

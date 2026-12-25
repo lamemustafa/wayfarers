@@ -288,6 +288,30 @@ const cases = {
     await trainAll(page)
   },
 
+  async 'forms: the one a crew can take now comes first'({ visit }) {
+    const saved = JSON.parse(campaign('solo')),
+      side = saved.s.sides[0]
+    side.stock = [40, 40, 40, 40]
+    side.learned |= (1 << 25) | (1 << 3)
+    const { page } = await visit('/game.html', { [slot]: JSON.stringify(saved) })
+    await page.locator('#research').click()
+    await page.locator('#panel [data-op="guild"]').first().click()
+    const near = page.locator('#panel .pathGallery .pathFace')
+    A.equal(await near.count(), 2)
+    A.match(await near.first().innerText(), /Cataphract[^]*Ready now/)
+    A.equal(await near.first().getAttribute('aria-pressed'), 'true')
+    const more = page.locator('#panel .pathRows .pathFace')
+    A.equal(await more.count(), 3)
+    A.equal(await more.first().isVisible(), false, 'the other forms wait behind one press')
+    await page.locator('#panel .morePaths summary').click()
+    const name = await more.last().locator('b').innerText()
+    await more.last().click()
+    A.equal(await page.locator('#pathInfo h3').innerText(), name)
+    await near.first().click()
+    await page.locator('#pathInfo .growInto').click()
+    await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).s.units[0].done, slot)
+  },
+
   async 'sound: a test page never reaches the speakers'({ visit }) {
     const { page, context } = await visit('/game.html', { [slot]: campaign('solo') })
     await context.addInitScript(() => {
