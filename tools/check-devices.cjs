@@ -4,7 +4,7 @@
 const A = require('node:assert/strict')
 const path = require('node:path')
 const fs = require('node:fs')
-const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const { engines, launch } = require('./browser.cjs')
 const G = require('../server/app/round.cjs')
 const table = require('../server/api.cjs')
 const root = 'https://wayfarers-play.pages.dev'
@@ -58,7 +58,7 @@ async function exercise(engine) {
   A(!(await command(privateId(), 'look')).s)
   const slot = fields + '.sim.' + code
   const privateSeats = { [slot]: ticket, 'wayfarers.games': JSON.stringify([{ code, clan: 0, round: 1 }]) }
-  const browser = await pw[engine].launch({ executablePath: process.env[engine.toUpperCase() + '_PATH'] })
+  const browser = await launch(engine)
   const errors = []
   let received = 0,
     uploads = 0
@@ -212,7 +212,7 @@ async function exercise(engine) {
   }
 }
 ;(async () => {
-  for (const engine of ['chromium', 'webkit']) await exercise(engine)
+  for (const engine of engines) await exercise(engine)
 })().catch((e) => {
   console.error(e.name)
   process.exitCode = 1

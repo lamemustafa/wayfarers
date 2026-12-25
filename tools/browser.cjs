@@ -55,4 +55,6 @@ function launch(engine) {
     args: engine === 'chromium' ? ['--mute-audio'] : [],
   })
 }
-module.exports = { engines: ['chromium', 'webkit'], launch, playwright }
+// ENGINE=webkit runs a check in one browser, so both can run side by side.
+const engines = process.env.ENGINE ? [process.env.ENGINE] : ['chromium', 'webkit']
+module.exports = { engines, launch, playwright }

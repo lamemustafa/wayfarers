@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url'),
   path = require('node:path')
-const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const { engines, launch } = require('./browser.cjs')
 const G = require('../server/app/round.cjs')
 const url = pathToFileURL(path.resolve(__dirname, '../docs/game.html')).href
 const key = 'wayfarers.realm.v1'
@@ -238,8 +238,8 @@ async function run(browser, engine, style, width, height) {
   }
 }
 ;(async () => {
-  for (const engine of ['chromium', 'webkit']) {
-    const browser = await pw[engine].launch({ executablePath: process.env[engine.toUpperCase() + '_PATH'] })
+  for (const engine of engines) {
+    const browser = await launch(engine)
     try {
       for (const config of [
         ['dominion', 390, 844],

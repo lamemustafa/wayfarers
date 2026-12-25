@@ -4,7 +4,7 @@
 const A = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const { engines, launch } = require('./browser.cjs')
 const G = require('../server/app/round.cjs')
 const assets = path.resolve(__dirname, '../docs')
 
@@ -48,7 +48,7 @@ async function exercise(engine) {
     origin(github, { [localSlot(true)]: pass }),
     origin(first, rooms(archive, 1)),
   ]
-  const browser = await pw[engine].launch({ executablePath: process.env[engine.toUpperCase() + '_PATH'] })
+  const browser = await launch(engine)
   try {
     const context = await browser.newContext({
       storageState: { cookies: [], origins },
@@ -138,7 +138,7 @@ async function exercise(engine) {
   }
 }
 ;(async () => {
-  for (const engine of ['chromium', 'webkit']) await exercise(engine)
+  for (const engine of engines) await exercise(engine)
 })().catch((e) => {
   console.error(e)
   process.exitCode = 1

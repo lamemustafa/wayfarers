@@ -7,13 +7,12 @@ const child = require('node:child_process'),
   fs = require('node:fs'),
   http = require('node:http'),
   path = require('node:path')
-const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const { engines, launch } = require('./browser.cjs')
 const repo = path.resolve(__dirname, '..')
 const oldRev = process.env.OLD_REV || '4341c8d'
 assert.match(oldRev, /^[a-f0-9]{7,40}$/, 'Use a trusted release commit hash')
 const out = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'wayfarers-compat-'))
 console.log('Browser report:', out)
-const binaries = { chromium: process.env.CHROMIUM_PATH, webkit: process.env.WEBKIT_PATH }
 const show = (file) =>
   child.execFileSync('git', ['-C', repo, 'show', oldRev + ':' + file], {
     encoding: 'utf8',
@@ -151,7 +150,7 @@ async function finishTurn(page, mode, before) {
 }
 async function run(engine, edition, mode, base) {
   const fixture = legacySave(mode),
-    browser = await pw[engine].launch({ headless: true, executablePath: binaries[engine] })
+    browser = await launch(engine)
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -248,7 +247,7 @@ async function run(engine, edition, mode, base) {
     base = 'http://127.0.0.1:' + server.address().port,
     report = []
   try {
-    for (const engine of Object.keys(binaries))
+    for (const engine of engines)
       for (const edition of ['old', 'new'])
         for (const mode of ['solo', 'pass']) report.push(await run(engine, edition, mode, base))
   } finally {
