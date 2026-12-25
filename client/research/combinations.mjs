@@ -1,5 +1,5 @@
 import { Fieldbook } from '../people/fieldbook.mjs'
-import { G, ic } from '../runtime/core.mjs'
+import { G } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { btn } from '../ui/components.mjs'
 

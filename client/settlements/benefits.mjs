@@ -31,18 +31,6 @@ const giftBrief = [
   'Land soldiers cost 1 less food',
   'Land soldiers get +1 move on their first turn',
 ]
-const townEffect = (t) => {
-  if (session.game.style !== 'dominion') return ''
-  const c = G.clan(session.game, t.p),
-    name = G.legacies[c][0],
-    gift = G.cityGift(session.game, t)
-  if (!t.lvl) return 'Roads and tower at 3'
-  const gear = G.watchPower(session.game, t)
-  return (
-    (gear ? 'Tower blocks ' + gear : 'Tower offline') +
-    (gift ? ' · ' + name : t.lvl > 1 ? ' · Needs ' + G.legacies[c][1].toLowerCase() : ' · City at 7')
-  )
-}
 function townPowers(t, n = t.grow, preview = false) {
   if (session.game.style !== 'dominion') return ''
   const tier = G.tierAt(n),
@@ -95,7 +83,6 @@ export {
   growthNote,
   guardText,
   roadHelp,
-  townEffect,
   townPowers,
   watchHelp,
 }

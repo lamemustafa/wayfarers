@@ -301,9 +301,8 @@ async function run(browser, engine, name, only) {
   const word = process.argv[2] || ''
   const names = Object.keys(cases).filter((name) => name.includes(word))
   A(names.length, 'No case matches ' + word)
-  const chosen = process.env.ENGINE ? [process.env.ENGINE] : engines
   const results = await Promise.all(
-    chosen.map(async (engine) => {
+    engines.map(async (engine) => {
       const browser = await launch(engine)
       const passed = []
       try {

@@ -1,7 +1,6 @@
 import { G } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { recruitment } from './availability.mjs'
-import { canAct } from '../runtime/mode.mjs'
 
 function replacementNote() {
   const h = session.game.sides[session.player],
@@ -40,9 +39,4 @@ function trainingChoice(t, orders = G.city(session.game, t)) {
     waiting: war && !h.draft && !G.vacancies(h) && n > 0,
   })
 }
-function trainingStatus(t) {
-  if (session.room && !canAct()) return 'Train on your turn'
-  const state = trainingChoice(t)
-  return state.reason || state.label
-}
-export { replacementNote, trainingStatus, trainingChoice }
+export { replacementNote, trainingChoice }
