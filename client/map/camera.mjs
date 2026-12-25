@@ -1,4 +1,5 @@
-import { $, P, board, land } from '../runtime/core.mjs'
+import { $, G, P, board, land } from '../runtime/core.mjs'
+import { arrivals } from '../orders/arrival.mjs'
 
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
@@ -76,6 +77,7 @@ function paint() {
   Guide.position()
   v.redraw = repaint
   if (!Tactics.active) inBounds()
+  v.arrivals = arrivals(session.game, v.mode === 'unit' && G.unit(session.game, v.sel), v.opts)
   P.draw(v)
   if (Tactics.active) return
   navigation()

@@ -20,14 +20,15 @@ function legend() {
       'wide main',
       'aria-pressed="' + session.previewMoves + '"'
     ) +
-      '<p>Each crew moves once. Footprints show moves. Tap Attack to see enemies in range. Pick one to check damage, then Strike once. A Banner heals nearby allies at round end. Plan healing shows who benefits. Other crews do not attack automatically. With two taps on, tap a tile to mark it, then tap it again to move. Keyboard users can press Shift + Enter on a tile.</p>' +
+      '<p>Each crew moves once. Marks show moves. Tap Attack to see enemies in range. Pick one to check damage, then Strike once. A Banner heals nearby allies at round end. Plan healing shows who benefits. Other crews do not attack automatically. With two taps on, tap a tile to mark it, then tap it again to move. Keyboard users can press Shift + Enter on a tile.</p>' +
       `<div class="keyList">
- <div>${ic('foot')}<span><b>Solid outline · move and act</b><br>Hold a footprint to see your route and jobs.</span></div>
- <div><b class="stopMark">2</b><span><b>Dashed outline · move only</b><br>The number counts steps. Gold fish allow fishing with Nets. A gold foot keeps your action. You can enter only visible tiles. Fog can hide nearby rivals.</span></div>
+ <div>${ic('foot')}<span><b>Foot · move, then act</b><br>This crew keeps its action. Nothing to do on that tile yet. Hold it to see your route.</span></div>
+ <div><b class="jobMark">${ic('wood')}+2</b><span><b>Gold · a job waits there</b><br>Move there and do it this turn. The picture names the job: gather, settle, attack, build or take a light.</span></div>
+ <div><b class="stopMark">2</b><span><b>Number · move only</b><br>The walk uses the whole turn. The number counts steps. A flag beside it means settle next turn. Fog can hide nearby rivals.</span></div>
  ${session.game.charters ? '<div>' + ic('anchor') + '<span><b>Gold anchor</b> · a mast anchor marks an available port upgrade. Sail two steps from a Pilot station and gather on landing. An enemy next to the beach blocks the bonus.</span></div>' : ''}
  <div>${ic('anchor')}<span><b>Port site</b> · move a ready crew onto a free shoal. While wading, choose Build port for ${portPrice()}. ${portYield()}.</span></div>
- <div>${pic('trade0')}<span><b>Working land</b> · dark tunnels mark mines, stepped stone marks quarries. Select a town to see its sites. ${session.game.style === 'dominion' ? 'Gold » means move 2 and act. An underline means the action is spent.' : 'Paths show deliveries.'}</span></div>
- ${session.game.style === 'dominion' ? '<div><b class="speedExample">»2</b><span><b>Roads at 3 growth</b><br>' + roadHelp + '</span></div><div>' + ic('guard') + '<span><b>Tower</b><br>' + watchHelp + '</span></div>' : ''}
+ <div>${pic('trade0')}<span><b>Working land</b> · dark tunnels mark mines, stepped stone marks quarries. Select a town to see its sites. ${session.game.style === 'dominion' ? '' : 'Paths show deliveries.'}</span></div>
+ ${session.game.style === 'dominion' ? '<div>' + ic('map') + '<span><b>Roads at 3 growth</b><br>' + roadHelp + '</span></div><div>' + ic('guard') + '<span><b>Tower</b><br>' + watchHelp + '</span></div>' : ''}
  <div>${ic('next')}<span><b>Ready</b> · check marks mean spent. A clock marks a new recruit.</span></div>
  <div>${ic('star')}<span><b>Stars</b> · a filled star is a promotion earned. A hollow star means one is ready to choose on that crew’s own turn.</span></div>
  <div>${ic('sword')}<span><b>Target</b> · preview damage, then tap the target’s name for combat details.</span></div>

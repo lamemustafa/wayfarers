@@ -17,6 +17,14 @@ export function harvestWait(s, u) {
   return 'Gather ' + ['Food', 'Logs', 'Ore'][stock] + ' next turn'
 }
 
+// The same promise for a free town reached by a long walk.
+export function settleWait(s, u) {
+  if (!u?.fast || u.done || u.boat || G.town(s, u.at)?.p !== -1) return ''
+  const fresh = { ...u, fast: false, moved: false }
+  const next = { ...s, chart: undefined, units: s.units.map((x) => (x === u ? fresh : x)) }
+  return G.field(next, fresh).some((a) => a.k === 'settle') ? 'Settle next turn' : ''
+}
+
 function actionState(u, short = false) {
   if (looking()) return 'Orders open on your turn.'
   if (u.patrol != null)
@@ -32,7 +40,7 @@ function actionState(u, short = false) {
       ? u.piloted
         ? 'Can gather'
         : 'Can fish'
-      : harvestWait(session.game, u) || 'Long move · action used'
+      : harvestWait(session.game, u) || settleWait(session.game, u) || 'Long move · action used'
   if (u.moved)
     return G.field(session.game, u).some((a) => a.k !== 'promote')
       ? 'Moved · action left'
@@ -74,6 +82,14 @@ function actionState(u, short = false) {
     return (u.r === 0 && G.sig(session.game, u) && G.has(session.game, u.p, 19) ? 3 : 2) + ' steps + act'
   if (u.boat && u.r !== 9 && (G.has(session.game, u.p, 16) || G.has(session.game, u.p, 32)))
     return 'Land 2 + act'
+  if (
+    n > 1 &&
+    v.sel === u.at &&
+    v.mode === 'unit' &&
+    v.opts.some((a) => a.k === 'go' && a.path.length === 1 && !a.stop) &&
+    v.opts.some((a) => a.k === 'go' && a.stop)
+  )
+    return '1 step + act · ' + n + ' steps: move only'
   return n === 1
     ? 'Move 1 · Attack range ' + G.reach(session.game, u)
     : 'Move ' + n + ' · Attack range ' + G.reach(session.game, u)

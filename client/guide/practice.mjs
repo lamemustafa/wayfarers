@@ -108,7 +108,7 @@ const lessons = [
   [
     107,
     'Move one tile',
-    'Tap the marked meadow. A footprint keeps an action. A longer numbered move usually uses it.',
+    'Tap the marked meadow. A green foot or a gold mark keeps an action. A number means move only.',
     0,
     'go',
   ],
@@ -460,8 +460,7 @@ async function learnDo(key) {
       op('findTech')
       const index = questions.findIndex(([topic]) => topic === 'Explore')
       panel.querySelector('[data-want="' + index + '"]')?.onclick()
-    }
-    else if (typeof key === 'number') await tap(key)
+    } else if (typeof key === 'number') await tap(key)
     else await op(key)
     if (kind && !(session.history.length === n + 1 && session.history.at(-1).order.k === kind))
       throw Error('Order did not complete')
