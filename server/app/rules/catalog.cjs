@@ -290,7 +290,7 @@ const crafts = [
   ],
   [
     3,
-    'Fire after a step. With War train, fire after two.',
+    'Fire after a step. With Mobile siege, fire after two.',
     'Shift to a new firing lane. The extra step does not extend the shot.',
   ],
   [
@@ -378,7 +378,7 @@ const crafts = [
   [
     8,
     'Deal 1 more to damaged ships. Sink one to recover 2 Logs and 1 Ore.',
-    'Let an escort open the fight. Prize law pays separately.',
+    'Let an escort open the fight. Sea loot pays separately.',
   ],
   [
     6,
@@ -393,7 +393,7 @@ const crafts = [
   [
     29,
     'From shore, gain 1 range. Deal 2 more against ships.',
-    'Set up by an inlet. Peaks still block shots and War train is needed to move and fire.',
+    'Set up by an inlet. Peaks still block shots and Mobile siege is needed to move and fire.',
   ],
   [
     27,

@@ -28,8 +28,22 @@ function show(kind, title, html) {
   panel.scrollTop = 0
   $('close').focus({ preventScroll: true })
 }
+// A browser may close a dialog by itself: a second Escape skips the cancel
+// event's preventDefault. Count our own closes so inputs.mjs can tell them apart.
+// Each close sends its event later, so a quick reopen can leave two waiting.
+let dismissals = 0
+const dismiss = () => {
+  if (!panel.open) return
+  dismissals++
+  panel.close()
+}
+const wasDismissed = () => {
+  if (!dismissals) return false
+  dismissals--
+  return true
+}
 const close = () => {
-  if (panel.open) panel.close()
+  dismiss()
   if (session.game) titleFor(session.game.style)
 }
 function suit() {
@@ -47,4 +61,4 @@ function audio() {
   )
 }
 
-export { audio, close, show, suit }
+export { audio, close, dismiss, show, suit, wasDismissed }

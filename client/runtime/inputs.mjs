@@ -7,7 +7,7 @@ import { session } from './session.mjs'
 import { v } from './preferences.mjs'
 import { clamp } from '../ui/notifications.mjs'
 import { center, paint } from '../map/camera.mjs'
-import { audio, suit } from '../ui/dialogs.mjs'
+import { audio, suit, wasDismissed } from '../ui/dialogs.mjs'
 import { battleInfo, legend } from '../map/legend.mjs'
 import { preview } from '../map/move-preview.mjs'
 import { groundInfo } from '../map/terrain.mjs'
@@ -99,25 +99,30 @@ document.addEventListener('keydown', (e) => {
     paint()
   }
 })
-panel.addEventListener('close', () => {
-  if (session.game && !panel.open) titleFor(session.game.style)
-})
-panel.addEventListener('cancel', (e) => {
-  if (panel.dataset.kind === 'harbour') {
-    e.preventDefault()
-    return
-  }
+// Escape on a dialog. 'stay' keeps it open, 'handled' has already moved on,
+// and undefined lets the browser close it.
+function escapeDialog() {
+  const { kind } = panel.dataset
+  if (kind === 'harbour') return 'stay'
   if (session.tutorial) {
-    e.preventDefault()
     learnExit()
-    return
+    return 'handled'
   }
-  if (panel.dataset.kind === 'veil' || (panel.dataset.kind === 'lobby' && !session.hasGame))
-    e.preventDefault()
-  else if (panel.dataset.kind === 'settings' || (!session.hasGame && !session.room)) {
-    e.preventDefault()
+  if (kind === 'veil' || (kind === 'lobby' && !session.hasGame)) return 'stay'
+  if (kind === 'settings' || (!session.hasGame && !session.room)) {
     op('close')
+    return 'handled'
   }
+}
+panel.addEventListener('cancel', (e) => {
+  if (escapeDialog()) e.preventDefault()
+})
+panel.addEventListener('close', () => {
+  const ours = wasDismissed()
+  if (panel.open) return
+  // Reopen the same dialog. Drawing it again would replay its game steps.
+  if (!ours && escapeDialog() === 'stay') panel.showModal()
+  else if (session.game) titleFor(session.game.style)
 })
 panel.addEventListener('click', (e) => {
   if (!session.tutorial && e.target === panel && panel.dataset.kind !== 'veil') {

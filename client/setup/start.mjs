@@ -3,7 +3,7 @@ import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
 import { folk } from '../ui/components.mjs'
 import { add } from '../ui/notifications.mjs'
-import { save } from '../persistence/local.mjs'
+import { claimSlot, save } from '../persistence/local.mjs'
 import { home } from '../map/camera.mjs'
 import { close } from '../ui/dialogs.mjs'
 import { sync } from '../runtime/selection.mjs'
@@ -23,7 +23,10 @@ function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, opt
     } catch {}
   }
   if (options.mode === 'room') return createRoom()
-  if (options.mode) session.hasGame = true
+  if (options.mode) {
+    session.hasGame = true
+    claimSlot()
+  }
   session.checkStep = false
   stopStage()
   session.castMessage = ''

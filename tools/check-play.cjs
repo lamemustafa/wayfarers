@@ -1,0 +1,328 @@
+'use strict'
+// Plays the generated page against a disposable local room server.
+// Covers the states a unit test can't reach: dialogs, two tabs, a silent
+// network and the online room menus. Pass a word to run matching cases only.
+const A = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { engines, launch } = require('./browser.cjs')
+const { open } = require('../serve.cjs')
+const G = require('../server/app/round.cjs')
+
+const HOUR = 3600000
+const slot = 'wayfarers.realm.v1'
+const seatKey = (code) => slot + '.sim.' + code
+const player = (n) => String(n).repeat(32)
+
+function campaign(mode, seed = 84) {
+  const options = { mode, style: 'dominion', roam: true, humans: mode === 'pass' ? 2 : 1, rival: 1 }
+  const s = G.start(seed, 0, 0, 2, 0, 0, options)
+  const c = G.W(s).C[s.units[0].at]
+  const cam = { x: c.X, y: c.Y, z: 1 }
+  return JSON.stringify({ s, sel: s.units[0].at, cam, mode: 'unit', history: [], grid: false })
+}
+
+// Menu sections are folded, and a room opens on its briefing.
+const unfold = (page) =>
+  page.evaluate(() => document.querySelectorAll('#panel details').forEach((d) => (d.open = true)))
+async function menu(page, op) {
+  await page.locator('#menu').click()
+  await unfold(page)
+  await page.locator('#panel [data-op="' + op + '"]').first().click()
+}
+async function toBoard(page) {
+  await page.locator('#panel [data-op="guide:skip"]').click()
+  await page.waitForFunction(() => !document.querySelector('#panel').open)
+}
+
+const cases = {
+  async 'cover: Escape cannot remove the pass and play cover'({ visit }) {
+    const { page } = await visit('/game.html', { [slot]: campaign('pass') })
+    const covered = () =>
+      page.evaluate(() => [document.body.classList.contains('covered'), document.querySelector('#panel').open])
+    A.deepEqual(await covered(), [true, true])
+    const before = await page.evaluate((k) => localStorage.getItem(k), slot)
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
+    A.deepEqual(await covered(), [true, true], 'the cover and its button are both on screen')
+    A.equal(await page.evaluate((k) => localStorage.getItem(k), slot), before)
+    await page.locator('[data-op=reveal]').click()
+    await page.waitForTimeout(250)
+    A.deepEqual(await covered(), [false, false], 'Begin turn still opens the board')
+  },
+
+  async 'lobby: Escape leaves the setup page usable'({ visit }) {
+    const { page } = await visit('/game.html')
+    const kind = () => page.evaluate(() => [panel.open, panel.dataset.kind])
+    A.deepEqual(await kind(), [true, 'lobby'])
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
+    A.deepEqual(await kind(), [true, 'lobby'])
+    await page.locator('[data-op=sail]').click()
+    await page.waitForFunction(() => !document.querySelector('#panel').open)
+    await page.waitForTimeout(250)
+    A.equal(await page.evaluate(() => panel.open), false, 'the match opens without the dialog returning')
+  },
+
+  async 'harbour: Escape leaves the room page usable'({ visit }) {
+    const { page } = await visit('/game.html#host')
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
+    A.deepEqual(await page.evaluate(() => [panel.open, panel.dataset.kind]), [true, 'harbour'])
+  },
+
+  async 'tabs: an old tab cannot overwrite newer progress'({ visit }) {
+    const { page: old, context } = await visit('/game.html', { [slot]: campaign('solo') })
+    const page = await context.newPage()
+    await page.goto(old.url())
+    await page.waitForSelector('[data-loaded]')
+    const round = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).s.round, slot)
+    async function endTurn(p) {
+      await p.locator('#end').click()
+      const sure = p.locator('[data-op=confirm]')
+      if (await sure.isVisible().catch(() => false)) await sure.click()
+    }
+    // Two rounds here, so the old tab's save would differ from this one.
+    for (const next of [2, 3]) {
+      await endTurn(page)
+      await page.waitForFunction(([k, n]) => JSON.parse(localStorage.getItem(k)).s.round === n, [slot, next])
+      await page.waitForTimeout(1000)
+    }
+    const latest = await page.evaluate((k) => localStorage.getItem(k), slot)
+    await old.bringToFront()
+    await old.locator('#cities').click()
+    await old.keyboard.press('Escape')
+    await endTurn(old)
+    await old.waitForTimeout(2500)
+    A.equal(await page.evaluate((k) => localStorage.getItem(k), slot), latest, 'the newer save is intact')
+    A.match(await old.locator('body').innerText(), /another tab/i, 'the old tab says why')
+    await old.reload()
+    await old.waitForSelector('[data-loaded]')
+    A.equal(await round(), 3)
+    await endTurn(old)
+    await old.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).s.round === 4, slot)
+  },
+
+  async 'tabs: a new match may replace the saved one'({ visit }) {
+    const { page, context } = await visit('/game.html', { [slot]: campaign('solo') })
+    const other = await context.newPage()
+    await other.goto(page.url())
+    await other.waitForSelector('[data-loaded]')
+    await other.evaluate((k) => {
+      const z = JSON.parse(localStorage.getItem(k))
+      z.grid = !z.grid
+      localStorage.setItem(k, JSON.stringify(z))
+    }, slot)
+    await menu(page, 'new')
+    await page.locator('[data-op=configure]').click()
+    await unfold(page)
+    await page.locator('#seed').fill('4242')
+    await page.locator('[data-op=start]').click()
+    await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).s.seed === 4242, slot)
+  },
+
+  async 'storage: one failed write does not end saving'({ visit }) {
+    const { page } = await visit('/game.html', { [slot]: campaign('solo') })
+    await page.evaluate(() => {
+      const real = Storage.prototype.setItem
+      window.full = true
+      Storage.prototype.setItem = function (...a) {
+        if (window.full) throw new DOMException('full', 'QuotaExceededError')
+        return real.apply(this, a)
+      }
+    })
+    const grid = () => menu(page, 'grid')
+    const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).grid, slot)
+    await grid()
+    A.equal(await saved(), false)
+    await page.evaluate(() => (window.full = false))
+    await grid()
+    await grid()
+    A.equal(await saved(), true)
+  },
+
+  async 'network: joining a silent server gives a way back'({ visit }) {
+    const { page } = await visit('/game.html#join=' + player(7), {}, { silent: true, wait: false })
+    await page.waitForFunction(() => /reach the room/.test(document.body.innerText), null, { timeout: 16000 })
+    A(await page.locator('[data-op="har:reload"]').isVisible())
+  },
+
+  async 'network: creating a room on a silent server gives the button back'({ visit }) {
+    const { page } = await visit('/game.html#host', {}, { silent: true })
+    await page.locator('[data-op^="har:pick"]').first().click().catch(() => {})
+    const join = page.locator('[data-op="har:join"]')
+    await join.click()
+    await page.waitForFunction(() => /reach the game server/.test(document.body.innerText), null, {
+      timeout: 16000,
+    })
+    A(await join.isEnabled())
+  },
+
+  async 'room: a bot covers a missing player'({ visit, room }) {
+    const game = await room()
+    const { page } = await visit(game.url, game.seat(0))
+    await toBoard(page)
+    await game.call(0, 'end', { moves: [] })
+    await page.waitForFunction(() => /locked/i.test(document.querySelector('#end').innerText))
+    A.equal(await page.locator('[data-op=cover]').count(), 0, 'not in the first hour')
+    game.age(HOUR + 1000)
+    await page.reload()
+    await page.waitForSelector('[data-loaded]')
+    if (await page.locator('#panel [data-op="guide:skip"]').isVisible()) await toBoard(page)
+    await menu(page, 'council')
+    await page.locator('#panel [data-op=cover]').click()
+    await page.waitForFunction(() => !document.querySelector('#panel').open)
+    A.equal((await game.board(0)).round, 2)
+  },
+
+  async 'room: a player can leave for good'({ visit, room }) {
+    const game = await room()
+    const { page } = await visit(game.url, game.seat(0))
+    await toBoard(page)
+    await menu(page, 'council')
+    await page.locator('#panel [data-op=resign]').click()
+    await page.locator('#panel [data-op="resign:yes"]').click()
+    await page.waitForFunction(() => /You left this game/.test(document.body.innerText))
+    await page.reload()
+    await page.waitForFunction(() => /You left this game/.test(document.body.innerText))
+    await game.call(1, 'end', { moves: [] })
+    A.equal((await game.board(1)).round, 2, 'the other player is not held up')
+  },
+
+  async 'room: a second tab hears that other orders were locked'({ visit, room }) {
+    const game = await room()
+    const { page } = await visit(game.url, game.seat(0))
+    await toBoard(page)
+    await page.route('**/table', async (route) => {
+      const body = route.request().postDataJSON()
+      if (body.op !== 'end') return route.abort()
+      const s = (await game.board(0))
+      const u = G.army(s, 0)[0]
+      const { k, i, j, v } = G.field(s, u).find((x) => x.k === 'go')
+      await game.call(0, 'end', { moves: [{ k, i, j, v }] })
+      await route.continue()
+    })
+    await page.locator('#end').click()
+    await page.locator('#panel [data-op=seal]').click()
+    await page.waitForFunction(() => /already locked other orders/.test(document.body.innerText))
+  },
+}
+
+async function run(browser, engine, name, only) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wayfarers-play-'))
+  const server = open(dir)
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  const root = 'http://127.0.0.1:' + server.address().port
+  const contexts = [],
+    errors = []
+  async function visit(url, saved = {}, { silent = false, wait = true } = {}) {
+    const context = await browser.newContext({
+      viewport: { width: 1060, height: 740 },
+      reducedMotion: 'reduce',
+      storageState: {
+        cookies: [],
+        origins: [
+          { origin: root, localStorage: Object.entries(saved).map(([name, value]) => ({ name, value })) },
+        ],
+      },
+    })
+    contexts.push(context)
+    context.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)))
+    await context.route('**/*', (route) => {
+      if (!route.request().url().startsWith(root)) return route.abort()
+      if (silent && route.request().method() === 'POST') return
+      return route.continue()
+    })
+    const page = await context.newPage()
+    page.setDefaultTimeout(8000)
+    await page.goto(root + url)
+    if (wait) await page.waitForSelector('[data-loaded]')
+    return { page, context }
+  }
+  // Two people, no clock, no bots. The page under test takes seat 0.
+  async function room() {
+    let code, version
+    async function call(seat, op, more = {}) {
+      const reply = await fetch(root + '/table', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: root },
+        body: JSON.stringify({ op, code, version, ticket: player(seat + 1), ...more }),
+      })
+      A.equal(reply.status, 200, op)
+      const data = await reply.json()
+      if (data.version) version = data.version
+      return data
+    }
+    const first = await call(0, 'host', { clan: 0 })
+    code = first.code
+    const joined = await call(1, 'join', { clan: 1 })
+    await call(0, 'world', { config: { ...joined.config, seed: 7 }, policy: { quiet: 0, pace: 0 } })
+    await call(0, 'start')
+    return {
+      call,
+      // Without a version the server always sends the board, never just 'same'.
+      board: async (seat) => (await call(seat, 'read', { version: undefined })).s,
+      url: '/game.html#join=' + code,
+      seat: (n) => ({ [seatKey(code)]: player(n + 1) }),
+      // Let time pass: move the stored lock times back instead of waiting.
+      age(ms) {
+        const file = path.join(dir, code + '.json')
+        const saved = JSON.parse(fs.readFileSync(file, 'utf8'))
+        for (const p of Object.keys(saved.value.since || {}))
+          if (saved.value.since[p]) saved.value.since[p] -= ms
+        if (typeof saved.value.since === 'number') saved.value.since -= ms
+        fs.writeFileSync(file, JSON.stringify(saved))
+      },
+    }
+  }
+  try {
+    await cases[name]({ visit, room })
+    A.deepEqual(errors, [])
+    console.log('pass', engine, name)
+    return true
+  } catch (err) {
+    console.log('FAIL', engine, name + '\n     ' + String(err.message).split('\n').slice(0, 6).join('\n     '))
+    if (process.env.SHOTS)
+      for (const [i, c] of contexts.entries())
+        for (const [j, p] of c.pages().entries())
+          await p
+            .screenshot({ path: path.join(process.env.SHOTS, [engine, name.replace(/\W+/g, '-'), i, j].join('_') + '.png') })
+            .catch(() => {})
+    return false
+  } finally {
+    for (const c of contexts) await c.close()
+    server.closeAllConnections()
+    server.close()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+;(async () => {
+  const word = process.argv[2] || ''
+  const names = Object.keys(cases).filter((name) => name.includes(word))
+  A(names.length, 'No case matches ' + word)
+  const chosen = process.env.ENGINE ? [process.env.ENGINE] : engines
+  const results = await Promise.all(
+    chosen.map(async (engine) => {
+      const browser = await launch(engine)
+      const passed = []
+      try {
+        const queue = [...names]
+        await Promise.all(
+          Array.from({ length: 3 }, async () => {
+            while (queue.length) passed.push(await run(browser, engine, queue.shift()))
+          })
+        )
+      } finally {
+        await browser.close()
+      }
+      return passed
+    })
+  )
+  const all = results.flat()
+  console.log(all.filter(Boolean).length + ' of ' + all.length + ' passed')
+  if (!all.every(Boolean)) process.exitCode = 1
+})().catch((err) => {
+  console.error(err.stack)
+  process.exitCode = 1
+})

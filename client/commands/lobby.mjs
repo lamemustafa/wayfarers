@@ -63,6 +63,7 @@ export function handleLobby({ code, k, b, j }) {
     return
   }
   if (panel.dataset.kind === 'veil' && panel.open) return
+  if (k === 'latest') return location.reload()
   if (k === 'close') {
     if (panel.dataset.kind === 'coast') lobby(session.draft)
     else if (panel.dataset.kind === 'settings') lobby(inputs() || session.draft)

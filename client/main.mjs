@@ -7,6 +7,7 @@ import { sharedDevice } from './runtime/preferences.mjs'
 import { session } from './runtime/session.mjs'
 import { over } from './runtime/selectors.mjs'
 import { toast } from './ui/notifications.mjs'
+import { dismiss } from './ui/dialogs.mjs'
 import { restore } from './persistence/local.mjs'
 import { resize } from './map/camera.mjs'
 import { frame } from './map/animation.mjs'
@@ -89,7 +90,7 @@ connectTap()
 connectViews()
 boot().catch((e) => {
   session.canSave = false
-  if (panel.open) panel.close()
+  dismiss()
   const box = $('rescue')
   box.hidden = false
   $('retry').onclick = () => location.reload()
