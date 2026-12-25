@@ -12,6 +12,10 @@
     "test": "node --test test/*.test.cjs",
     "worker": "node build.mjs",
     "trace": "node tools/dependencies.mjs",
+    "buttons": "node tools/buttons.mjs",
+    "compare": "node tools/compare.cjs",
+    "fuzz": "node tools/fuzz.cjs",
+    "play": "node tools/check-play.cjs",
     "verify": "npm run check && npm test"
   },
   "devDependencies": {

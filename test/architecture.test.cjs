@@ -81,3 +81,20 @@ test('Both production adapters have a traceable dependency graph independent of 
     /Engine imports client/
   )
 })
+
+test('Every button drawn in the game has a handler', async () => {
+  const { answersFor, buttons, local } = await import('../tools/buttons.mjs')
+  const { codes } = buttons()
+  const drawn = [...codes].filter(([, use]) => use.drawn.size).map(([code]) => code)
+  assert(drawn.length > 150, 'The button scan found only ' + drawn.length)
+  assert.deepEqual(
+    drawn.filter((code) => !answersFor(codes, code).length),
+    [],
+    'Add a handler in client/commands/, or name the local listener in tools/buttons.mjs'
+  )
+  assert.deepEqual(
+    Object.keys(local).filter((code) => !codes.get(code)?.drawn.size),
+    [],
+    'Remove codes that no button uses from the local list'
+  )
+})
