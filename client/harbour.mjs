@@ -342,6 +342,18 @@ const Harbour = (() => {
       )
       return
     }
+    if (info.resigned) {
+      clearTimeout(retry)
+      serial++
+      showPage(
+        '<div class="quayLeft">' +
+          title('You left this game') +
+          '<p>A bot plays your tribe now.</p><a class="quayAction" href="./">Main menu</a></div>',
+        'You left this game',
+        true
+      )
+      return
+    }
     d = info
     if (!d.s) rememberRoom(d)
     if (d.s) {

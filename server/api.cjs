@@ -5,7 +5,7 @@ const valid=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s)
 const fresh=()=>crypto.randomUUID().replaceAll('-','')
 const answer=(d,status=200)=>Response.json(d,{status,headers:{'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}})
 const fail=n=>answer({error:n===409?'conflict':n===503?'retry':'invalid'},n)
-const operations=new Set(['look','join','read','leave','bot','world','remove','start','status','watch','draft','end','extend','parley'])
+const operations=new Set(['look','join','read','leave','bot','world','remove','start','status','watch','draft','end','extend','parley','cover','resign'])
 
 // Each storage adapter compares the version read with the one still on disk.
 // If another seat saved first, reevaluate the command against its result.

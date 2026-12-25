@@ -28,6 +28,9 @@ export function handleRoom({ code, k, b, j }) {
   if (code === 'council' && session.room && planning) return Table.talk()
   if (code === 'replay' && session.room && planning) return Film.start()
   if (code === 'moreTime' && session.room && planning) return Table.action('extend')
+  if (code === 'cover' && session.room && planning) return Table.action('cover')
+  if (code === 'resign' && session.room && planning) return Table.leaving()
+  if (code === 'resign:yes' && session.room && planning) return Table.resign()
   if (code?.startsWith('deal:') && session.room && planning) {
     const [, p, a] = code.split(':')
     return Table.action('parley', +p, a)

@@ -34,7 +34,8 @@ const Table = (() => {
     offline = false,
     confirmed = 0,
     unconfirmed = false,
-    blocked = false
+    blocked = false,
+    shownCover = false
   const paceName = (p) => (p ? (p === 180 ? '3 min' : p + ' sec') : 'No clock')
   const rules = (c) =>
     (c.quiet ? c.quiet + ' peaceful rounds' : 'Fight from the start') + ' · ' + paceName(c.pace)
@@ -44,6 +45,8 @@ const Table = (() => {
       : 0
   const left = () =>
     session.room?.until ? Math.max(0, Math.ceil((session.room.until - performance.now()) / 1000)) : null
+  const waiting = () => (session.room?.locked && session.room.cover) || 0
+  const canCover = () => !!waiting() && performance.now() >= waiting()
   const format = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
   const summary = () =>
     session.room.total < 2
@@ -84,7 +87,13 @@ const Table = (() => {
     const saved = Math.min(count, confirmed),
       missing = count - saved
     const pending = offline || unconfirmed || blocked
-    const label = blocked ? 'Review orders' : offline ? 'Reconnecting' : headline()
+    const label = blocked
+      ? 'Review orders'
+      : offline
+        ? 'Reconnecting'
+        : canCover()
+          ? 'Stop waiting'
+          : headline()
     const progress = missing || writing || pending ? saved + ' of ' + count + ' saved' : count + ' saved'
     const notice = session.room.sending ? 'Locking…' : session.room.locked ? 'Locked' : count ? progress : ''
     const secondary = [timer ? timer + ' left' : '', notice].filter(Boolean).join(' · ')
@@ -110,6 +119,12 @@ const Table = (() => {
       const text = (timer ? timer + ' left · ' : '') + status
       if (node.textContent !== text) node.textContent = text
     }
+    if (canCover() !== shownCover) {
+      shownCover = canCover()
+      if (panel.open && panel.dataset.kind === 'council') return talk(true)
+      if (shownCover && !panel.open && !Film.active)
+        toast('Still waiting. Tap the flag to let a bot play the missing seat.', 5000)
+    }
     if ($('filmTimer')) $('filmTimer').textContent = timer ? 'Time left ' + timer : ''
     if (n != null && n <= 15 && n > 0 && seenNotice !== session.room.version) {
       seenNotice = session.room.version
@@ -127,6 +142,7 @@ const Table = (() => {
       total: d.total,
       neighbors: d.neighbors,
       extended: d.extended,
+      cover: d.cover ? performance.now() + d.cover - d.now : 0,
       until: d.deadline ? performance.now() + Math.max(0, d.deadline - d.now) : 0,
     })
     if (!former && session.room.until && !session.room.locked && !panel.open && !Film.active)
@@ -309,6 +325,35 @@ const Table = (() => {
     session.room.until && !session.room.extended && left() > 0
       ? btn('moreTime', 'Add 45 seconds', 'wide')
       : ''
+  function absent() {
+    if (!waiting()) return ''
+    const missing = session.room.total - session.room.sealed
+    const who = missing === 1 ? '1 player has' : missing + ' players have'
+    if (canCover())
+      return (
+        `<p>${who} not locked for an hour. A bot can play for them until they return. Orders they saved still count.</p>` +
+        btn('cover', 'Let a bot play', 'wide main')
+      )
+    const minutes = Math.ceil((waiting() - performance.now()) / 60000)
+    return `<p class="caption">${who} not locked yet. A bot can play for them in ${minutes} min.</p>`
+  }
+  function leaving() {
+    show(
+      'leaving',
+      'Leave this game?',
+      '<p>A bot plays your tribe from now on. You can’t come back to this seat.</p>' +
+        btn('resign:yes', 'Leave for good', 'wide attack') +
+        btn('council', 'Keep playing', 'wide')
+    )
+  }
+  async function resign() {
+    const { code, ticket } = session.room
+    try {
+      useTable(await sendTable({ op: 'resign', code, ticket }, 9000))
+    } catch {
+      toast('Could not confirm. Try again.', 3800)
+    }
+  }
   function neighbors() {
     if (!session.room.neighbors?.length)
       return '<p class="caption">No one to negotiate with yet. Both sides must have spotted each other in a resolved round.</p>'
@@ -361,6 +406,7 @@ const Table = (() => {
       'council',
       'Diplomacy',
       `<div class="clockLine"><b data-trial-time></b><small>${session.room.sealed} of ${session.room.total} locked</small></div>` +
+        absent() +
         extend() +
         '<p>' +
         brief() +
@@ -373,7 +419,8 @@ const Table = (() => {
           ? btn('replay', 'Replay round ' + session.room.report.round, 'wide main') +
             btn('turnEvents', 'Review locations', 'wide')
           : '') +
-        btn('close', 'Back to map', 'wide')
+        btn('close', 'Back to map', 'wide') +
+        (over() ? '' : btn('resign', 'Leave this game', 'linkBtn'))
     )
     panel.scrollTop = scroll
     draw()
@@ -389,6 +436,7 @@ const Table = (() => {
         5500
       )
       if (session.room !== r || version !== r.version) return
+      if (d.s && op === 'cover') close()
       update(d, r, version)
       if (!d.s && panel.open && ['council', 'sendPlan'].includes(panel.dataset.kind)) {
         if (panel.dataset.kind === 'sendPlan') {
@@ -406,7 +454,7 @@ const Table = (() => {
       r.talking = false
     }
   }
-  return { setup, draw, activeData, draft, talk, action, rules, brief, summary, extend, update, follow }
+  return { leaving, resign, setup, draw, activeData, draft, talk, action, rules, brief, summary, extend, update, follow }
 })()
 
 export { Table }

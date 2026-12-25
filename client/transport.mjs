@@ -332,7 +332,12 @@ async function submitTurn() {
     if (r === session.room) {
       useTable(d)
       if (d.conflictingDevice)
-        toast('Another tab saved different orders. Check the saved plan before locking.', 5000)
+        toast(
+          d.locked
+            ? 'You already locked other orders in another tab. Those will be played.'
+            : 'Another tab saved different orders. Check the saved plan before locking.',
+          5000
+        )
     }
   } catch (err) {
     if (r !== session.room) return
