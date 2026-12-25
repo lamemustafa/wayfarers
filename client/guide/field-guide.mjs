@@ -1,4 +1,5 @@
 import { G, S, planning } from '../runtime/core.mjs'
+import { trainingRule } from '../settlements/benefits.mjs'
 import { PlanDesk } from '../online/review.mjs'
 import { session } from '../runtime/session.mjs'
 import { btn, folk } from '../ui/components.mjs'
@@ -57,7 +58,10 @@ function guide() {
         ) +
         topic(
           'Training, beds and replacements',
-          'Everyone starts with 3 shared beds plus 1 in the capital. A regular crew uses one bed. Grow a town or build a port for more beds. Recruits are people ready to train. You can train in several towns this turn. Each usually trains once. Recruits and beds are shared across towns. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.'
+          'Everyone starts with 3 shared beds plus 1 in the capital. A regular crew uses one bed. Grow a town or build a port for more beds. Recruits are people ready to train. You can train in several towns this turn. Each usually trains once. Recruits and beds are shared across towns. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.' +
+            (session.game.musterRule === 1
+              ? '</p>' + trainingRule() + '<p>Emergency hires without a recruit still cost 2 extra Food.'
+              : '')
         ) +
         topic(
           'Research and evolution',

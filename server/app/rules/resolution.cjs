@@ -5,7 +5,7 @@ const { laborKeys, rooted } = require('./work.cjs')
 const { unit, town, kind, port, maxwall, mine, has, clan } = require('./pieces.cjs')
 const { W, good } = require('./geography.cjs')
 const { grow } = require('./victory.cjs')
-const { casualty, vacancies } = require('./training.cjs')
+const { casualty, vacancies, regular } = require('./training.cjs')
 const { title } = require('./skills.cjs')
 const { roles } = require('./catalog.cjs')
 const { reserve } = require('./settlements.cjs')
@@ -185,6 +185,7 @@ function execute(s, request) {
     })
   } else if (a.k === 'train') {
     if (s.style === 'dominion') {
+      if (s.musterRule === 1) h.mustered = Math.max(h.mustered ?? 2, regular(s, p) + 1)
       if (a.slip) delete h.slip
       if (!a.relief) h.draft = Math.max(0, h.draft - 1)
       if (a.replacement) {

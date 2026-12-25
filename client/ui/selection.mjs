@@ -9,7 +9,7 @@ import { amountName, btn, costText, folk, house, pic, teamPic } from './componen
 import { active, army, moored, over, seat, standby } from '../runtime/selectors.mjs'
 import { gameTitle } from './notifications.mjs'
 import { trainingChoice } from '../settlements/recruitment.mjs'
-import { growthLine } from '../settlements/benefits.mjs'
+import { lowerTrainingPrice, growthLine } from '../settlements/benefits.mjs'
 import { actionState } from '../orders/readiness.mjs'
 import { knownSide } from '../objectives/progress.mjs'
 import { lampArt, lampState } from '../objectives/lights.mjs'
@@ -236,6 +236,9 @@ function card() {
     if (shortage) {
       const task = shortage.k === 'upgrade' ? 'Upgrade to ' + label(shortage, true) : label(shortage, true)
       desc += '<span class="crewNeed">' + task + ' · Need ' + short(shortage) + '</span>'
+    } else {
+      const saving = lowerTrainingPrice(opts)
+      if (saving) desc += '<span class="crewNeed hireSaving">' + saving + '</span>'
     }
     // The opening explains targets without making movement a second mode.
     if (

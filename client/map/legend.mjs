@@ -69,7 +69,7 @@ function battleInfo() {
     'forecast',
     'Strike forecast',
     `${planning ? '<p>Estimate only. A moving target can escape. If it attacks you too, you take its strike instead of retaliation.</p>' : ''}<p>Your strike deals <b>${a.hit}</b> ${a.wall ? 'wall damage' : 'damage'}. ${a.back ? 'They hit back. You lose ' + a.back + ' health.' : 'They cannot hit back.'}</p><div class="row"><b>Your ${G.title(session.game, u)}</b><strong>${u.hp} → ${a.left} HP</strong></div><div class="row"><b>${e ? G.title(session.game, e) : G.town(session.game, a.j).name}</b><strong>${a.hp0} → ${a.hp0 - a.hit}</strong></div>
- ${extra}${battleLedger(a)}${a.wall && session.game.style === 'dominion' && G.town(session.game, a.j).lvl ? '<p class="caption">' + watchHelp + '</p>' : ''}<p>${a.left === 0 ? 'Your unit will fall.' : a.kill && a.wall ? 'You capture the settlement and advance.' : a.advance ? 'You advance onto the tile.' : 'You stay here.'}</p>
+ ${extra}${battleLedger(a)}${a.wall && session.game.style === 'dominion' && G.town(session.game, a.j).lvl ? '<p class="caption">' + watchHelp + '</p>' : ''}<p>${a.left === 0 ? 'Your unit will fall.' : a.kill && a.wall ? 'You capture the settlement and advance.' + (session.game.musterRule === 1 ? ' The town, its sites and its port now count toward your army’s normal training price.' : '') : a.advance ? 'You advance onto the tile.' : 'You stay here.'}</p>
  <p>${a.wall ? 'Riders, Guards, Pikes and Runners can take the town. A Guard charging two steps needs support.' : !a.left ? 'Your crew won’t survive to earn a promotion.' : '+' + xp + ' battle XP' + (u.rank < 2 && u.xp + xp >= 2 ? ' · promotion available' : '')}</p>` +
       btn('close', 'Back to target', 'wide main')
   )
