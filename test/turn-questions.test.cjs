@@ -26,7 +26,7 @@ function twoTownGame(mode = 'solo') {
   return { s, first, second }
 }
 
-test('ordinary scouts reveal and remember ground before kites can exist', () => {
+test('ordinary scouts reveal and remember ground without a survey order', () => {
   const s = game()
   const scout = G.army(s, 0).find((u) => u.r === 0)
   const before = new Set(s.sides[0].seen.map((_, i) => i).filter((i) => s.sides[0].seen[i]))

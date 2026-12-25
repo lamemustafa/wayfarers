@@ -18,7 +18,7 @@ import { short } from '../economy/shortage.mjs'
 import { commit } from '../orders/commit.mjs'
 import { roleArt } from '../setup/preset.mjs'
 import { canAct, watching } from '../runtime/mode.mjs'
-import { muster, train } from '../settlements/train.mjs'
+import { bedMath, muster, train } from '../settlements/train.mjs'
 import { quote } from '../research/route.mjs'
 
 /** @type {typeof import("../table.mjs").Table} */
@@ -221,6 +221,7 @@ const Sail = (() => {
         '</div>' +
         detail +
         pay +
+        bedMath() +
         '<div class="moreCrew">' +
         btn('manage', 'Town details') +
         (t.port >= 0 ? btn('fleet', 'Fleet & ports') : '') +

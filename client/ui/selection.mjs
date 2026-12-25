@@ -157,9 +157,7 @@ function card() {
                     !flight &&
                     !project &&
                     !charter
-                  ? opts.some((o) => o.k === 'signal' && G.afford(session.game, o))
-                    ? 'Moved · kite available'
-                    : 'Moved · no task here'
+                  ? 'Moved · no task here'
                   : !hasMove && !u.done && !u.moved && !u.fast
                     ? 'No open route'
                     : actionState(u, true)
@@ -174,18 +172,20 @@ function card() {
       !u.boat &&
       !standby(u) &&
       !job
-    const safe = session.previewMoves || session.checkStep
+    const safe = session.previewMoves && hasMove && !u.done
     desc =
       '♥ ' +
       u.hp +
       '/' +
       G.hp(u) +
       ' · ' +
-      (teach
-        ? safe
-          ? 'Tap a tile to preview'
-          : 'Tap to move · Hold to preview'
-        : tip.replace(/Attack range [0-9]+/, '<span class="crewRange">$&</span>'))
+      (session.checkStep
+        ? 'Tap a tile for details'
+        : safe
+          ? 'Tap the same tile twice to move'
+          : teach
+            ? 'Tap to move · Hold for details'
+            : tip.replace(/Attack range [0-9]+/, '<span class="crewRange">$&</span>'))
     if (shots) keys += detail('aim', aimLabel(), 'attack')
     if (rank) keys += detail('rank', 'Promote', 'gold')
     if (flight) keys += detail('flight', raid ? 'Skybreak' : 'Fly', raid ? 'attack' : 'main')

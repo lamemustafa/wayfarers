@@ -77,7 +77,7 @@ const PlanDesk = (() => {
     if (canAct()) {
       put('end', 'Review<small>' + words(count()) + '</small>')
       Table.draw()
-      $('end').title = 'Preview only. Review and lock your plan.'
+      $('end').title = 'Check your orders and lock them in. Everyone moves after the last player locks.'
       put('activation', 'Plan · ' + ready().length + ' ready')
     } else if (looking()) status()
   }

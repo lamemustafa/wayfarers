@@ -290,7 +290,7 @@ function openings() {
       '.</p>' +
       btn(
         'routeToggle',
-        ic('foot', 18) + (session.previewMoves ? 'Use one-tap moves' : 'Preview moves before committing'),
+        ic('foot', 18) + (session.previewMoves ? 'Use one-tap moves' : 'Use two taps to move'),
         'wide'
       ) +
       localPlan() +
@@ -300,7 +300,7 @@ function openings() {
           tech.map((a) => btn('node:' + a.v, G.tech[a.v][0] + ' · ' + funds(a), 'key')).join(' ')
         : '') +
       (!text ? '<p>Move to a resource or select a ready unit for more options.</p>' : '') +
-      btn('legend', 'Move previews & map key', 'wide') +
+      btn('legend', 'Move controls & map key', 'wide') +
       btn('fleet', 'Fleet & ports', 'wide')
   )
 }

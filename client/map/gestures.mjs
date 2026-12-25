@@ -20,8 +20,9 @@ let consumeRelease = false
 // Discard just that click. Any fresh pointer press gets normal behavior immediately.
 document.addEventListener(
   'pointerdown',
-  () => {
+  (e) => {
     consumeRelease = false
+    if (!board.contains(e.target)) SafeTap.clear()
   },
   true
 )
@@ -72,10 +73,16 @@ board.addEventListener('pointerdown', (e) => {
       }, 390)
   }
 })
+board.addEventListener('pointerleave', SafeTap.leave)
+window.addEventListener('blur', SafeTap.clear)
+window.addEventListener('resize', SafeTap.clear)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') SafeTap.clear()
+})
 let dragRest
 board.addEventListener('pointermove', (e) => {
   const old = pointers.get(e.pointerId)
-  if (!old) return
+  if (!old) return SafeTap.hover(e)
   if (!session.dragged && Math.hypot(e.clientX - old.a, e.clientY - old.b) < 6) return
   SafeTap.clear()
   clearTimeout(session.pressTimer)
@@ -111,6 +118,7 @@ for (const k of ['pointerup', 'pointercancel'])
     if (!session.dragged && k === 'pointerup') {
       consumeRelease = true
       let i = tile(e.clientX, e.clientY)
+      if (i < 0) SafeTap.clear()
       if (i >= 0 && !SafeTap.guarded(e, i)) session.tutorial ? learnDo(i) : tap(i, e.clientX, e.clientY)
     } else {
       SafeTap.clear()

@@ -1,3 +1,4 @@
+import { watchOption } from '../spectate/continuation.mjs'
 import { G, ic } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
@@ -364,8 +365,9 @@ function wakeScore() {
         ? '<h3>' +
           ending +
           '</h3>' +
+          watchOption(session, btn) +
           btn('tale', ic('map', 21) + ' Replay the voyage', 'wide main') +
-          (session.room
+          (session.room || session.defeatWatch
             ? ''
             : '<div class="actions">' +
               btn('repeat', 'Same coast', 'wide gold') +

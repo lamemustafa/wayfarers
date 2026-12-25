@@ -1,7 +1,6 @@
 import { Tactics } from '../combat/tactics.mjs'
 import { bindCommandsGuidance } from '../commands/guidance.mjs'
 import { Guide } from '../guide/coach.mjs'
-import { bindGuideFirstRound } from '../guide/first-round.mjs'
 import { localPlan, openings } from '../guide/opening-plans.mjs'
 import { learnLocate, learnStart } from '../guide/practice.mjs'
 import { Compass } from '../guide/strategy.mjs'
@@ -10,7 +9,7 @@ import { Harbour } from '../harbour.mjs'
 import { bindMapCamera } from '../map/camera.mjs'
 import { bindMapMovePreview } from '../map/move-preview.mjs'
 import { navigation } from '../map/navigation.mjs'
-import { SafeTap, bindMapSafeTap } from '../map/safe-tap.mjs'
+import { SafeTap } from '../map/safe-tap.mjs'
 import { bindMapScout } from '../map/scout.mjs'
 import { bell } from '../online/bell.mjs'
 import { bindOnlineInvitation } from '../online/invitation.mjs'
@@ -42,14 +41,12 @@ import { unitInfo } from '../units/details.mjs'
 export function connectViews() {
   bindRuntimeSelectors({ Sail })
   bindMapCamera({ Stands, Tactics, Film, Guide, SafeTap, navigation, learnLocate })
-  bindMapSafeTap({ Guide })
   bindUiDialogs({ Guide, bell })
   bindPersistenceLocal({ Harbour })
   bindRuntimeSelection({ Guide, hud, card, clearLesson, refreshLesson, cameraDeck })
   bindMapScout({ commit })
   bindSpectatePlayback({ finish })
   bindOrdersCommit({ Guide, PlanDesk, finish, submitTurn })
-  bindGuideFirstRound({ Guide })
   bindMapMovePreview({ Guide })
   bindUiMenu({ Guide })
   bindSettlementsTrain({ Sail })

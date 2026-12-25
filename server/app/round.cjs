@@ -15,7 +15,7 @@ const {
   siege,
 } = require('./rules/settlements.cjs')
 const { finishSeat, dusk, beginSeat, end } = require('./rules/turn.cjs')
-const { mark, survey, lastWatch, signal, winds, sight } = require('./rules/vision.cjs')
+const { mark, survey, lastWatch, winds, sight } = require('./rules/vision.cjs')
 const { casualty, vacancies, regular, city } = require('./rules/training.cjs')
 const { watch, alarm } = require('./rules/watch.cjs')
 const {
@@ -140,7 +140,6 @@ module.exports = {
   postRide,
   beaches,
   lastWatch,
-  signal,
   winds,
   tailwind,
   fieldPlan,

@@ -161,7 +161,7 @@ function settings(config = session.draft) {
  <div class="pair single">${option('style', 'Match goal', Object.values(formatNames), style)}</div>
  <p class="scenario" id="scenario"></p>
  <div class="seatMatch" id="humanMatch">${option('humans', 'People playing', ['None', 'One', 'Two', 'Three', 'Four'], o.humans ?? 2)}</div>
- <div class="pair single" id="surveyRule">${option('survey', 'Late-game survey kites', ['Off', 'On'], o.crewSearch ? 0 : 1)}<small class="caption" id="scoutRule"></small></div>
+
  <div id="deadline"><label>Rounds<input id="rounds" type="number" min="5" max="99" value="${o.limit || 20}"></label></div>
  <div class="pair">${option('shape', 'Geography', S.lands, config.land)}${option(
    'size',
@@ -242,10 +242,6 @@ function settings(config = session.draft) {
     if (!c) return
     const [name, x, y, target, late] = S.sizes[c.size],
       o = c.options
-    $('surveyRule').hidden = players < 3 || k === 3 || o.style !== 'dominion'
-    $('scoutRule').textContent = o.crewSearch
-      ? 'Moving crews still reveal the map.'
-      : 'Once a capital falls or late in the game, spend 2 Logs and one action to see farther.'
     titleFor(o.style)
     coastSilhouette(c)
     $('humanMatch').hidden = k !== 1 && k !== 3
@@ -361,9 +357,6 @@ function inputs() {
     cl: cl === 4 ? 0 : cl,
     first: val('seat') === 2 ? -1 : val('seat'),
     options: {
-      ...(style === 'dominion' && val('rivals') > 0 && val('kind') !== 3 && val('survey') === 0
-        ? { crewSearch: true }
-        : {}),
       style,
       limit: style === 'season' ? limit : S.sizes[val('size')][4],
       roam: !!val('roam'),

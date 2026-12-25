@@ -84,7 +84,7 @@ const Guide = (() => {
     return (
       `<div class="learnWelcome"><div>${pic(roleArt(session.player, 0))}<strong>${folk(session.player)[0]}<small>Round ${session.game.round} · Player ${session.player + 1}</small></strong></div>
    <p>Your capital is ${G.mine(session.game, session.player).find((t) => t.home === session.player)?.name || 'your home town'}. Protect it. Win by taking the other capitals with land troops.</p>
-   <p>${session.room.total > 1 ? 'Plan at the same time as your friends. ' : ''}Lock when done. Crews move, then fight.</p>
+   <p>${session.room.total > 1 ? 'Plan at the same time as your friends. ' : ''}Your moves go into your plan. Lock it when ready. Once everyone locks, crews move and then fight.</p>
    <div class="tryStrip">${ic('foot', 24)}<div><b>Learn on your own map</b><small>Try moving, building and training here. These are real orders. No undo.</small></div></div></div>` +
       practice() +
       '<p class="caption">' +
@@ -307,9 +307,11 @@ const Guide = (() => {
     } else if (step === 1) {
       title = 'Try the ' + S.biomes[session.world.map[run.to]].toLowerCase() + ' one step away'
       tip = here
-        ? 'Tap the ring to check the move. This step leaves one job or attack.'
+        ? session.previewMoves
+          ? 'Tap the ring twice to move. You can still work or attack.'
+          : 'Tap the ring to plan a move. You can still work or attack.'
         : 'Return to your ' + name + ' to check the move.'
-      action = here ? 'Preview' : 'Find crew'
+      action = here ? 'Details' : 'Find crew'
     } else if (step === 2) {
       title = here ? (u.moved ? 'One action left' : 'Choose one job') : 'Find your ' + name
       tip = FirstPlay.workHint(u)
@@ -412,7 +414,6 @@ const Guide = (() => {
   }
   function finish() {
     if (!run) return
-    FirstPlay.finishGuide()
     stop()
   }
 
@@ -1043,7 +1044,7 @@ const Guide = (() => {
       close()
       sync()
       if (run) PlanDesk.review()
-      else toast(session.previewMoves ? 'Preview before moving' : 'One tap sends a move')
+      else toast(session.previewMoves ? 'Tap the same tile twice to move' : 'One tap sends a move')
       return
     }
     if (k === 'start') return begin()

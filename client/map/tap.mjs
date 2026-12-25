@@ -16,6 +16,7 @@ import { aim, cancel } from '../combat/aim.mjs'
 import { commit } from '../orders/commit.mjs'
 import { canAct } from '../runtime/mode.mjs'
 import { manage } from '../settlements/manage.mjs'
+import { SafeTap } from './safe-tap.mjs'
 import { createTap } from './tap-controller.mjs'
 
 export let tap
@@ -41,6 +42,7 @@ export function connectTap() {
     panel,
     planning,
     preview,
+    markMove: SafeTap.confirm,
     save,
     seat,
     select,

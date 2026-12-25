@@ -3,22 +3,9 @@ import { FirstPlay } from '../guide/first-round.mjs'
 import { session } from '../runtime/session.mjs'
 import { btn, price } from '../ui/components.mjs'
 import { label, siteGain } from './labels.mjs'
-import { short } from '../economy/shortage.mjs'
 import { orderKey } from './available.mjs'
 
 function chooseOrder(a) {
-  if (a.k === 'signal') {
-    const can = G.afford(session.game, a),
-      hint = can ? '2 Logs · Uses action' : 'Need ' + short(a)
-    return btn(
-      'wind:' + a.i,
-      '<span>' + ic('kite', 16) + 'Scout by kite</span><small>' + hint + '</small>',
-      can ? 'kiteButton' : 'kiteButton short',
-      'aria-haspopup="dialog" aria-label="Preview scouting by kite. ' +
-        hint +
-        '. Reveal fog and guide a march."'
-    )
-  }
   if (a.k === 'perk') {
     const town = G.town(session.game, a.i)
     const extra =

@@ -1,24 +1,8 @@
 import Game from '../../server/app/round.cjs'
 
-/* Route comparison and the optional local start preset. The campaign itself,
-   including sight, order legality, undo and the captains, stays authoritative. */
 const Scouting = (() => {
   const G = Game
   const { W, sight, army, field, unit, town, port, tasks } = G
-  function configure(s) {
-    // The existing cooldown applies to every crew, AI and legality check.
-    // Reserve the permanent cooldown only at creation, never on load or undo.
-    if (
-      s.round === 1 &&
-      s.style === 'dominion' &&
-      s.count >= 3 &&
-      s.mode !== 'room' &&
-      s.settings?.options?.crewSearch
-    ) {
-      for (const h of s.sides) h.kiteReady = Number.MAX_SAFE_INTEGER
-    }
-    return s
-  }
   // Compare legal moves using the chart we already have. Never simulate a
   // discovery or query contents of an unknown hex to pick a route.
   function expedition(s, held = []) {
@@ -85,7 +69,7 @@ const Scouting = (() => {
     return t?.p === p ? t.name : ''
   }
 
-  return { configure, expedition }
+  return { expedition }
 })()
 
 export { Scouting }

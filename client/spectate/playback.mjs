@@ -6,6 +6,7 @@ import { banner, btn, folk } from '../ui/components.mjs'
 import { over } from '../runtime/selectors.mjs'
 import { save } from '../persistence/local.mjs'
 import { resize } from '../map/camera.mjs'
+import { continueAfterLoss } from './continuation.mjs'
 import { castLog } from './history.mjs'
 import { sync } from '../runtime/selection.mjs'
 import { effect, motion, strikeFx } from '../orders/feedback.mjs'
@@ -23,6 +24,7 @@ export function bindSpectatePlayback(ports) {
 
 function stopStage() {
   session.runToken++
+  session.defeatWatch = null
   clearTimeout(session.watchTimer)
   clearTimeout(session.roomWait)
   session.paused = true
@@ -53,13 +55,14 @@ function cameraDeck() {
         ) + btn('log', 'History', 'castHistory')
   put(
     'broadcast',
-    `<div class="castHead"><span>${formatNames[session.game.style]} · ${header}</span>${controls}</div><div class="castScores">${session.game.sides.map((h, p) => `<b class="${p === session.game.turn ? 'turn' : ''}">${banner(p)} ${session.game.style === 'dominion' ? G.town(session.game, session.world.homes[p]).wall : G.wake(session.game) ? G.working(session.game, p).length + '/3 ★ ' + (G.crowned(session.game, p) ? '♛ ' : '') + G.raceValue(session.game, p) + (session.game.pending.includes(p) && G.claim(session.game, p) ? ' · 1/2' : '') : G.points(session.game, p)}${h.dead ? ' ×' : ''}</b>`).join('')}</div>` +
+    `<div class="castHead"><span>${formatNames[session.game.style]} · ${header}</span>${controls}</div><div class="castScores">${session.game.sides.map((h, p) => `<b class="${p === session.game.turn ? 'turn' : ''}">${banner(p)} ${h.dead ? 'out' : session.game.style === 'dominion' ? G.town(session.game, session.world.homes[p]).wall : G.wake(session.game) ? G.working(session.game, p).length + '/3 ★ ' + (G.crowned(session.game, p) ? '♛ ' : '') + G.raceValue(session.game, p) + (session.game.pending.includes(p) && G.claim(session.game, p) ? ' · 1/2' : '') : G.points(session.game, p)}</b>`).join('')}</div>` +
       '<div class="castControls">' +
       (over()
         ? ''
         : session.room
           ? '<b>Watching · ' + folk(session.game.turn)[0] + '</b>'
           : btn('play', session.paused ? 'Play' : 'Pause', 'main') + btn('step', 'One turn', 'key')) +
+      (session.defeatWatch ? btn('returnResult', 'My result', 'key') : '') +
       btn('goal', 'Scores', 'key') +
       btn('menu', 'Menu', 'key') +
       '</div>' +
@@ -74,8 +77,9 @@ function cameraDeck() {
     resize()
   }
 }
-function stage() {
+function stage(original = null) {
   stopStage()
+  session.defeatWatch = original
   session.player = session.game.turn
   v.cam = { fit: true }
   v.mode = 'land'
@@ -83,10 +87,35 @@ function stage() {
   sync()
   save()
 }
+function watchBotsFinish() {
+  if (session.defeatWatch) return false
+  const copy = continueAfterLoss(session.game, session.room)
+  if (!copy) return false
+  // The player's result stays authoritative, including their fog and turn log.
+  // Only the simulation lives in memory. A fresh game discards it via stopStage.
+  const { game, player, notes, castSpeed, castMessage } = session
+  const { sel, mode, cam } = v
+  session.game = copy
+  session.notes = []
+  session.castMessage = 'Tap Play to follow the survivors. Tap the speed to change it.'
+  session.castSpeed = 1
+  stage({ game, player, notes, castSpeed, castMessage, view: { sel, mode, cam } })
+  return true
+}
+function returnToResult() {
+  if (!session.defeatWatch) return false
+  const { view, ...original } = session.defeatWatch
+  stopStage()
+  Object.assign(session, original)
+  Object.assign(v, view, { fx: null, motion: null, arrival: null })
+  sync()
+  return true
+}
 async function runCast() {
   if (session.castBusy || over() || session.room || session.game.mode !== 'watch') return
   const token = session.runToken
   session.castBusy = true
+  if (session.defeatWatch) session.castMessage = ''
   const p = session.game.turn
   session.player = p
   for (const a of Captain.plan(session.game)) {
@@ -141,4 +170,4 @@ async function runCast() {
   if (!session.paused) session.watchTimer = setTimeout(runCast, 1100 / session.castSpeed)
 }
 
-export { cameraDeck, runCast, stage, stopStage }
+export { cameraDeck, runCast, stage, stopStage, watchBotsFinish, returnToResult }

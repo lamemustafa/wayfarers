@@ -12,7 +12,7 @@ export function bindPersistenceLocal({ Harbour }) {
 
 const gameSlot = campaignSlot(sharedDevice, location)
 export function save() {
-  if (session.tutorial) return
+  if (session.tutorial || session.defeatWatch) return
   if (session.room?.shared) {
     rememberPlan()
     return

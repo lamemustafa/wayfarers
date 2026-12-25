@@ -15,13 +15,13 @@ function legend() {
     'Read the coast',
     btn(
       'routeToggle',
-      session.previewMoves ? 'Return to one-tap moves' : 'Preview before moving',
+      session.previewMoves ? 'Return to one-tap moves' : 'Use two taps to move',
       'wide main',
       'aria-pressed="' + session.previewMoves + '"'
     ) +
-      '<p>Each crew moves once. Footprints show moves. Tap Attack to see enemies in range. Pick one to check damage, then Strike once. A Banner heals nearby allies at round end. Plan healing shows who benefits. Other crews do not attack automatically. With previews on, a tap shows the route and what you can do on arrival. Confirm to move. Keyboard users can press Shift + Enter on a tile.</p>' +
+      '<p>Each crew moves once. Footprints show moves. Tap Attack to see enemies in range. Pick one to check damage, then Strike once. A Banner heals nearby allies at round end. Plan healing shows who benefits. Other crews do not attack automatically. With two taps on, tap a tile to mark it, then tap it again to move. Keyboard users can press Shift + Enter on a tile.</p>' +
       `<div class="keyList">
- <div>${ic('foot')}<span><b>Solid outline · move and act</b><br>Tap a footprint to move. Hold the tile to preview the route and jobs.</span></div>
+ <div>${ic('foot')}<span><b>Solid outline · move and act</b><br>Hold a footprint to see your route and jobs.</span></div>
  <div><b class="stopMark">2</b><span><b>Dashed outline · move only</b><br>The number counts steps. Gold fish allow fishing with Nets. A gold foot keeps your action. You can enter only visible tiles. Fog can hide nearby rivals.</span></div>
  ${session.game.charters ? '<div>' + ic('anchor') + '<span><b>Gold anchor</b> · a mast anchor marks an available port upgrade. Sail two steps from a Pilot station and gather on landing. An enemy next to the beach blocks the bonus.</span></div>' : ''}
  <div>${ic('anchor')}<span><b>Port site</b> · move a ready crew onto a free shoal. While wading, choose Build port for ${portPrice()}. ${portYield()}.</span></div>

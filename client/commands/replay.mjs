@@ -8,7 +8,7 @@ import { copyCoast } from '../setup/share.mjs'
 import { savePost, story } from '../objectives/story.mjs'
 import { select } from '../runtime/selection.mjs'
 import { musterCrews } from '../orders/groups.mjs'
-import { cameraDeck, runCast } from '../spectate/playback.mjs'
+import { cameraDeck, returnToResult, runCast, watchBotsFinish } from '../spectate/playback.mjs'
 import { copySeat, invite } from '../online/invitation.mjs'
 import { submitTurn } from '../transport.mjs'
 import { score } from '../objectives/score.mjs'
@@ -87,6 +87,16 @@ export function handleReplay({ code, k, b, j }) {
   if (k === 'leave') {
     location.replace(location.pathname + '#local')
     location.reload()
+    return
+  }
+  if (k === 'watchBotsFinish') {
+    close()
+    watchBotsFinish()
+    return
+  }
+  if (k === 'returnResult') {
+    close()
+    if (returnToResult()) score()
     return
   }
   if (k === 'play' || k === 'step') {

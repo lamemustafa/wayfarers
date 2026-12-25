@@ -35,7 +35,7 @@ function guide() {
         '</p>' +
         (planning
           ? '<h3>Plan together</h3>' + PlanDesk.rules()
-          : '<p>Select one crew, then tap a tile. A footprint leaves one action. A numbered move uses it. Tap an enemy in range to preview a strike. Rivals wait for you to end your turn.</p>') +
+          : '<p>Select one crew, then tap a tile. A footprint leaves one action. A blue number uses it. Gold footprints keep it. Tap an enemy in range to preview a strike. Rivals wait for you to end your turn.</p>') +
         btn('legend', 'Read the map symbols', 'wide main') +
         topic(
           'Where should I start?',
@@ -57,7 +57,7 @@ function guide() {
         ) +
         topic(
           'Training, beds and replacements',
-          'Beds limit how many crews you can keep. Recruits are people ready to train. You can train in several towns this turn. Each usually trains once. Recruits and beds are shared across towns. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.'
+          'Everyone starts with 3 shared beds plus 1 in the capital. A regular crew uses one bed. Grow a town or build a port for more beds. Recruits are people ready to train. You can train in several towns this turn. Each usually trains once. Recruits and beds are shared across towns. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.'
         ) +
         topic(
           'Research and evolution',
@@ -90,14 +90,6 @@ function guide() {
             ' here. ' +
             G.legacies[G.clan(session.game, session.player)][2]
         ) +
-        (session.game.count < 3 || session.game.settings?.options?.crewSearch
-          ? ''
-          : topic(
-              'Scouting by kite',
-              'After a capital falls or round ' +
-                Math.ceil(session.world.limit * 0.75) +
-                ', whichever comes first, check your objective for a scouting option. Spend 2 Logs and one action to see through fog or speed up a march. Wait three rounds to launch again.'
-            )) +
         btn('goal', 'Check capitals', 'wide')
     )
 

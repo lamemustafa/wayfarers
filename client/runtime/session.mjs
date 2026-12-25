@@ -36,6 +36,7 @@ const session = {
   clean: false,
   paused: true,
   castBusy: false,
+  defeatWatch: null,
   runToken: 0,
   endGuard: null,
   tutorial: null,

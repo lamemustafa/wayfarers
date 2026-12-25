@@ -4,7 +4,7 @@ const { patrolOrders, watch } = require('./watch.cjs')
 const { act, flights, afford } = require('./actions.cjs')
 const { available } = require('./lights.cjs')
 const { tasks, laborKeys } = require('./work.cjs')
-const { signal, sight } = require('./vision.cjs')
+const { legacySignal, sight } = require('./vision.cjs')
 const { melee, reach } = require('./skills.cjs')
 const { fare } = require('./settlements.cjs')
 const { travel } = require('./movement.cjs')
@@ -23,8 +23,6 @@ function field(s, u) {
   if (u.xp >= 2 && u.rank < 2) for (const v of [1, 2]) a.push(act('promote', u.at, u.at, v))
   if (u.done || !available(s, u)) return a
   a.push(...tasks(s, u), ...flights(s, u))
-  const kite = signal(s, u)
-  if (kite) a.push(kite)
   if (t?.p === -1 && (melee(u.r) || u.r === 4) && !u.fast) a.push(act('settle', u.at, u.at, 0, fare(s, p, u)))
   if (!u.moved) a.push(...travel(s, u))
   if (!u.fast) {
@@ -47,13 +45,13 @@ function legal(s, a) {
     return order && same(order, a) && afford(s, order) ? order : undefined
   }
   if (a.k === 'signal') {
-    const action = signal(s, unit(s, a.i), a.v)
+    const action = legacySignal(s, unit(s, a.i), a.v)
     return action && same(action, a) && afford(s, action) ? action : undefined
   }
   const list =
     a.k === 'study'
       ? choices(s)
-      : ['hit', 'go', 'promote', 'settle', 'fly', 'signal', ...laborKeys].includes(a.k)
+      : ['hit', 'go', 'promote', 'settle', 'fly', ...laborKeys].includes(a.k)
         ? field(s, unit(s, a.i))
         : city(s, town(s, a.i))
   return list.find((b) => same(a, b) && afford(s, b))

@@ -8,7 +8,7 @@ import { close } from '../ui/dialogs.mjs'
 import { charters } from '../navy/charters.mjs'
 import { catalog } from '../map/terrain.mjs'
 import { select, sync } from '../runtime/selection.mjs'
-import { voyageSearch, windRose } from '../map/scout.mjs'
+import { voyageSearch } from '../map/scout.mjs'
 import { issueOrders, musterCrews, ordersDesk } from '../orders/groups.mjs'
 import { next } from '../orders/next.mjs'
 import { advance, collect, marchPreview } from '../orders/march.mjs'
@@ -45,7 +45,6 @@ export function handleOrders({ code, k, b, j }) {
     catalog(k)
     return
   }
-  if (k === 'act' && b === 'signal') return windRose(v.sel)
   if (k === 'act') {
     const v0 = +code.split(':')[2]
     return commit(get(b, v0))
@@ -66,12 +65,6 @@ export function handleOrders({ code, k, b, j }) {
   if (k === 'column') return marchPreview(j)
   if (k === 'advance') return advance(j)
   if (k === 'explore') return voyageSearch()
-  if (k === 'wind') return windRose(j)
-  if (k === 'launchKite' && panel.open && panel.dataset.kind === 'wind') {
-    const a = G.signal(session.game, G.unit(session.game, j), Number(code.split(':')[2]))
-    if (a) return commit(a, true)
-    return
-  }
   if (k === 'orders') return ordersDesk()
   if (k === 'toggleBatch') return ordersDesk(!!(j & 1), !!(j & 2), !!(j & 4))
   if (k === 'batch') return issueOrders(j)

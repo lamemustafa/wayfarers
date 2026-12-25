@@ -10,12 +10,6 @@ import { select } from '../runtime/selection.mjs'
 import { canAct } from '../runtime/mode.mjs'
 import { quote } from '../research/route.mjs'
 
-/** @type {typeof import("./coach.mjs").Guide} */
-let Guide
-export function bindGuideFirstRound(ports) {
-  ;({ Guide } = ports)
-}
-
 const FirstPlay = (() => {
   const preference = () => key + '.preview.' + session.room.code + '.' + session.player
   let choice,
@@ -38,32 +32,27 @@ const FirstPlay = (() => {
       sessionStorage.setItem(owner, choice)
     } catch {}
   }
-  function finishGuide() {
-    // Preview is already mandatory during the lesson. Keep the same gesture
-    // afterwards unless the player has picked one-tap on this device.
-    if (choice === null) setCheck(true)
-  }
   function modeButton() {
-    const check = session.previewMoves || (choice === null && Guide.on)
+    const check = session.previewMoves
     return btn(
       'guide:mode',
       ic(check ? 'check' : 'foot', 17) +
         '<span><b>' +
-        (check ? 'Preview moves first' : 'One tap moves immediately') +
+        (check ? 'Tap twice to move' : 'One tap moves immediately') +
         '</b><small>' +
-        (check ? 'Tap a tile to check it first.' : 'Hold a tile to check it first.') +
+        (check ? 'Tap once to mark, again to move.' : 'Hold a tile to check it first.') +
         '</small></span><em>Change</em>',
       'moveMode',
-      'aria-label="Change how to move. ' + (check ? 'Previews on' : 'One tap on') + '"'
+      'aria-label="Change how to move. ' + (check ? 'Two taps on' : 'One tap on') + '"'
     )
   }
   function motionChoice() {
-    const check = session.previewMoves || (choice === null && Guide.on)
+    const check = session.previewMoves
     show(
       'moveChoice',
       'Moving on the map',
       '<p>Pick how to move in this room. Change this from the compass menu any time.</p>' +
-        ['Preview first', 'Move in one tap']
+        ['Move in two taps', 'Move in one tap']
           .map((text, i) =>
             btn(
               'guide:modePick:' + i,
@@ -72,15 +61,15 @@ const FirstPlay = (() => {
                 text +
                 '</b><small>' +
                 (i
-                  ? 'Hold a tile for a preview. A normal tap sends the order.'
-                  : 'See the route and any job you can do there. Tap Move here to send the order.') +
+                  ? 'Tap a marked tile once to go there.'
+                  : 'Tap a tile to mark it. Tap it again to move. Tap another tile to change your mind.') +
                 '</small></span>',
               'moveMode',
               'aria-pressed="' + (check === !i) + '"'
             )
           )
           .join('') +
-        '<p class="caption">The guide always checks your destination. There’s no undo in a shared game.</p>' +
+        '<p class="caption">Hold a tile for details. Shared moves can’t be undone.</p>' +
         btn('close', 'Back to map', 'wide')
     )
   }
@@ -114,7 +103,7 @@ const FirstPlay = (() => {
     if (list.some((a) => a.k === 'salvage')) return 'Salvage gives you 3 Insight and 2 Ore once.'
     if (list.some((a) => a.k === 'settle' && G.afford(session.game, a)))
       return 'Settle here to gain beds and a place to train.'
-    return 'Tap a footprint to check a move, or finish the round.'
+    return 'Hold a footprint for details, or finish the round.'
   }
   function note(a) {
     if (!a) return ''
@@ -279,7 +268,6 @@ const FirstPlay = (() => {
     )
   }
   return {
-    finishGuide,
     restore,
     modeButton,
     motionChoice,

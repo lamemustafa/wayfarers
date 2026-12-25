@@ -55,10 +55,8 @@ export function handleWaiting({ code, k, b, j }) {
         'park',
         'explore',
         'aim',
-        'wind',
         'flight',
         'firstUnit',
-        'launchKite',
       ].includes(k)
     )
       return

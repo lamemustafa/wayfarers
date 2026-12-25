@@ -11,7 +11,7 @@ import { center } from '../map/camera.mjs'
 import { close, show } from '../ui/dialogs.mjs'
 import { secondCoast } from '../guide/opening-plans.mjs'
 import { choose, sync } from '../runtime/selection.mjs'
-import { canGroup, kiteBrief, scoutLink } from '../map/scout.mjs'
+import { canGroup, scoutLink } from '../map/scout.mjs'
 import { marchButton } from './march.mjs'
 import { snapshot } from './feedback.mjs'
 import { canAct } from '../runtime/mode.mjs'
@@ -84,8 +84,7 @@ function ordersDesk(move = true, work = true, sail = true) {
     why +
     '</p></div>' +
     scoutLink() +
-    secondCoast() +
-    kiteBrief()
+    secondCoast()
   if (ships.length)
     text += toggle(
       included ^ 4,
@@ -183,7 +182,7 @@ function ordersDesk(move = true, work = true, sail = true) {
         )
         .join('')
   if (to != null) text += btn('focus:' + to, 'Show ' + tag, 'wide')
-  text += btn('roster', 'All units', 'wide') + btn('legend', 'Map key & previews', 'wide')
+  text += btn('roster', 'All units', 'wide') + btn('legend', 'Map key & move controls', 'wide')
   show('batch', 'Field orders', text)
 }
 

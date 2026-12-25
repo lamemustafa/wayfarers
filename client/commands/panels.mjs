@@ -101,7 +101,7 @@ export function handlePanels({ code, k, b, j }) {
     else session.previewMoves = !session.previewMoves
     close()
     sync()
-    toast(session.previewMoves ? 'Tap a destination to preview' : 'One-tap moves on')
+    toast(session.previewMoves ? 'Tap the same tile twice to move' : 'One-tap moves on')
     return
   }
   if (k === 'openings') {

@@ -44,6 +44,8 @@ body.watchRound main>:not(#board){visibility:hidden!important}
 #placeCue::after{inset:2px;background:#fffcef}
 #placeCue span{position:relative;display:block;white-space:nowrap;background:#093939;color:#fffaeb;padding:8px 11px;border-radius:9px;font-size:13px;font-weight:720;line-height:1.25}
 #placeCue:has(span){display:flex;align-items:center;justify-content:center}
+#placeCue span{border:1px solid #ffefba;flex:none;text-align:center;max-width:224px;white-space:normal}
+#placeCue span b{display:block;color:#ffda79;font-size:14px;margin-top:3px}
 
 /* Make the preview read as part of the field, with a second target row for crowded tiles. */
 body.pickMode main>:not(#board),body.viewOnly main>:not(#board){visibility:hidden!important}

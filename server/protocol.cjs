@@ -68,6 +68,7 @@ function finish(t,now){
  }
  if(r.s.winner===null&&!E.people(r.s).length){r.s.winner=-1;r.s.reason='noHumans'}
  const archive=Stand.capture(t,r)
+ r.s.crewSearch=true
  Object.assign(t,empty(),archive,r,{version:t.version+1,updated:now})
 }
 // A request only settles one expired round. No unattended chain of idle turns.

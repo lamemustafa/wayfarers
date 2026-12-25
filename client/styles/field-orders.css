@@ -247,3 +247,6 @@ main #deck #card[data-orders]:has(.crewNeed) {
     row-gap: 4px;
   }
 }
+#panel .bedMath {margin:8px 0;font-size:15px}
+#panel .bedMath summary {cursor:pointer;min-height:44px;padding:12px 0;color:#115853;font-weight:750}
+#panel .bedMath div {display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6d7bc}

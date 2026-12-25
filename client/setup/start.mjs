@@ -1,4 +1,3 @@
-import { Scouting } from './scouting.mjs'
 import { G } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
@@ -39,7 +38,7 @@ function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, opt
   session.pins = {}
   v.busy = false
   v.arrival = v.aim = v.target = v.motion = v.fx = null
-  session.game = Scouting.configure(G.start(seed, size, land, count, cl, first, options))
+  session.game = G.start(seed, size, land, count, cl, first, options)
   session.world = G.W(session.game)
   session.player = session.game.mode === 'solo' ? 0 : session.game.turn
   v.sel = session.world.spawns[session.player]

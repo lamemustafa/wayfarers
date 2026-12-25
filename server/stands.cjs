@@ -42,6 +42,7 @@ function screen(t,p,x){
 // reconnect returns a player's own accepted prefix.
 function includes(old,orders){
  const list=(old||[]).flat()
- return orders.length>=list.length&&list.every((a,i)=>G.same(a,orders[i]))
+ // Grandfather only the exact orders already acknowledged by the host.
+ return orders.length>=list.length&&!orders.slice(list.length).some(a=>a.k==='signal')&&list.every((a,i)=>G.same(a,orders[i]))
 }
 module.exports={capture,screen,includes}

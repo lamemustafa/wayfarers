@@ -23,7 +23,8 @@ const Stands = (() => {
     ticket,
     clock,
     failed = false,
-    loading = false
+    loading = false,
+    playlist = []
   // Generate only terrain. The camera receives a masked, historical set of pieces.
   function arrive(d, key, id) {
     if (info || !d.map) return
@@ -118,6 +119,7 @@ const Stands = (() => {
     )
   }
   function hub(note = '') {
+    playlist = []
     const d = info,
       n = d.card.toReversed ? d.card.toReversed() : d.card.slice().reverse()
     const preserve = panel.open && panel.dataset.kind === 'gallery'
@@ -130,9 +132,11 @@ const Stands = (() => {
         : 'The last human capital fell'
       : 'Round ' + d.round + ' in progress'
     const text = d.finished
-      ? 'The match ended. These replays show the last shared battles.'
+      ? d.final.reason === 'noHumans'
+        ? 'The room stopped when the last human lost. Replay the shared battles below.'
+        : 'The match ended. Replay the last shared battles below.'
       : 'Two completed rounds behind. Only places visible to at least two sides appear.'
-    const line = (item, i) =>
+    const line = (item) =>
       btn(
         'theatre:' + item.round,
         '<span>' +
@@ -145,11 +149,15 @@ const Stands = (() => {
           (item.count === 1 ? 'event' : 'events') +
           (item.clashes ? ' · ' + item.clashes + (item.clashes === 1 ? ' strike' : ' strikes') : '') +
           '</small></span><strong>Watch ›</strong>',
-        'screening' + (!i ? ' main' : '')
+        'screening' + (matches.length === 1 ? ' main' : '')
       )
     const past = matches.length
-      ? matches.map(line).join('')
-      : '<p class="quietSea">No shared action to show yet. The next replay will appear here.</p>'
+      ? (matches.length > 1
+          ? btn('playlist', ic('next', 19) + ' Watch ' + matches.length + ' rounds in order', 'wide main')
+          : '') + matches.map(line).join('')
+      : d.finished
+        ? '<p class="quietSea">No shared battles were recorded.</p>'
+        : '<p class="quietSea">No shared action to show yet. The next replay will appear here.</p>'
     const loss = d.loss
     const home = Object.values(loss.opening?.towns || {}).find(
       (t) => t.home === session.player && t.p === session.player
@@ -192,8 +200,20 @@ const Stands = (() => {
     session.room.feed = tape.events
     Film.start()
   }
+  // Snapshot round numbers only. Fetch one permitted historical tape at a time.
+  function advance() {
+    if (!playlist.length) return hub('Replay finished.')
+    return action('theatre:' + playlist.shift())
+  }
   async function action(cmd) {
     if (loading) return
+    if (cmd === 'playlist') {
+      playlist = info.card
+        .filter((e) => e.count)
+        .map((e) => e.round)
+        .sort((a, b) => a - b)
+      return advance()
+    }
     if (cmd === 'lossTape') return play(info.loss)
     if (cmd === 'lesson') {
       const test = info.loss.lesson
@@ -229,6 +249,8 @@ const Stands = (() => {
     }
     if (!cmd.startsWith('theatre:')) return hub()
     loading = true
+    if (panel.open && $('feedStatus'))
+      $('feedStatus').textContent = 'Loading round ' + cmd.split(':')[1] + '…'
     try {
       const r = await sendTable({ op: 'watch', code, ticket, round: +cmd.split(':')[1] }, 6000)
       if (r.map?.chart) {
@@ -247,6 +269,10 @@ const Stands = (() => {
     get active() {
       return !!info
     },
+    get hasNext() {
+      return playlist.length > 0
+    },
+    advance,
     arrive,
     hub,
     action,

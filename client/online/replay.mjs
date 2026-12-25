@@ -54,8 +54,8 @@ const Film = (() => {
       if (key === 'exit') return stop(true)
       if (key === 'rate') {
         chosenRate = true
-        speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1
-        keyEl('rate').textContent = speed + '×'
+        speed = speed === 1 ? 2 : speed === 2 ? 4 : speed === 4 ? 0.5 : 1
+        showRate()
         return
       }
       if (key === 'play') {
@@ -76,6 +76,11 @@ const Film = (() => {
       playing = false
       seek(index + (key === 'next' ? 1 : -1), true)
     }
+  }
+  function showRate() {
+    const btn = keyEl('rate')
+    btn.textContent = speed + '×'
+    btn.setAttribute('aria-label', 'Playback speed ' + speed + '×. Tap to change speed.')
   }
   const keyEl = (k) => dialog.querySelector('[data-film="' + k + '"]')
   function apply(d) {
@@ -205,7 +210,13 @@ const Film = (() => {
     keyEl('back').disabled = index === 0
     keyEl('next').disabled = index === n - 1
     keyEl('play').textContent = playing ? 'Pause' : index === n - 1 && changed ? 'Replay' : 'Play'
-    keyEl('exit').textContent = automatic && !Stands.active && !over() ? 'Results' : playing ? 'Skip' : 'Done'
+    keyEl('exit').textContent = Stands.active
+      ? 'Back'
+      : automatic && !Stands.active && !over()
+        ? 'Results'
+        : playing
+          ? 'Skip'
+          : 'Done'
     dialog.dataset.event = e.k
     dialog.dataset.motion = scene.motion ? 'on' : 'off'
     draw()
@@ -230,6 +241,10 @@ const Film = (() => {
       render()
     } else if (progress >= 1100) {
       if (index === report.events.length - 1) {
+        if (Stands.active && Stands.hasNext) {
+          stop(false)
+          return Stands.advance()
+        }
         if (automatic) return stop(true)
         playing = false
         render()
@@ -253,7 +268,7 @@ const Film = (() => {
     playing = jump === null && !v.still
     if (!chosenRate) {
       speed = auto && report.events.length > 12 ? 2 : 1
-      keyEl('rate').textContent = speed + '×'
+      showRate()
     }
     document.body.classList.add('watchRound')
     dialog.showModal()

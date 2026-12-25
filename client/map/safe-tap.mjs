@@ -6,24 +6,69 @@ import { active } from '../runtime/selectors.mjs'
 import { rect, tile } from './camera.mjs'
 import { canAct } from '../runtime/mode.mjs'
 
-/** @type {typeof import("../guide/coach.mjs").Guide} */
-let Guide
-export function bindMapSafeTap(ports) {
-  ;({ Guide } = ports)
-}
+import { stepHint } from './step-hint.mjs'
 
 // A press highlights the tile. A boundary hit may orient you, but never spends an order.
 const SafeTap = (() => {
-  let press, ring, timeout
+  let press, ring, timeout, pending, hoverStep
   function hide() {
     clearTimeout(timeout)
+    hoverStep = null
     ring?.remove()
   }
   function clear() {
-    press = null
+    press = pending = null
     hide()
   }
-  function mark(i, hint = false) {
+  // A confirmation never outlives its exact legal move, seat or board version.
+  function confirm(step) {
+    const same =
+      pending?.step === step &&
+      pending.game === session.game &&
+      pending.version === session.room?.version &&
+      pending.round === session.game.round &&
+      pending.player === session.player &&
+      pending.id === active()?.id
+    clear()
+    if (same) return true
+    pending = {
+      step,
+      game: session.game,
+      version: session.room?.version,
+      round: session.game.round,
+      player: session.player,
+      id: active()?.id,
+    }
+    mark(step.j, stepHint(step), 'Tap again to move')
+    timeout = setTimeout(clear, 6000)
+    return false
+  }
+  function hover(e) {
+    if (
+      press ||
+      pending ||
+      e.pointerType !== 'mouse' ||
+      e.buttons ||
+      !session.game ||
+      session.tutorial ||
+      panel.open ||
+      v.aim ||
+      v.busy ||
+      v.cam.z < 0.48 ||
+      !canAct()
+    )
+      return
+    const i = tile(e.clientX, e.clientY)
+    const step = v.opts.find((o) => o.k === 'go' && o.j === i)
+    if (step === hoverStep) return
+    if (!step) return leave()
+    mark(i, stepHint(step))
+    hoverStep = step
+  }
+  function leave() {
+    if (hoverStep) hide()
+  }
+  function mark(i, hint, instruction) {
     hide()
     if (!ring) {
       ring = document.createElement('div')
@@ -48,13 +93,19 @@ const SafeTap = (() => {
     ring.textContent = ''
     if (hint) {
       const label = document.createElement('span')
-      label.textContent = 'No move yet · Tap the centre'
-      label.style.left = Math.min(innerWidth - 104, Math.max(104, x)) - x + 'px'
-      label.style.top = (y < 155 ? Math.min(75, a.z * 50) + 6 : -Math.min(75, a.z * 50) - 39) + 'px'
+      label.textContent = hint === true ? 'Tap closer to the centre' : hint
+      if (instruction) {
+        const b = document.createElement('b')
+        b.textContent = instruction
+        label.append(b)
+      }
+      label.style.left = Math.min(innerWidth - 115, Math.max(115, x)) - x + 'px'
+      label.style.top =
+        (y < 155 ? Math.min(75, a.z * 50) + 6 : -Math.min(75, a.z * 50) - (instruction ? 51 : 36)) + 'px'
       ring.append(label)
     }
     document.body.append(ring)
-    timeout = setTimeout(hide, hint ? 2300 : 390)
+    if (hint === true) timeout = setTimeout(hide, 2300)
   }
   function nearEdge(i, x, y, type) {
     // Compare the selected hex to all its neighbours using the game's pick metric.
@@ -74,25 +125,15 @@ const SafeTap = (() => {
     })
   }
   function begin(e) {
-    clear()
-    if (
-      !planning ||
-      !session.room ||
-      !canAct() ||
-      session.tutorial ||
-      v.aim ||
-      v.busy ||
-      panel.open ||
-      v.cam.z < 0.48
-    )
-      return
+    hide()
+    if (!canAct() || session.tutorial || v.aim || v.busy || panel.open || v.cam.z < 0.48) return
     const i = tile(e.clientX, e.clientY),
       who = active(),
       z = v.cam.z
     press = {
       i,
       selection: v.sel,
-      version: session.room.version,
+      version: session.room?.version,
       x: e.clientX,
       y: e.clientY,
       z,
@@ -100,11 +141,14 @@ const SafeTap = (() => {
       cy: v.cam.y,
       unit: who?.id,
     }
-    if (i >= 0 && v.opts.some((o) => o.k === 'go' && o.j === i)) mark(i)
+    const step = v.opts.find((o) => o.k === 'go' && o.j === i)
+    if (pending && pending.step !== step) pending = null
+    if (step) mark(i, stepHint(step), pending ? 'Release to move' : '')
   }
   function guarded(e, i) {
     const down = press
-    clear()
+    press = null
+    hide()
     if (
       !planning ||
       !session.room ||
@@ -128,11 +172,13 @@ const SafeTap = (() => {
       down.i !== i ||
       Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 6
     ) {
+      clear()
       if (step) mark(i, true)
       return true
     }
-    if (!step || session.previewMoves || session.checkStep || Guide.on) return false
+    if (!step || session.checkStep) return false
     if (nearEdge(i, e.clientX, e.clientY, e.pointerType) || nearEdge(i, down.x, down.y, e.pointerType)) {
+      clear()
       mark(i, true)
       return true
     }
@@ -171,7 +217,7 @@ const SafeTap = (() => {
       }
     }
   }
-  return { clear, begin, guarded, clearGate }
+  return { clear, begin, guarded, clearGate, confirm, hover, leave }
 })()
 
 export { SafeTap }

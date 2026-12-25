@@ -1,4 +1,4 @@
-const { approach, lookout, posture } = require('./strategy.cjs')
+const { approach, posture } = require('./strategy.cjs')
 const { research } = require('./research.cjs')
 const { G } = require('./common.cjs')
 const { pilot } = require('./pilot.cjs')
@@ -7,8 +7,6 @@ function* plan(s, request, preference = 0) {
   if (request === 'idle' || s.winner !== null) return
   const p = s.turn,
     style = request || approach(s, p)
-  const kite = lookout(s, p)
-  if (kite) yield kite
   const intent = s.style === 'dominion' && style === 'grow' ? posture(s, p) : null
   const a = research(s, style, intent)
   if (a) yield a

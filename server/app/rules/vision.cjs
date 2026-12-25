@@ -11,10 +11,12 @@ const lastWatch = (s) =>
   (s.sides.some((h) => h.dead) || s.round >= Math.ceil(W(s).limit * 0.75)) &&
   s.winner == null
 
-// Six fixed wind bearings plus a watch overhead. The geography calculation
-// touches coordinates only. A pending flight contains no future observations.
-function signal(s, u, v = 0) {
+// Only for replaying an already accepted order in a pre-retirement room.
+// The draft prefix guard in stands.cjs rejects appending a new signal.
+function legacySignal(s, u, v = 0) {
   if (
+    s.mode !== 'room' ||
+    s.crewSearch ||
     !lastWatch(s) ||
     !u ||
     u.patrol != null ||
@@ -51,14 +53,9 @@ function signal(s, u, v = 0) {
   return act('signal', i, i, v, [0, 2, 0, 0], { range, count, aim })
 }
 
-function winds(s, u) {
-  if (!lastWatch(s) || s.sides[s.turn].raised || s.round < s.sides[s.turn].kiteReady) return []
-  const routes = []
-  for (let v = 0; v <= 6; v++) {
-    const a = signal(s, u, v)
-    if (a) routes.push(a)
-  }
-  return routes
+// Old clients and saved itineraries may still ask for available bearings.
+function winds() {
+  return []
 }
 
 function sight(s, p) {
@@ -121,4 +118,4 @@ function mark(s, p, i, d) {
   s.sides[p].news.push([t.name, d, t.grow])
   if (s.sides[p].news.length > 8) s.sides[p].news.shift()
 }
-module.exports = { survey, sight, signal, mark, lastWatch, winds }
+module.exports = { survey, sight, legacySignal, mark, lastWatch, winds }

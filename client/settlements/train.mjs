@@ -89,10 +89,27 @@ function train(pref) {
         .filter((a) => a.k === 'train')
         .map(offer)
         .join('') +
+      bedMath() +
       (seat().port >= 0 && !v.opts.some((o) => o.launch)
         ? btn('fleet', 'Why can’t I launch a ship?', 'wide')
         : '')
   )
 }
 
-export { muster, rolesHelp, train }
+function bedMath() {
+  const s = session.game,
+    p = session.player
+  if (s.style !== 'dominion') return ''
+  return (
+    '<details class="bedMath"><summary>Where do my ' +
+    G.cap(s, p) +
+    ' beds come from?</summary>' +
+    '<p>Every side starts with 3 beds plus 1 in the capital. Each regular crew needs a bed, even at sea.</p>' +
+    '<div>Base beds<b>3</b></div>' +
+    G.mine(s, p)
+      .map((t) => '<div>' + t.name + '<b>+' + G.beds(s, t) + '</b></div>')
+      .join('') +
+    '<p>Grow a settlement or add a port for more beds. Gathering once can pay for a crew without building a farm.</p></details>'
+  )
+}
+export { bedMath, muster, rolesHelp, train }

@@ -19,6 +19,7 @@ export function createTap({
   panel,
   planning,
   preview,
+  markMove,
   save,
   seat,
   select,
@@ -66,9 +67,9 @@ export function createTap({
       a = v.opts.find((a) => a.j === i && ['go', 'hit'].includes(a.k))
     if (Guide.picked(i)) return
     if (a?.k === 'go') {
-      if (Guide.on || session.previewMoves || session.checkStep) preview(i)
-      else return commit(a)
-      return
+      if (session.checkStep) return preview(i)
+      if (session.previewMoves && !markMove(a)) return
+      return commit(a)
     }
     // The practice voyage teaches the strike from the crew panel, not the target picker.
     if (a?.k === 'hit') {

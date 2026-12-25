@@ -38,11 +38,11 @@ function navigation() {
       key === 'orders'
         ? 'Field orders and map key'
         : key === 'learn'
-          ? 'Plan turn, movement previews and map key'
+          ? 'Plan turn, move controls and map key'
           : session.previewMoves
             ? planning && session.room
-              ? 'Map key and move previews'
-              : 'Turn off move previews'
+              ? 'Map key and move controls'
+              : 'Switch to one-tap moves'
             : 'Map key and route previews'
     )
     put(
@@ -56,7 +56,7 @@ function navigation() {
             : key === 'orders'
               ? 'Orders'
               : session.previewMoves
-                ? 'Previews on'
+                ? 'Two taps on'
                 : 'Map key') +
         '</span>'
     )

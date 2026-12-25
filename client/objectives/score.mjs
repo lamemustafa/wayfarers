@@ -7,8 +7,9 @@ import { gameTitle } from '../ui/notifications.mjs'
 import { show } from '../ui/dialogs.mjs'
 import { holdTitle, knownSide, publicShots, wallReport } from './progress.mjs'
 import { wakeScore } from './lights.mjs'
+import { canContinue, watchOption } from '../spectate/continuation.mjs'
 import { challenge } from '../setup/share.mjs'
-import { kiteBrief, scoutLink } from '../map/scout.mjs'
+import { scoutLink } from '../map/scout.mjs'
 import { formatNames } from '../setup/preset.mjs'
 import { canAct, watching } from '../runtime/mode.mjs'
 import { charge, terrainAdvice } from '../guide/field-guide.mjs'
@@ -45,7 +46,11 @@ function reign() {
     'score',
     result,
     body +
-      (session.room ? '' : btn('repeat', 'Rematch', 'wide main') + btn('new', 'New coast', 'wide')) +
+      watchOption(session, btn) +
+      (session.room || session.defeatWatch
+        ? ''
+        : btn('repeat', 'Rematch', canContinue(session.game, session.room) ? 'wide' : 'wide main') +
+          btn('new', 'New coast', 'wide')) +
       challenge() +
       '<details><summary>Final standings</summary>' +
       (final
@@ -154,7 +159,6 @@ function score() {
         ' wall points. A rival who captures it eliminates you.</p>' +
         brief +
         (target || session.signal?.kind === 'sword' ? '' : scoutLink()) +
-        kiteBrief() +
         '<p class="caption">' +
         (!firstTown
           ? 'Take a new kind of wild resource near home for 2 growth. '
@@ -240,7 +244,11 @@ function score() {
               ', then every three.') +
           ' A final Steward is always free.</p>'
         : '') +
-      (done && !session.room ? btn('repeat', 'Rematch', 'wide main') + btn('new', 'New world', 'wide') : '') +
+      (done ? watchOption(session, btn) : '') +
+      (done && !session.room && !session.defeatWatch
+        ? btn('repeat', 'Rematch', canContinue(session.game, session.room) ? 'wide' : 'wide main') +
+          btn('new', 'New world', 'wide')
+        : '') +
       details +
       (session.game.style === 'dominion' && publicShots().length
         ? '<h3>Last bombardment</h3>' +

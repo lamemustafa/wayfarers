@@ -1,6 +1,5 @@
 import { questions } from '../research/effects.mjs'
 import { Sound } from '../audio/effects.mjs'
-import { Scouting } from '../setup/scouting.mjs'
 import { $, G, panel } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
@@ -92,7 +91,7 @@ const voyageOrders = [
   ['study', -1, -1, 26],
 ]
 function portOfCall(n) {
-  const z = Scouting.configure(G.start(44, 0, 0, 2, 2, 0, { mode: 'solo', style: 'dominion', rival: 1 }))
+  const z = G.start(44, 0, 0, 2, 2, 0, { mode: 'solo', style: 'dominion', rival: 1 })
   for (const [k, i, j, v] of voyageOrders.slice(0, n)) {
     if (!k) {
       G.end(z)

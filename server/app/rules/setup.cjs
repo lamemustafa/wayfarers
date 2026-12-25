@@ -23,6 +23,7 @@ function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, opt
     land,
     count,
     ...config,
+    crewSearch: true,
     ...(inland ? { inland } : {}),
     frontier: config.style === 'dominion',
     settings: { seed, size, land, count, cl, first, options },
