@@ -49,6 +49,8 @@ A refused request returns nothing. The board changes only when the round resolve
 
 ## Work independently
 
+* Start a branch from the latest `origin/main` in your own clone or worktree. Never push to `main`.
+* Keep tests silent. Open browsers only through `launch` in `tools/browser.cjs`. It holds back sound in every engine, because WebKit has no mute flag.
 * Give each task a feature folder and its focused test. Agree on any shared interface first. Keep imports acyclic. Connect reverse UI callbacks at startup in `client/runtime/connect.mjs`. The two entry points are `client/main.mjs` and `client/home.mjs`.
 * Run `npm run dev` for a temporary loopback origin and disposable room directory. Reload for page edits. Restart for Node server edits. Use fresh browser contexts for tests. Do not capture private rooms, links, keys, logs or credentials in commits.
 * Edit HTML shells under `client/`. `docs/game.html` and `docs/index.html` are generated. One integration owner runs `npm run build` after combining source changes. Regenerate both pages to resolve a generated-file conflict. Keep the original published art paths under `docs/art` and `docs/source`.
@@ -77,4 +79,4 @@ For room changes test legacy and protected games in separate browser contexts. S
 
 ## Publishing
 
-Read [deploy/README.md](deploy/README.md). Treat a push to main as a production release for Cloudflare Pages, the multiplayer Worker and GitHub Pages. Require explicit release authorization for pushes and deployments. Include the generated pages with their sources and verify the public version after the Pages build finishes. Cloudflare Pages hosts the main site. Keep the nested Pages build and its production service binding in sync with the Worker. Check all three GitHub deployment results. Keep its existing Worker, SQLite class, namespace, coordinator name and migration history stable. The earlier site retains its separate backend. Keep all private room data, credentials and player links out of Git.
+Read [deploy/README.md](deploy/README.md). A merge to `main` is a production release for Cloudflare Pages, the multiplayer Worker and GitHub Pages. Direct pushes to `main` are blocked. Open a pull request as [CONTRIBUTING.md](CONTRIBUTING.md) describes, and merge or deploy only with the owner's explicit yes for that release. Include the generated pages with their sources and verify the public version after the Pages build finishes. Cloudflare Pages hosts the main site. Keep the nested Pages build and its production service binding in sync with the Worker. Check all three GitHub deployment results. Keep its existing Worker, SQLite class, namespace, coordinator name and migration history stable. The earlier site retains its separate backend. Keep all private room data, credentials and player links out of Git.

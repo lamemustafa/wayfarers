@@ -9,7 +9,7 @@
 Both Cloudflare builds follow the same repository on `main`. The Pages project `wayfarers-play` uses root `deploy/pages`, output `dist` and command `cd ../.. && npm ci --ignore-scripts && npm run verify && node deploy/pages/build.mjs`. Preview builds are off. The nested Wrangler file configures Pages only. Leave the root Worker configuration and its production build in place. Check the Pages deployment **and** the Workers build on each release. Verify the new home and `/game`, both older hosts, a saved seat, and a new private multiplayer turn. Keep the client and server compatible during rollout because these jobs finish independently.
 
 
-Treat every push to `main` as a production change. Follow the [release checks](../AGENTS.md) and include both generated pages with their source in an approved push. The checked-in configuration deploys the UI, art and multiplayer API together to the existing Worker. It uses private SQLite-backed Durable Object storage on Workers Free. No Cloudflare credentials belong in the repository.
+Treat every merge to `main` as a production change. `main` accepts only [pull requests](../CONTRIBUTING.md) with a passing `verify` check. Follow the [release checks](../AGENTS.md) and include both generated pages with their source. The checked-in configuration deploys the UI, art and multiplayer API together to the existing Worker. It uses private SQLite-backed Durable Object storage on Workers Free. No Cloudflare credentials belong in the repository.
 
 ### GitHub connection
 

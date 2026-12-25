@@ -57,6 +57,7 @@ npm run dev
 
 The preview prints a local URL on a free port. Each process owns a temporary room directory and builds browser pages in memory on reload. Restart for server changes.
 
+* [Working together](CONTRIBUTING.md) explains branches, pull requests, reviews and releases. Changes reach `main` only through a pull request.
 * [Contributor guide](AGENTS.md) maps each feature to its source, contracts and tests. Start at [the game entry point](client/main.mjs), [command dispatch](client/runtime/dispatch.mjs) or [the multiplayer API](server/api.cjs). Run `npm run trace -- server/app/rules/combat.cjs` to find direct imports and callers.
 * The browser and room adapters share the [rules](server/app/rules) and [bot planners](server/app/ai). The simultaneous resolver validates submitted orders again on the server. The network protocol, seat visibility and room storage stay out of the client bundle.
 * Run `npm run build` to regenerate both standalone pages in `docs/` from the client sources, then `npm run verify`. Commit the regenerated pages with their sources. Keep the art in `docs/source` and `docs/art` available with the pages.
