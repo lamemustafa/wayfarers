@@ -2,6 +2,7 @@ import { $, G, S, ic, planning, put } from '../runtime/core.mjs'
 import { Tactics } from '../combat/tactics.mjs'
 import { Compass } from '../guide/strategy.mjs'
 import { FirstPlay } from '../guide/first-round.mjs'
+import { followUp } from '../combat/follow-up.mjs'
 import { aimLabel } from '../combat/targeting.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
@@ -406,6 +407,26 @@ function card() {
       more
   }
   const link = !a && mode === 'unit' && u?.p === session.player && canAct()
+  if (link && !session.tutorial) {
+    const next = followUp(G, session.game, session.player, u, session.history.at(-1)?.order)
+    if (next) {
+      const { crew, hit } = next
+      const name = G.title(session.game, crew)
+      const victim = hit.wall ? 'Wall' : G.title(session.game, G.unit(session.game, hit.j))
+      keys += detail(
+        'followHit:' + crew.id + ':' + hit.j,
+        (name === G.title(session.game, u) ? 'Aim with another ' : 'Aim with ') +
+          name +
+          '<small>' +
+          victim +
+          ' −' +
+          hit.hit +
+          (hit.back ? ' · Hits back −' + hit.back : ' · No hit back') +
+          '</small>',
+        'main'
+      )
+    }
+  }
   const settlement = !a && mode === 'town' && t?.p === session.player && canAct()
   const ground = !a && mode === 'land' && session.game.sides[session.player].seen[i] && canAct()
   if (G.wake(session.game) && canAct() && !a && mode === 'unit' && u) {

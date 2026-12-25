@@ -1,5 +1,6 @@
 import { Sound } from '../audio/effects.mjs'
 import { $, G } from './core.mjs'
+import { replyPace } from './reply-pace.mjs'
 import { pause, v } from './preferences.mjs'
 import { session } from './session.mjs'
 import { folk } from '../ui/components.mjs'
@@ -49,6 +50,7 @@ async function reply() {
   const known = new Set(sightings().map((e) => e.id))
   v.busy = true
   session.skip = session.swift
+  const pace = replyPace(G, session.game, session.player)
   const homeCam = { ...v.cam }
   let n = 0,
     damage = 0,
@@ -67,9 +69,24 @@ async function reply() {
       const playerTarget =
         hit &&
         (G.unit(session.game, a.j)?.p === session.player || G.town(session.game, a.j)?.p === session.player)
-      if (visible && !session.skip && n < 10 && !v.still) {
+      const show = visible && !session.skip && !v.still && pace.show(n, playerTarget)
+      const seenMove = show && from && (!a.path || a.path.every((i) => view.has(i)))
+      const routine =
+        seenMove &&
+        a.k === 'go' &&
+        known.has(G.unit(session.game, a.i)?.id) &&
+        !a.land &&
+        !a.board &&
+        !a.rescue &&
+        !a.pilot &&
+        !a.road &&
+        !a.guided &&
+        !(a.special >= 0) &&
+        ![5, 6, 8].includes(session.world.map[a.j]) &&
+        !G.town(session.game, a.j)
+      if (show) {
         center(a.j)
-        if (from && (!a.path || a.path.every((i) => view.has(i)))) await motion(a)
+        if (seenMove) await motion(a)
       }
       const litBefore = G.wake(session.game) ? G.working(session.game, session.player).length : 0
       if (!G.execute(session.game, a)) throw Error('Invalid rival order ' + a.k)
@@ -90,7 +107,7 @@ async function reply() {
           damage += a.hit
           if (a.kill) loss++
         }
-        if (!session.skip && n < 10 && !v.still) {
+        if (show && !session.skip) {
           v.fx = {
             i: a.j,
             label,
@@ -103,13 +120,13 @@ async function reply() {
           }
           Sound.play(tone)
           sync()
-          await pause(hit ? 360 : 205)
+          await pause(pace.pauseAfter(a, n, routine))
         }
         n++
       }
       if (over()) break
     }
-    if (!v.still && !session.skip && n === 0) await pause(270)
+    if (!v.still && !session.skip && n === 0 && pace.waitForRival()) await pause(270)
     G.end(session.game)
   }
   v.busy = false
