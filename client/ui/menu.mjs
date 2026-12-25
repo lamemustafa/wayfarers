@@ -1,3 +1,4 @@
+import { primary } from '../persistence/keys.mjs'
 import { $, S, ic, planning } from '../runtime/core.mjs'
 import { FirstPlay } from '../guide/first-round.mjs'
 
@@ -124,7 +125,11 @@ function menu() {
         : '') +
       '<p class="caption">' +
       saved +
-      (live ? ' <a href="./">Main menu</a>' : '') +
+      (live
+        ? ' <a href="./">Main menu</a>'
+        : !room && session.canSave && location.origin === primary
+          ? ' <a href="./#saves">My saved games</a>'
+          : '') +
       '</p>'
   )
 }

@@ -29,7 +29,7 @@ Use the existing Worker. Do not create a second multiplayer service, change its 
 Keep the account, Worker name, object class, `wayfarers-v1` coordinator name, bindings and existing migration entries stable. Keep the SQLite records, invitations and saved device keys backwards compatible. For a bad release, redeploy a compatible prior version against the same storage. Never clear storage or delete the Worker to update code.
 
 - [GitHub Pages](https://lamemustafa.github.io/wayfarers/) publishes `docs/` from `main` and keeps browser-based games on its own origin. Its Host button sends new rooms to the main Cloudflare Pages address.
-- The [original site](https://wayfarers.outercoconut256.chatgpt.site/) keeps its existing multiplayer server, earlier invitations and local saves. Keep this address available. Never transfer seat keys or a private invite to a new origin.
+- The [original site](https://wayfarers.outercoconut256.chatgpt.site/) keeps its existing multiplayer server, earlier invitations and local saves. Keep this address available. A player can opt in on the main domain to copy their own saves and saved seats from these specific sites in the same browser. Preserve the exact origin and opener checks in `client/persistence/bridge.mjs`. Never put seat keys in links or logs. Each room still uses its original service. The original site's `/table` accepts the main client's credential-free cross-origin POST and checks the same private seat. Old invitation links remain valid. The original site is a separate release, outside the GitHub deployment jobs.
 
 ### Local checks
 

@@ -9,13 +9,13 @@ const Sound = (() => {
     bus,
     playing,
     fx = false,
-    resume = false,
+    resume = true,
     armed = false
   const pref = 'starwake.score.v1'
   try {
     const x = JSON.parse(localStorage.getItem(pref))
     fx = !!x?.fx
-    resume = !!x?.music
+    if (typeof x?.music === 'boolean') resume = x.music
   } catch {}
   const save = () => {
     try {
@@ -198,12 +198,14 @@ const Sound = (() => {
     play,
     state: () => ({ scene: mood, fx, resume, music: !!playing }),
     arm: () => {
-      if (fx && !armed)
-        try {
-          start()
-        } catch {
-          fx = false
-        }
+      if (document.hidden || (!fx && !resume)) return
+      try {
+        if (!armed || ctx?.state === 'suspended') start()
+        if (resume && !playing) playing = Score.begin(ctx, mood)
+      } catch {
+        // A browser may deny audio until the next user gesture.
+        armed = false
+      }
     },
   }
 })()

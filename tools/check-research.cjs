@@ -139,6 +139,23 @@ async function run(browser, engine, style, width, height) {
     }
 
     await page.locator('#research').tap()
+    assert.equal(await page.locator('#panel').getAttribute('data-kind'), 'index')
+    const goalCount = style === 'dominion' ? 10 : 9
+    await page.waitForFunction(async (expected) => {
+      const images = Array.from(document.querySelectorAll('#goals img'))
+      await Promise.all(images.map((image) => image.decode().catch(() => {})))
+      return images.length === expected && images.every((image) => image.complete && image.naturalWidth > 0)
+    }, goalCount)
+    const goals = await page.locator('#goals button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const art = button.querySelector('img')
+        return { src: art.currentSrc || art.src, loaded: art.complete && art.naturalWidth > 0 }
+      })
+    )
+    assert.equal(goals.length, goalCount)
+    assert.equal(new Set(goals.map((goal) => goal.src)).size, goalCount)
+    assert(goals.every((goal) => goal.loaded))
+    await page.locator('#researchMap').tap()
     assert.equal(await op('overview').innerText(), 'All ' + count)
     for (let k = 0; k < count; k++) {
       // Traverse real DOM handlers, without waiting for scroll animations in this catalog sweep.
@@ -184,6 +201,7 @@ async function run(browser, engine, style, width, height) {
     await page.reload()
     await page.waitForSelector('[data-loaded]')
     await page.locator('#research').tap()
+    await page.locator('.trackGoal').tap()
     await check(8)
     await page.locator('.payStudy').tap()
     await check(4)
@@ -207,6 +225,7 @@ async function run(browser, engine, style, width, height) {
     await page.reload()
     await page.waitForSelector('[data-loaded]')
     await page.locator('#research').tap()
+    await page.locator('#researchMap').tap()
     assert.equal(await page.locator('.study [data-op^="study:"]').count(), 0)
     assert(G.has((await read()).s, 0, 3))
     assert.deepEqual(failures, [])

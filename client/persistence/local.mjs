@@ -3,14 +3,14 @@ import { session } from '../runtime/session.mjs'
 import { toast } from '../ui/notifications.mjs'
 import { watching } from '../runtime/mode.mjs'
 import { readCampaign, snapshot, writeCampaign } from './campaign.mjs'
-import { localSlot } from './keys.mjs'
+import { campaignSlot } from './keys.mjs'
 
 let rememberPlan
 export function bindPersistenceLocal({ Harbour }) {
   rememberPlan = Harbour.remember
 }
 
-const gameSlot = localSlot(sharedDevice)
+const gameSlot = campaignSlot(sharedDevice, location)
 export function save() {
   if (session.tutorial) return
   if (session.room?.shared) {

@@ -479,6 +479,207 @@
   line-height: 1.2;
   margin: 0 0 6px;
 }
+
+/* A single visual entry, with details only on demand. */
+#panel[data-kind='index'] .goalSearch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#panel[data-kind='index'] .researchMap {
+  border-radius: 12px;
+}
+#panel[data-kind='index'] .goalCost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 14px;
+  color: #fff6e4;
+  background: #674080;
+  padding: 4px 1px;
+  border-radius: 8px;
+}
+#panel[data-kind='index'] #entries .discoveryRow > svg {
+  justify-self: center;
+}
+#panel[data-kind='index'] .goalHint {
+  float: right;
+  color: #694582;
+  font-size: 12px;
+  line-height: 44px;
+  font-weight: 700;
+}
+#panel[data-kind='index'] .goalSearch input {
+  flex: 1;
+  min-width: 0;
+}
+#panel[data-kind='index'] .researchMap,
+#panel[data-kind='index'] #showGoals {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  width: auto;
+  font-size: 14px;
+  padding: 6px 11px;
+  color: #113f3e;
+  background: #e4eee5;
+  border: 1px solid #8aaea4;
+  box-shadow: none;
+}
+#panel[data-kind='index'] #showGoals {
+  padding: 3px 0 0;
+  background: transparent;
+  border: 0;
+}
+#panel[data-kind='index'] #showGoals[hidden],
+#panel[data-kind='index'] #entries[hidden] {
+  display: none;
+}
+#panel[data-kind='index'] #goalStart h3 {
+  margin: 13px 0 10px;
+  color: #214740;
+  font-size: 16px;
+}
+#panel[data-kind='index'] .trackGoal {
+  margin-top: 10px;
+}
+#panel[data-kind='index'] .band .insight {
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #694582;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#panel[data-kind='index'] .band .insight span {
+  font-size: 12px;
+  color: #306853;
+}
+#panel[data-kind='index'] #goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 6px;
+}
+#panel[data-kind='index'] #goals button {
+  display: flex;
+  min-width: 0;
+  min-height: 77px;
+  align-items: center;
+  gap: 0;
+  padding: 1px 5px 1px 0;
+  text-align: left;
+  color: #143b3b;
+  background: #f6ebd2;
+  border: 1px solid #d8c29a;
+  border-bottom-width: 2px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+#panel[data-kind='index'] #goals button:is([data-want='0'], [data-want='1'], [data-want='7']) {
+  background: #e4efdc;
+  border-color: #aac7a3;
+}
+#panel[data-kind='index'] #goals button:is([data-want='2'], [data-want='3'], [data-want='6']) {
+  background: #dcefed;
+  border-color: #9dbebc;
+}
+#panel[data-kind='index'] #goals button:is(:hover, :focus-visible) {
+  background: #ffdf94;
+  border-color: #bd8234;
+}
+#panel[data-kind='index'] #goals img {
+  width: 47%;
+  height: 76px;
+  object-fit: contain;
+  flex: none;
+}
+#panel[data-kind='index'] #goals span {
+  min-width: 0;
+}
+#panel[data-kind='index'] #goals strong,
+#panel[data-kind='index'] #goals small {
+  display: block;
+}
+#panel[data-kind='index'] #goals strong {
+  font-size: 16px;
+  line-height: 1.1;
+}
+#panel[data-kind='index'] #goals small {
+  margin-top: 4px;
+  color: #39544d;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+@media (max-width: 420px) {
+  #panel[data-kind='index'] .band .insight span {
+    display: none;
+  }
+}
+#panel[data-kind='index'] .discoveryRow {
+  display: flex;
+  align-items: center;
+  min-height: 66px;
+  gap: 8px;
+  text-align: left;
+}
+#panel[data-kind='index'] #entries .discoveryRow:not([hidden]) {
+  grid-template-columns: 54px minmax(0, 1fr) 47px;
+}
+#panel[data-kind='index'] .discoveryArt {
+  width: 47px;
+  height: 54px;
+  flex: none;
+  overflow: visible;
+}
+#panel[data-kind='index'] .discoveryArt img {
+  width: 62px;
+  height: 70px;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(-7px, -8px) scale(1.1);
+}
+#panel[data-kind='index'] .discoveryRow > strong {
+  min-width: 0;
+}
+@media (max-width: 360px) {
+  #panel[data-kind='index'] #entries .discoveryRow:not([hidden]) {
+    grid-template-columns: 44px minmax(0, 1fr) 42px;
+  }
+  #panel[data-kind='index'] .discoveryArt img {
+    width: 51px;
+    transform: translate(-5px, -8px);
+  }
+  #panel[data-kind='index'] #goals {
+    gap: 5px;
+  }
+  #panel[data-kind='index'] #goals button {
+    min-height: 76px;
+    padding-right: 4px;
+  }
+  #panel[data-kind='index'] #goals img {
+    width: 44%;
+    height: 64px;
+  }
+  #panel[data-kind='index'] #goals small {
+    display: none;
+  }
+  #panel[data-kind='index'] #goals strong {
+    font-size: 14px;
+  }
+  #panel[data-kind='index'] #goals button {
+    min-height: 64px;
+  }
+  #panel[data-kind='index'] .band .insight {
+    font-size: 12px;
+  }
+}
 #panel .journey ol {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

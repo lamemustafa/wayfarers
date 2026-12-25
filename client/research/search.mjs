@@ -1,17 +1,50 @@
+import { roleArt } from '../setup/preset.mjs'
 import { $, G, ic, panel } from '../runtime/core.mjs'
 import { FirstPlay } from '../guide/first-round.mjs'
 import { session } from '../runtime/session.mjs'
 import { btn } from '../ui/components.mjs'
+import { Plates } from '../assets/images.mjs'
 import { pin } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
 import { purpose, questions } from './effects.mjs'
 import { quote, currentGraph, subject } from './route.mjs'
+import { researchArt } from './art.mjs'
 
-function discoveryIndex() {
+function discoveryIndex({ returnToMap = false } = {}) {
   const graph = currentGraph(),
     income = G.income(session.game, session.player)[3],
     learned = (k) => G.has(session.game, session.player, k)
   const labels = ['Sea & ships', 'Armies & stone', 'Towns & harvests', 'Scouts & forests']
+  const player = session.player
+  const goalArt = {
+    Food: 'plot2',
+    Logs: 'woods5',
+    Explore: roleArt(player, 0),
+    Heal: roleArt(player, 8),
+    Defend: roleArt(player, 1),
+    Attack: roleArt(player, 2),
+    Ships: roleArt(player, 3),
+    Towns: 'town' + (8 + G.clan(session.game, player)),
+    Ore: 'trade8',
+    Train: roleArt(player, 5),
+  }
+  const art = researchArt()
+  const artFor = (id) => {
+    const family = ['fleet3', 'guild3', 'town6', 'woods7'][subject(graph, id)]
+    return Plates[art[id] || family || 'trades4']
+  }
+  const goalNote = {
+    Food: 'Farms & fish',
+    Logs: 'Timber yards',
+    Explore: 'Go farther',
+    Heal: 'Help allies',
+    Defend: 'Hold a town',
+    Attack: 'Win fights',
+    Ships: 'Sail & land',
+    Towns: 'Grow faster',
+    Ore: 'Mines & tools',
+    Train: 'New crews',
+  }
   const tags = {
     31: 'healer healing wounded injured doctor medic medicine health hp support restore recover cure flag banner',
     26: 'dry farm',
@@ -49,7 +82,7 @@ function discoveryIndex() {
       .filter(Boolean)
       .map((t) => t.replace(/ies$/, 'y').replace(/s$/, ''))
   const goal = pin(),
-    returnTo = session.focusTech
+    returnTo = returnToMap ? session.focusTech : null
   const pinned =
     goal == null
       ? ''
@@ -98,21 +131,36 @@ function discoveryIndex() {
             const crew = G.unlock.indexOf(i)
             const recruit = crew < 0 ? '' : 'train recruit ' + G.roles[crew][0]
             const caption = crew < 0 ? name : name + ' · ' + G.roles[crew][0]
+            const summary =
+              done || path.closed
+                ? priceText
+                : path.eta + (path.next !== i ? ' · ' + G.tech[path.next][0] + ' first' : '')
+            const marker =
+              done || path.closed
+                ? ic(done ? 'check' : 'lock', 20)
+                : '<span class="goalCost" title="' +
+                  path.sum +
+                  ' Insight for the full path">' +
+                  ic('idea', 16) +
+                  path.sum +
+                  '</span>'
             const terms = norm(
               [name, purpose[i] || name, desc, tags[i] || '', label, recruit].join(' ')
             ).join(' ')
             return btn(
               'node:' + i,
-              ic(icon, 22) +
+              '<span class="discoveryArt"><img alt="" draggable="false" src="' +
+                artFor(i) +
+                '"></span>' +
                 '<strong>' +
                 (purpose[i] || name) +
                 '<small class="sub">' +
                 caption +
                 ' · ' +
-                priceText +
+                summary +
                 '</small></strong>' +
-                ic(done ? 'check' : 'info', 17),
-              'row',
+                marker,
+              'row discoveryRow',
               'data-tech="' +
                 i +
                 '" data-text="' +
@@ -134,19 +182,54 @@ function discoveryIndex() {
     })
     .join('')
   const topics = questions
-    .map(([label], i) => '<button data-want="' + i + '" aria-pressed="false">' + label + '</button>')
+    .map(([label, ids], i) => {
+      if (!ids.some((id) => graph.ids.includes(id))) return ''
+      return (
+        '<button data-want="' +
+        i +
+        '" aria-label="' +
+        label +
+        '" aria-description="' +
+        goalNote[label] +
+        '"><img alt="" draggable="false" src="' +
+        Plates[goalArt[label]] +
+        '"><span><strong>' +
+        label +
+        '</strong><small>' +
+        goalNote[label] +
+        '</small></span></button>'
+      )
+    })
     .join('')
+  const focus = returnTo ?? goal ?? session.focusTech ?? graph.ids[0]
   show(
     'index',
-    'What do you need?',
-    '<div class="routeSearch"><input id="seek" type="search" autocomplete="off" placeholder="Search a goal, crew, or discovery" aria-label="Find research">' +
+    'Research',
+    '<div class="routeSearch"><div class="goalSearch"><input id="seek" type="search" autocomplete="off" placeholder="Search research" aria-label="Find research">' +
+      btn(
+        'node:' + focus,
+        ic('tree', 18) + 'Tech tree',
+        'researchMap',
+        'id="researchMap" aria-label="Open the research map"'
+      ) +
+      '</div><button type="button" id="showGoals" hidden>‹ All goals</button><small class="goalHint" id="goalHint" hidden>◆ Total Insight</small>' +
+      '</div><div id="goalStart">' +
       pinned +
-      '</div><div id="goals">' +
+      '<h3>What do you need?</h3><div id="goals">' +
       topics +
-      '</div><p class="estimate">Choose what you want to do. Each result shows the steps and today’s total cost.</p><div id="entries">' +
+      '</div></div><div id="entries" hidden>' +
       tracks +
-      '</div><p id="noMatch" hidden>Try a shorter word, like heal, farm or ship.</p>' +
-      btn('node:' + returnTo, 'Back to ' + G.tech[returnTo][0], 'wide')
+      '</div><p id="noMatch" hidden>Try a shorter word, like heal, farm or ship.</p>'
+  )
+  $('topic').insertAdjacentHTML(
+    'afterend',
+    '<div class="insight">' +
+      ic('idea', 17) +
+      ' ' +
+      session.game.sides[player].stock[3] +
+      ' Insight <span>+' +
+      income +
+      '/turn</span></div>'
   )
   const seek = $('seek')
   if (matchMedia('(pointer:fine)').matches) seek.focus({ preventScroll: true })
@@ -170,13 +253,18 @@ function discoveryIndex() {
     const terms = norm(seek.value)
     for (const b of $('goals').children)
       b.setAttribute('aria-pressed', +b.dataset.want === topic ? 'true' : 'false')
+    const browsingGoals = topic < 0 && !terms.length
+    $('entries').hidden = browsingGoals
+    $('goalStart').hidden = !browsingGoals
+    $('topic').textContent = topic < 0 ? 'Research' : questions[topic][0]
+    $('showGoals').hidden = $('goalHint').hidden = browsingGoals
     for (const b of $('entries').querySelectorAll('button'))
       b.hidden =
         topic >= 0
           ? !questions[topic][1].includes(+b.dataset.tech)
           : !terms.every((t) => b.dataset.text.includes(t))
     for (const g of $('entries').children) g.hidden = !g.querySelector('button:not([hidden])')
-    $('noMatch').hidden = !!$('entries').querySelector('button:not([hidden])')
+    $('noMatch').hidden = browsingGoals || !!$('entries').querySelector('button:not([hidden])')
     panel.scrollTop = 0
   }
   seek.oninput = () => {
@@ -188,8 +276,16 @@ function discoveryIndex() {
       topic = topic === +el.dataset.want ? -1 : +el.dataset.want
       seek.value = ''
       filter()
+      $('showGoals').focus({ preventScroll: true })
     }
-  const buttons = () => [...$('entries').querySelectorAll('button:not([hidden])')]
+  $('showGoals').onclick = () => {
+    topic = -1
+    seek.value = ''
+    filter()
+    $('goals').querySelector('button')?.focus({ preventScroll: true })
+  }
+  const buttons = () =>
+    [...$('entries').querySelectorAll('button:not([hidden])')].filter((button) => !button.closest('[hidden]'))
   seek.onkeydown = (e) => {
     if (e.isComposing) return
     if (e.key === 'Enter') {
@@ -198,7 +294,7 @@ function discoveryIndex() {
     }
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      buttons()[0]?.focus()
+      ;(topic < 0 && !seek.value ? $('goals').children[0] : buttons()[0])?.focus()
     }
   }
   $('entries').onkeydown = (e) => {

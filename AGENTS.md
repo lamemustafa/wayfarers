@@ -39,7 +39,9 @@ The first two checks also run under `npm run verify`. Architecture tests reject 
 
 For discovery, movement or training changes also run `node tools/check-research.cjs` with the same Playwright installation. It tests the generated page offline, including a held preview, short and long moves, a paid hire and a pinned multi-step route.
 
-Keep discovery IDs stable. Add prerequisites to the rules catalog, never to the layout. `client/research/graph.mjs` follows those links, rejects cycles and counts a shared requirement once. `islands.mjs` shows only the current selection and its immediate connections, with pages for wide branches. Supply a purpose and a concrete effect in `effects.mjs`, a picture in `tree.mjs` and useful synonyms in `search.mjs`. The rules still decide what can be bought. Keep the short modes' subset and tradition exclusions covered in tests.
+Keep discovery IDs stable. Add prerequisites to the rules catalog, never to the layout. `client/research/graph.mjs` follows those links, rejects cycles and counts a shared requirement once. `islands.mjs` shows only the current selection and its immediate connections, with pages for wide branches. Supply a purpose and a concrete effect in `effects.mjs`, a picture in `art.mjs` and useful synonyms in `search.mjs`. The rules still decide what can be bought. Keep the short modes' subset and tradition exclusions covered in tests.
+
+For recovery changes, run `node tools/check-recovery.cjs` with the same browser setup. It serves the generated pages on four intercepted origins and checks the consent step, imported slots, room namespaces, and reload. No live profiles or requests.
 
 For room changes test legacy and protected games in separate browser contexts. Scout, refresh after confirmation, disconnect during an order, drop a lock reply, restore a seat and finish a round with a bot. Check a nonmember, two separate rooms and a delayed spectator. Inspect the replies for hidden terrain and rival orders. Keep load tests on isolated test servers. Report local and hosted checks separately.
 

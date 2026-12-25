@@ -8,13 +8,12 @@ import { btn, pic } from '../ui/components.mjs'
 import { active, pin } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
 import { myInsight } from '../online/access.mjs'
-import { craft } from '../orders/labels.mjs'
 import { comboNote } from './combinations.mjs'
 import { kitNames } from '../guide/opening-plans.mjs'
-import { roleArt } from '../setup/preset.mjs'
 import { canAct } from '../runtime/mode.mjs'
 import { discoveryBenefit, purpose } from './effects.mjs'
 import { currentGraph, quote } from './route.mjs'
+import { researchArt } from './art.mjs'
 
 function research(j) {
   const h = session.game.sides[session.player],
@@ -50,49 +49,7 @@ function research(j) {
   session.focusTech = j
   const earned = (k) => G.has(session.game, session.player, k)
   const cl = G.clan(session.game, session.player)
-  const art = [
-    roleArt(session.player, 3),
-    'trade8',
-    'trades4',
-    'woods0',
-    'craft9',
-    'woods6',
-    'craft0',
-    roleArt(session.player, 2),
-    'town' + (12 + cl),
-    'trade9',
-    craft(0, 2),
-    roleArt(session.player, 0),
-    'guild3',
-    roleArt(session.player, 1),
-    'craft12',
-    roleArt(session.player, 2, true),
-    'fleet3',
-    'fleet5',
-    'town6',
-    'fleet14',
-    'guild3',
-    'guild5',
-    'summits2',
-    'guild14',
-    roleArt(session.player, 9),
-    roleArt(session.player, 5),
-    'invention8',
-    roleArt(session.player, 7),
-    'trades15',
-    roleArt(session.player, 6),
-    'invention9',
-    roleArt(session.player, 8),
-    'harbor' + (4 + cl),
-    'invention10',
-    'invention11',
-    'woods7',
-    'invention' + cl,
-    'battalion' + (4 * cl + 1),
-    'invention' + (12 + cl),
-    roleArt(session.player, 2, true),
-  ]
-  art[Kin.study(session.game, cl)] = 'guilds' + (4 + cl)
+  const art = researchArt()
   const { pending } = graph
   const [title] = G.tech[j],
     n = price(j),
@@ -211,8 +168,8 @@ function research(j) {
   const box = `<div class="journeyMap">
     <div class="atlasTools">
       ${btn('overview', ic('tree', 18) + 'All ' + graph.ids.length, 'catalog', 'aria-label="Browse all ' + graph.ids.length + ' discoveries"')}
-      ${btn('findTech', ic('compass', 18) + 'Find by goal')}
-      ${btn('guild', ic('guard', 17) + 'Skills', '', 'aria-label="View unit evolutions"')}
+      ${btn('findTech', ic('compass', 18) + 'Goals')}
+      ${btn('guild', ic('guard', 17) + 'Evolve', '', 'aria-label="View unit evolutions"')}
     </div>
     <div id="panAtlas" role="group" aria-label="Discovery map. Select an island to see what it unlocks.">
       <div class="routes"><canvas aria-hidden="true"></canvas></div>

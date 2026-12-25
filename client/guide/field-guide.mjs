@@ -61,7 +61,7 @@ function guide() {
         ) +
         topic(
           'Research and evolution',
-          'Spend Insight to learn one discovery per round. Tap a crew’s name to compare evolutions. Pin a research goal to track what to learn next. When you have the discoveries and supplies, Evolve appears on the crew.'
+          'Open Research and pick a goal, like Explore. Choose a discovery to see its cost and path. Pin it or spend Insight to learn it. You can learn one per round. Tap a crew’s name to compare evolutions. When you have the discoveries and supplies, Evolve appears on the crew.'
         ) +
         topic(
           'Exploring and moving together',

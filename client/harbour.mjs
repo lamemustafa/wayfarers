@@ -1,4 +1,4 @@
-import { seatSlot, recentRoomsKey } from './persistence/keys.mjs'
+import { seatSlot, recentRoomsKey, roomId, roomSlot, roomFlags, invitation } from './persistence/keys.mjs'
 import { Plates } from './assets/images.mjs'
 import { Kin } from './people/customs.mjs'
 import { $, G, S, ic, panel, planning } from './runtime/core.mjs'
@@ -37,8 +37,9 @@ const Harbour = (() => {
   const names = G.peoples.map((p) => p[0]),
     clans = [0, 1, 2, 3]
   const id = (x) => /^[a-f0-9]{32}$/.test(x)
-  const slot = () => seatSlot(code, planning)
-  const link = () => location.origin + location.pathname + '#join=' + code
+  const flags = roomFlags(location)
+  const slot = () => (planning ? roomSlot(code, flags) : seatSlot(code, false))
+  const link = () => invitation(location, code, flags)
   const local = (k, x) => {
     try {
       if (x === undefined) return localStorage.getItem(k)
@@ -299,6 +300,30 @@ const Harbour = (() => {
       document.hidden ? 4600 : 1250
     )
   }
+  function rememberRoom(d) {
+    if (code && d.seat >= 0) {
+      try {
+        const recent = JSON.parse(local(recentRoomsKey) || '[]').filter(
+          (x) => roomId(x) !== roomId({ code, ...flags })
+        )
+        const clan = d.s ? G.clan(d.s, d.seat) : d.players[d.seat]
+        local(
+          recentRoomsKey,
+          JSON.stringify([
+            {
+              code,
+              ...flags,
+              clan,
+              round: d.s?.round || 0,
+              end: d.s?.winner != null,
+              seed: d.s?.seed ?? d.config?.seed,
+            },
+            ...recent,
+          ])
+        )
+      } catch {}
+    }
+  }
   function receive(info, stay = false) {
     if (info.watching) {
       stopStage()
@@ -318,27 +343,7 @@ const Harbour = (() => {
       return
     }
     d = info
-    if (code && d.seat >= 0) {
-      try {
-        const recent = JSON.parse(local(recentRoomsKey) || '[]').filter((x) => x.code !== code)
-        const clan = d.s ? G.clan(d.s, d.seat) : d.players[d.seat]
-        local(
-          recentRoomsKey,
-          JSON.stringify(
-            [
-              {
-                code,
-                clan,
-                round: d.s?.round || 0,
-                end: d.s?.winner != null,
-                seed: d.s?.seed ?? d.config?.seed,
-              },
-              ...recent,
-            ].slice(0, 12)
-          )
-        )
-      } catch {}
-    }
+    if (!d.s) rememberRoom(d)
     if (d.s) {
       clearTimeout(retry)
       serial++
@@ -663,7 +668,7 @@ const Harbour = (() => {
       )
     }
   }
-  return { enter, send, receive, restoreDraft, remember, gameInfo }
+  return { enter, send, receive, restoreDraft, remember, rememberRoom, gameInfo }
 })()
 
 export { Harbour }

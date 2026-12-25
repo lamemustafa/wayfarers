@@ -39,11 +39,11 @@ function suit() {
   $('audio').style.color = audible ? '#ffda75' : ''
 }
 function audio() {
-  const { fx, music, resume, scene } = Sound.state()
+  const { fx, music, scene } = Sound.state()
   show(
     'sound',
     'Sound',
-    `${bell.row()}<div class="row"><strong>${Score.titles[scene]}<small class="sub">Music follows your voyage</small></strong>${btn('music', music ? 'Stop music' : resume ? 'Resume' : 'Play music', 'key main')}</div><div class="row"><strong>Effects<small class="sub">Travel and battle</small></strong>${btn('fx', fx ? 'Turn off' : 'Turn on', 'key main')}</div>${btn('mute', 'Mute all', 'wide')}`
+    `${bell.row()}<div class="row"><strong>${Score.titles[scene]}<small class="sub">Music follows your voyage</small></strong>${btn('music', music ? 'Stop music' : 'Play music', 'key main')}</div><div class="row"><strong>Effects<small class="sub">Travel and battle</small></strong>${btn('fx', fx ? 'Turn off' : 'Turn on', 'key main')}</div>${btn('mute', 'Mute all', 'wide')}`
   )
 }
 

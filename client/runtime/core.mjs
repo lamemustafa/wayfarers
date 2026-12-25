@@ -1,3 +1,4 @@
+import { roomFlags, previous } from '../persistence/keys.mjs'
 import { Glyph } from '../ui/glyphs.mjs'
 import { Painter } from '../render/painter.mjs'
 
@@ -33,6 +34,9 @@ const G = {
   board = $('board')
 // The shared-device shortcut owns a different slot, even under a common origin.
 const planning = location.hash === '#host' || /^#join=[a-f0-9]{32}$/.test(location.hash)
-const planEndpoint = new URL('./table', location.href).href
+// A room created on the original site remains authoritative there.
+const planEndpoint = roomFlags(location).archive
+  ? new URL('table', previous.find((site) => site.id === 'first').url).href
+  : new URL('./table', location.href).href
 
 export { $, G, P, S, board, ic, land, panel, planEndpoint, planning, put }

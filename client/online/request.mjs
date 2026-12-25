@@ -6,6 +6,9 @@ async function sendTable(input, timeout = 0) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(input),
     cache: 'no-store',
+    redirect: 'error',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
     signal: timeout && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(timeout) : undefined,
   })
   if (!reply.ok) throw Error(reply.status === 409 ? 'conflict' : 'offline')

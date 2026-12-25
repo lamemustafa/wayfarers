@@ -6,14 +6,18 @@ Settle an island, raise a fleet and defend your capital. One to four players can
 
 Use the same link for practice, solo, pass & play and hosting a private game for friends and bots. Send friends the invite from your room so they join the right match.
 
-**Looking for an earlier game?** Use the original room link or open [the previous Cloudflare site](https://wayfarers-game.tapishkhandelwal13.workers.dev/), [the original site](https://wayfarers.outercoconut256.chatgpt.site/) or [GitHub Pages](https://lamemustafa.github.io/wayfarers/) in the browser where you started. Browser saves and seat keys stay on the site where you started. The two Cloudflare addresses use the same multiplayer server.
+**Played at an earlier address?** On the device and browser you used, open **Find games from an older link → Find my games**. One window checks the three earlier sites. Choose your game in **My saved games**. Each player does this once for their own seat. No sign-in, file or private key to send. Allow the window to open and use a trusted device.
+
+Solo, pass-and-play and bot saves become independent copies, so continue on this link from then on. Existing games here are kept. Multiplayer reconnects to the same live room. If a browser has forgotten a seat, you still need the original invitation and private key. A different device cannot read the first device’s browser storage.
+
+Music starts with your first in-game choice. Use the speaker to stop it. Your browser remembers your choice.
 
 ## Play with friends
 
 1. Pick **Host a game**, choose your tribe and confirm it.
 2. Use **Copy link** and send that invitation to friends. Each player opens it in their own browser and picks an available tribe. Fill any spare places with bots.
 3. Pick a map, opening truce and clock, then start. Everyone plans at the same time. Review your orders and lock them when ready.
-4. To return, open the same link in the same browser. **My online games** also lists recent rooms on the online start page. To switch devices, keep the private seat key from your room menu. Anyone with that key and the link can play your seat.
+4. To return, open the same link in the same browser. **My saved games** also lists recent rooms on the start page. To switch devices, keep the private seat key from your room menu. Anyone with that key and the link can play your seat.
 
 Online games use Domination. Capturing the last rival capital wins. At the end, select a tribe for its points breakdown. Solo play offers other victory conditions. **Pass & play** lets people take turns using the same device. Local modes save in that browser.
 

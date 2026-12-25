@@ -1,3 +1,4 @@
+import { hostLink } from './persistence/keys.mjs'
 import { $, G, panel, planning, put } from './runtime/core.mjs'
 import { Stands } from './online/spectator.mjs'
 import { Tactics } from './combat/tactics.mjs'
@@ -69,6 +70,8 @@ function useTable(data) {
       report: data.report,
     })
   const nextRound = session.game?.round !== data.s.round
+  // A room may advance many times between visits to the lobby.
+  if (planning && (!prior || nextRound || data.s.winner != null)) Harbour.rememberRoom(data)
   session.game = data.s
   session.room.received = true
   session.room.lost = false
@@ -273,8 +276,9 @@ document.addEventListener('pointerdown', acknowledgeTurn, true)
 document.addEventListener('keydown', acknowledgeTurn, true)
 
 async function createRoom() {
-  location.href = 'game.html#host'
-  location.reload()
+  const url = new URL(hostLink(location), location.href)
+  if (url.href === location.href) location.reload()
+  else location.href = url.href
 }
 async function joinRoom(code, ticket) {
   try {

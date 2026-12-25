@@ -1,3 +1,4 @@
+import { questions } from '../research/effects.mjs'
 import { Sound } from '../audio/effects.mjs'
 import { Scouting } from '../setup/scouting.mjs'
 import { $, G, panel } from '../runtime/core.mjs'
@@ -141,8 +142,12 @@ const lessons = [
     'train',
   ],
   ['research', 'Open Research', 'Your crews have acted. Spend your 3 Insight before ending the turn.'],
-  ['overview', 'See every discovery', 'Tap All to see every discovery, grouped by what it helps you do.'],
-  ['node:3', 'Find Trails', 'Choose Trails under Woodland to see the cost and what it changes.'],
+  [
+    'exploreGoal',
+    'Choose Explore',
+    'You want your Rider to travel farther. Look for a way through the trees.',
+  ],
+  ['node:3', 'Find Trails', 'Choose Trails to see how far your Rider can travel and what it costs.'],
   [
     'study:3',
     'Learn Trails',
@@ -379,6 +384,11 @@ function learnShow() {
       : '') +
     '</div>'
   ring.hidden = !boardStep
+  if (key === 'exploreGoal') {
+    const index = questions.findIndex(([topic]) => topic === 'Explore')
+    const explore = panel.querySelector('[data-want="' + index + '"]')
+    if (explore) explore.dataset.op = key
+  }
   const target = boardStep
     ? ring
     : manual
@@ -449,7 +459,8 @@ async function learnDo(key) {
       v.sel = 105
       v.mode = 'town'
       sync()
-    } else if (typeof key === 'number') await tap(key)
+    } else if (key === 'exploreGoal') panel.querySelector('[data-op="exploreGoal"]').onclick()
+    else if (typeof key === 'number') await tap(key)
     else await op(key)
     if (kind && !(session.history.length === n + 1 && session.history.at(-1).order.k === kind))
       throw Error('Order did not complete')

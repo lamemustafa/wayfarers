@@ -34,7 +34,7 @@ export function handlePanels({ code, k, b, j }) {
     return
   }
   if (k === 'findTech') {
-    discoveryIndex()
+    discoveryIndex({ returnToMap: true })
     return
   }
   if (k === 'pin' && !session.room) {

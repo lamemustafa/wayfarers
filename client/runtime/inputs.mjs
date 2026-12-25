@@ -18,6 +18,21 @@ import { tap } from '../map/tap.mjs'
 import { op } from './dispatch.mjs'
 import { learnExit } from '../guide/practice.mjs'
 
+// The first actual choice (including Sail) may start audio. Never start it
+// during page load, while opening sound settings or when switching it off.
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest('button')
+    if (e.isTrusted && b && !b.disabled && !['mute', 'music', 'audio'].includes(b.dataset.op || b.id)) {
+      const before = Sound.state().music
+      Sound.arm()
+      if (!before && Sound.state().music) suit()
+    }
+  },
+  true
+)
+
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-ground]') && !v.busy && session.game) {
     groundInfo()
@@ -33,7 +48,6 @@ document.addEventListener('click', (e) => {
   }
   const b = e.target.closest('button')
   if (!b || b.disabled || (!session.game && !b.dataset.op?.startsWith('har:'))) return
-  if (e.isTrusted) Sound.arm()
   op(b.dataset.op || b.id)
 })
 document.addEventListener('keydown', (e) => {

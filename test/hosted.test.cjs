@@ -87,6 +87,30 @@ test('bundled Worker preserves legacy rooms and carries a protected room through
     bucket.legacy(old)
     const oldView = await post({ op: 'look', code: old.code, ticket: oldTicket })
     A.equal(oldView.config.seed, old.config.seed)
+    // Only our public client may read its own projected seat across sites.
+    const canonical = 'https://wayfarers-play.pages.dev'
+    const reconnect = (site, method = 'POST') =>
+      worker.fetch(
+        new Request(origin + '/table', {
+          method,
+          headers: { origin: site, 'content-type': 'application/json' },
+          body:
+            method === 'POST' ? JSON.stringify({ op: 'look', code: old.code, ticket: oldTicket }) : undefined,
+        }),
+        env
+      )
+    const check = await reconnect(canonical, 'OPTIONS')
+    A.equal(check.status, 204)
+    A.equal(check.headers.get('access-control-allow-origin'), canonical)
+    const restored = await reconnect(canonical)
+    A.equal(restored.headers.get('access-control-allow-origin'), canonical)
+    A.equal(restored.headers.get('access-control-allow-credentials'), null)
+    A.deepEqual(await restored.json(), oldView)
+    for (const method of ['OPTIONS', 'POST']) {
+      const wrong = await reconnect(canonical + '.example.org', method)
+      A.equal(wrong.status, 403)
+      A.equal(wrong.headers.get('access-control-allow-origin'), null)
+    }
     const oldChanged = await post({
       op: 'bot',
       code: old.code,
