@@ -1,8 +1,13 @@
 # Publishing Wayfarers
 
-[Play the game](https://wayfarers-game.tapishkhandelwal13.workers.dev/) · [Cloudflare build instructions](https://developers.cloudflare.com/workers/ci-cd/builds/)
+[Play the game](https://wayfarers-play.pages.dev/) · [Cloudflare build instructions](https://developers.cloudflare.com/workers/ci-cd/builds/)
 
 ## Production
+
+[Cloudflare Pages](https://wayfarers-play.pages.dev/) serves all four modes. Its only dynamic route is `/table`. The production service binding forwards that request to the existing `wayfarers-game` Worker, which still runs its own origin and seat checks. The [earlier Worker address](https://wayfarers-game.tapishkhandelwal13.workers.dev/) must keep serving the game on its own origin for existing saves. Never redirect its root or rewrite invitations.
+
+Both Cloudflare builds follow the same repository on `main`. The Pages project `wayfarers-play` uses root `deploy/pages`, output `dist` and command `cd ../.. && npm ci --ignore-scripts && npm run verify && node deploy/pages/build.mjs`. Preview builds are off. The nested Wrangler file configures Pages only. Leave the root Worker configuration and its production build in place. Check the Pages deployment **and** the Workers build on each release. Verify the new home and `/game`, both older hosts, a saved seat, and a new private multiplayer turn. Keep the client and server compatible during rollout because these jobs finish independently.
+
 
 Treat every push to `main` as a production change. Follow the [release checks](../AGENTS.md) and include both generated pages with their source in an approved push. The checked-in configuration deploys the UI, art and multiplayer API together to the existing Worker. It uses private SQLite-backed Durable Object storage on Workers Free. No Cloudflare credentials belong in the repository.
 
@@ -17,13 +22,13 @@ One-time setup for the owner in **Workers & Pages → wayfarers-game → Setting
 | Deploy | `npx wrangler deploy` |
 | Non-production branch builds | Off |
 
-Use the existing Worker. Do not create a second service, change its storage bindings or add a second deploy trigger. Keep Workers on the Free plan. If a provider asks for billing, an upgrade or paid access, stop. A successful Pages job alone does not establish a Cloudflare release. Check the Worker’s Builds page for the pushed commit, compare served files with `docs/` and reopen an isolated test room. If the integration is disconnected, an authorized maintainer can run the checked-in deployment manually after the same checks.
+Use the existing Worker. Do not create a second multiplayer service, change its storage bindings or add a second Worker deploy trigger. Keep Workers on the Free plan. If a provider asks for billing, an upgrade or paid access, stop. A successful Pages job alone does not establish a Cloudflare release. Check the Worker’s Builds page for the pushed commit, compare served files with `docs/` and reopen an isolated test room. If the integration is disconnected, an authorized maintainer can run the checked-in deployment manually after the same checks.
 
 ### Existing games
 
 Keep the account, Worker name, object class, `wayfarers-v1` coordinator name, bindings and existing migration entries stable. Keep the SQLite records, invitations and saved device keys backwards compatible. For a bad release, redeploy a compatible prior version against the same storage. Never clear storage or delete the Worker to update code.
 
-- [GitHub Pages](https://lamemustafa.github.io/wayfarers/) publishes `docs/` from `main` and keeps browser-based games on its own origin. Its Host button sends new rooms to Cloudflare.
+- [GitHub Pages](https://lamemustafa.github.io/wayfarers/) publishes `docs/` from `main` and keeps browser-based games on its own origin. Its Host button sends new rooms to the main Cloudflare Pages address.
 - The [original site](https://wayfarers.outercoconut256.chatgpt.site/) keeps its existing multiplayer server, earlier invitations and local saves. Keep this address available. Never transfer seat keys or a private invite to a new origin.
 
 ### Local checks

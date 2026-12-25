@@ -1,12 +1,12 @@
 # Wayfarers
 
-[Play Wayfarers](https://wayfarers-game.tapishkhandelwal13.workers.dev/)
+[Play Wayfarers](https://wayfarers-play.pages.dev/)
 
 Settle an island, raise a fleet and defend your capital. One to four players can play on a phone or a computer. You do not need to install anything or create an account.
 
 Use the same link for practice, solo, pass & play and hosting a private game for friends and bots. Send friends the invite from your room so they join the right match.
 
-**Looking for an earlier game?** Use the original room link or open [the original site](https://wayfarers.outercoconut256.chatgpt.site/) or [GitHub Pages](https://lamemustafa.github.io/wayfarers/) in the browser where you started. Each site keeps its own saves and online seats.
+**Looking for an earlier game?** Use the original room link or open [the previous Cloudflare site](https://wayfarers-game.tapishkhandelwal13.workers.dev/), [the original site](https://wayfarers.outercoconut256.chatgpt.site/) or [GitHub Pages](https://lamemustafa.github.io/wayfarers/) in the browser where you started. Browser saves and seat keys stay on the site where you started. The two Cloudflare addresses use the same multiplayer server.
 
 ## Play with friends
 
