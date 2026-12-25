@@ -55,7 +55,7 @@ class MemoryR2 {
 const key = () => crypto.randomUUID().replaceAll('-', '')
 const origin = 'https://worker.test'
 
-test('bundled Worker preserves legacy rooms and carries a protected room through one round', async () => {
+test('bundled Worker preserves legacy rooms and carries a protected room through its rounds', async (context) => {
   const dir = mkdtempSync(join(tmpdir(), 'wayfarers-hosted-'))
   try {
     const output = join(dir, 'worker.mjs')
@@ -67,14 +67,15 @@ test('bundled Worker preserves legacy rooms and carries a protected room through
     const worker = (await import(pathToFileURL(output).href)).default
     const bucket = new MemoryR2(),
       env = { BUCKET: bucket }
-    async function post(command) {
+    async function post(command, status = 200) {
       const request = new Request(origin + '/table', {
         method: 'POST',
         headers: { origin, 'content-type': 'application/json' },
         body: JSON.stringify(command),
       })
       const reply = await worker.fetch(request, env)
-      A.equal(reply.status, 200, command.op)
+      A.equal(reply.status, status, command.op)
+      if (status !== 200) return
       const value = await reply.json()
       A(!JSON.stringify(value).includes(command.ticket), 'seat key leaked')
       return value
@@ -139,7 +140,7 @@ test('bundled Worker preserves legacy rooms and carries a protected room through
       code: hosted.code,
       ticket: a,
       version: joined.version,
-      policy: joined.policy,
+      policy: { ...joined.policy, pace: 0 },
       config: { ...joined.config, seed: 1, spread: true },
     })
     const started = await post({ op: 'start', code: hosted.code, ticket: a, version: configured.version })
@@ -199,6 +200,21 @@ test('bundled Worker preserves legacy rooms and carries a protected room through
     const next = await post({ op: 'look', code: hosted.code, ticket: a, version: started.version })
     A.equal(next.version, started.version + 1)
     A.equal(next.s.round, 2)
+
+    // The same room survives a player who stays away, then one who leaves.
+    const waiting = await post({ op: 'end', code: hosted.code, ticket: a, version: next.version, moves: [] })
+    A(waiting.locked)
+    A(waiting.cover > Date.now())
+    const cover = { op: 'cover', code: hosted.code, ticket: a, version: waiting.version }
+    await post(cover, 409)
+    A.equal(bucket.latest(hosted.code).s.round, 2, 'too early to cover')
+    context.mock.method(Date, 'now', () => waiting.cover)
+    const covered = await post(cover)
+    A.equal(covered.s.round, 3)
+    const left = await post({ op: 'resign', code: hosted.code, ticket: b })
+    A.deepEqual([left.seat, left.resigned, left.s], [-1, true, undefined])
+    const alone = await post({ op: 'end', code: hosted.code, ticket: a, version: covered.version, moves: [] })
+    A.equal(alone.s.round, 4)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
