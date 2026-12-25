@@ -4,8 +4,8 @@
 const G=require('./app/round.cjs')
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]))
 const indexed=(o,test)=>Object.fromEntries(Object.entries(o||{}).filter(([i])=>test(+i)))
-const roomKeys='size land count humans chosen first style mode roam limit frontier inland charters musterRule round quiet winner reason'.split(' ')
-const ownKeys='clan gift draft mustered met news paid stock learned study seen dead extra fresh older slip lostAfloat pendingLoss raised kiteReady missed watchUsed'.split(' ')
+const roomKeys='size land count humans chosen first style mode roam limit frontier inland charters musterRule reliefRule round quiet winner reason'.split(' ')
+const ownKeys='clan gift draft mustered reliefUsed met news paid stock learned study seen dead extra fresh older slip lostAfloat pendingLoss raised kiteReady missed watchUsed'.split(' ')
 const foeKeys='at p id r hp rank ward might boat evo path deckPath storm moved done fast'.split(' ')
 const townKeys='at p home name lvl grow wall perk charter'.split(' ')
 function publicTown(t,knows){

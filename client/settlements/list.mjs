@@ -8,6 +8,7 @@ import { show } from '../ui/dialogs.mjs'
 import { trainingRule, growthLine } from './benefits.mjs'
 import { actionState } from '../orders/readiness.mjs'
 import { replacementNote, trainingChoice } from './recruitment.mjs'
+import { gateMove } from './gate.mjs'
 import { muster } from './train.mjs'
 import { canAct } from '../runtime/mode.mjs'
 
@@ -21,6 +22,8 @@ function cities() {
     capacity = G.cap(g, p),
     free = capacity - G.regular(g, p)
   const head = `<div class="hireLimits"><b>${Math.max(0, free)} of ${capacity} beds free</b>${war ? '<span>' + muster() + '</span>' : ''}</div>`
+  const gateOffer =
+    player && g.reliefRule === 1 && homes.some((t) => t.home === p && G.city(g, t).some((o) => o.reliefGuard))
   const rows = homes
     .map((t) => {
       const choice = trainingChoice(t),
@@ -36,20 +39,25 @@ function cities() {
         `${pic(house(t))}<strong>${t.name}<small class="sub">${text.join(' · ')}</small>${sub.length ? '<small class="townReason">' + sub.join(' · ') + '</small>' : ''}</strong>`,
         'row'
       )
+      const gate = choice.gate
       const hire =
-        player && choice.ready
+        player && (choice.ready || gate)
           ? btn(
               (planning ? 'schoolAt:' : 'localTrain:') + t.at,
-              choice.label === 'Launch ship'
-                ? 'Launch'
-                : choice.label === 'Train again'
-                  ? 'Train again'
-                  : 'Train',
+              gate
+                ? choice.ready
+                  ? 'Defend gate'
+                  : 'See options'
+                : choice.label === 'Launch ship'
+                  ? 'Launch'
+                  : choice.label === 'Train again'
+                    ? 'Train again'
+                    : 'Train',
               'townHire',
               'aria-label="' + choice.label + ' at ' + t.name + '"'
             )
           : ''
-      return '<div class="townEntry">' + focus + hire + '</div>'
+      return '<div class="townEntry">' + focus + hire + '</div>' + (player && !gate ? gateMove(t) : '')
     })
     .join('')
   const armyList = army()
@@ -80,11 +88,12 @@ function cities() {
           (war ? 'They share beds and recruits.' : 'Each can train once if beds and supplies last.') +
           '</p>'
         : '') +
-      replacementNote() +
+      (gateOffer ? '' : replacementNote()) +
       (war && player && homes.some((t) => G.alarm(g, t))
         ? btn('posts', ic('sword', 20) + 'Check threatened sites', 'wide attack')
         : '') +
       rows +
+      (gateOffer ? replacementNote() : '') +
       help +
       (armyList ? '<h3>Crews</h3>' + armyList : '') +
       '<div class="placeLinks">' +

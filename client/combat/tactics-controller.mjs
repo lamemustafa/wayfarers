@@ -309,7 +309,9 @@ export function createTactics({
           detail =
             '<small>' +
             (planning && session.room
-              ? 'Forecast only. Both sides plan at once.'
+              ? a.wall && session.game.reliefRule === 1
+                ? 'If a crew reaches the gate first, your wall strike misses.'
+                : 'Forecast only. Both sides plan at once.'
               : 'Strikes at once and uses this crew’s action.') +
             '</small>'
           action =

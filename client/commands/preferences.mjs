@@ -1,4 +1,5 @@
 import { Sound } from '../audio/effects.mjs'
+import { G } from '../runtime/core.mjs'
 import { v } from '../runtime/preferences.mjs'
 import { session } from '../runtime/session.mjs'
 import { townReady } from '../runtime/selectors.mjs'
@@ -13,7 +14,11 @@ import { unhandled } from './pass.mjs'
 
 export function handlePreferences({ code, k, b, j }) {
   if (k === 'localTrain' && canAct()) {
-    if (!townReady().some((t) => t.at === j)) return cities()
+    if (
+      !townReady().some((t) => t.at === j) &&
+      !G.city(session.game, G.town(session.game, j)).some((a) => a.reliefGuard)
+    )
+      return cities()
     select(j, 'town', null, true)
     train()
     return

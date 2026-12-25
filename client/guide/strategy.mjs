@@ -40,6 +40,7 @@ const Compass = (() => {
       danger,
       alarm,
       blocked,
+      gate: blocked && G.city(session.game, blocked).find((a) => a.reliefGuard),
       near,
       villages,
       capital,
@@ -51,6 +52,7 @@ const Compass = (() => {
     }
   }
   function ask(c) {
+    if (c.gate) return c.blocked.name + ' is under siege. Who can hold the gate?'
     if (c.blocked) return c.blocked.name + ' can’t train. Can you break the siege?'
     if (c.alarm) return 'Can you protect the supplies reaching ' + c.alarm.name + '?'
     if (c.near.length) return 'If you march away, who protects ' + c.home.name + '?'
@@ -179,28 +181,38 @@ const Compass = (() => {
             : c.quiet
               ? 'Truce through round ' + session.game.quiet
               : 'Wall ' + home.wall + ' / ' + G.maxwall(home),
-      blocked
-        ? 'An enemy beside ' +
-          blocked.name +
-          ' stops training. Attacking may reopen training. If the enemy holds, your hire will fail and cost nothing.'
-        : alarm
-          ? ready
-            ? 'Town Watch costs 2 Food and 1 Log. It can move and strike near a post now, then leaves.'
-            : 'A post is threatened or missed a delivery. Check what’s visible before you send a crew.'
-          : near.length
-            ? 'A rival is within three tiles of ' +
-              home.name +
-              '. One enemy beside your town can stop recruitment.'
-            : c.quiet
-              ? 'The opening truce gives you time to scout. A trained crew can move and fight next round.'
-              : 'Your capital is ' +
+      c.gate
+        ? 'A crew on the gate takes hits before the wall. You can hire a Guard here once under siege.'
+        : blocked
+          ? 'An enemy beside ' +
+            blocked.name +
+            ' stops training. Attacking may reopen training. If the enemy holds, your hire will fail and cost nothing.'
+          : alarm
+            ? ready
+              ? 'Town Watch costs 2 Food and 1 Log. It can move and strike near a post now, then leaves.'
+              : 'A post is threatened or missed a delivery. Check what’s visible before you send a crew.'
+            : near.length
+              ? 'A rival is within three tiles of ' +
                 home.name +
-                '. Lose it and you’re out. Enemies can approach through clouds.',
-      ready
-        ? 'Calling the watch uses the town’s training turn.'
-        : 'Keep someone near home for a quicker response, or send them out to discover more land.',
-      blocked ? 'town:' + blocked.at : alarm ? 'posts' : 'cities',
-      blocked ? 'Show ' + blocked.name : alarm ? 'Inspect posts' : 'Check towns and training',
+                '. One enemy beside your town can stop recruitment.'
+              : c.quiet
+                ? 'The opening truce gives you time to scout. A trained crew can move and fight next round.'
+                : 'Your capital is ' +
+                  home.name +
+                  '. Lose it and you’re out. Enemies can approach through clouds.',
+      c.gate
+        ? 'Check the price or move a crew back if one can reach.'
+        : ready
+          ? 'Calling the watch uses the town’s training turn.'
+          : 'Keep someone near home for a quicker response, or send them out to discover more land.',
+      c.gate ? 'schoolAt:' + blocked.at : blocked ? 'town:' + blocked.at : alarm ? 'posts' : 'cities',
+      c.gate
+        ? 'Defend gate'
+        : blocked
+          ? 'Show ' + blocked.name
+          : alarm
+            ? 'Inspect posts'
+            : 'Check towns and training',
     ]
     return { c, items: [explore, expand, study, defense] }
   }

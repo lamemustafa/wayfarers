@@ -279,7 +279,8 @@ function card() {
     else if (t.used && planning && session.room?.shared && canAct()) keys += Compass.other(t)
     if (occupant) keys += detail('select:' + i, 'Select ' + G.title(session.game, occupant))
     if (tradition) keys += detail('pledges', 'Choose tradition', 'gold')
-    if (!occupant && !tradition && !alert && t.lvl < 3) keys += detail('growth', 'Preview growth')
+    if (!occupant && !tradition && !alert && !opts.some((o) => o.reliefGuard) && t.lvl < 3)
+      keys += detail('growth', 'Preview growth')
   } else {
     const visible = G.sight(session.game, session.player).has(i),
       known = session.game.sides[session.player].seen[i],

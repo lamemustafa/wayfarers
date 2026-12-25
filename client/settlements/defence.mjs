@@ -14,6 +14,8 @@ function response(t, r) {
     call = G.watch(session.game, t, r)
   if (unit?.patrol === t.at)
     return btn('select:' + unit.at, unit.done ? 'Watch has acted' : 'Select town watch', 'wide main')
+  if (!call && G.city(session.game, t).some((a) => a.reliefGuard))
+    return btn('cities', 'View gate defence', 'wide main')
   if (!call)
     return (
       '<p class="caption">' +

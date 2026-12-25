@@ -8,6 +8,14 @@ function* plan(s, request, preference = 0) {
   const p = s.turn,
     style = request || approach(s, p)
   const intent = s.style === 'dominion' && style === 'grow' ? posture(s, p) : null
+  // Pay from the same stock as a player, before spending on research.
+  if (s.reliefRule === 1) {
+    const home = G.mine(s, p).find((t) => t.home === p)
+    if (home && G.siege(s, home)) {
+      const guard = G.city(s, home).find((a) => a.reliefGuard && G.afford(s, a))
+      if (guard) yield guard
+    }
+  }
   const a = research(s, style, intent)
   if (a) yield a
   const navy = s.style === 'dominion' || G.wake(s) ? pilot(s, p, intent) : null

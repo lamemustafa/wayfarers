@@ -3,6 +3,7 @@
 const G=require('./round.cjs'),Captain=require('./captain.cjs')
 function check(test){if(!test)throw Error('Invalid plan')}
 const simple=({k,i,j,v})=>({k,i,j,v})
+const changed=(a,o)=>!!a.reliefGuard!==!!o.reliefGuard||a.town!==o.town||a.cost.some((n,i)=>n!==o.cost[i])||o.path&&String(a.path)!==String(o.path)
 const living=s=>s.sides.flatMap((x,i)=>x.dead?[]:[i])
 const people=s=>living(s).filter(p=>p<s.humans)
 const lead=s=>(s.first+s.round-1)%s.count
@@ -24,6 +25,8 @@ function compile(s,p,orders){
   const u=['train','study','watch'].includes(a.k)?null:G.unit(x,a.i)
   const ref={p,req:simple(a),cost:a.cost,actor:u?.id,name:u?G.title(x,u):'',path:a.path,
     victim:a.k==='hit'?G.unit(x,a.j)?.id:undefined,wall:a.wall?G.town(x,a.j)?.p:undefined,
+    // A normal Guard and the one-use gate defence can have the same price and tile.
+    ...(a.reliefGuard?{reliefGuard:true}:{}),
     town:a.town,born:['train','watch'].includes(a.k)?x.next:undefined}
   check(G.execute(x,a))
   out.push(ref)
@@ -65,7 +68,7 @@ function delayed(base,queues){
    // cross that hex. Leave the path open until its original turn.
    const obstructs=(r.k==='go'||o.born!==undefined)&&waiting.has(r.j)
    if(!a||obstructs||fired.has(o.actor)||o.actor!==undefined&&G.unit(x,r.i)?.id!==o.actor||
-      a.town!==o.town||a.cost.some((n,i)=>n!==o.cost[i])||o.path&&String(a.path)!==String(o.path)){
+      changed(a,o)){
     for(const j of o.path||[])waiting.add(j)
     late.add(o);continue
    }
@@ -104,7 +107,7 @@ function settle(base,order,all,late,claims){
   if(o.actor!==undefined&&(actual(o)===undefined||G.unit(s,r.i)?.id!==actual(o)))return
   if(r.k==='hit'&&(G.unit(s,r.j)?.id!==o.victim||o.wall!==undefined&&G.town(s,r.j)?.p!==o.wall))return
   const a=G.legal(s,r)
-  if(!a||a.town!==o.town||a.cost.some((n,i)=>n!==o.cost[i])||o.path&&String(a.path)!==String(o.path))return
+  if(!a||changed(a,o))return
   return a
  }
  const personal=require('../record.cjs')(G,s,report),shared=require('../shared.cjs')(G,s)

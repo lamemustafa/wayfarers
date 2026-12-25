@@ -186,13 +186,14 @@ function execute(s, request) {
   } else if (a.k === 'train') {
     if (s.style === 'dominion') {
       if (s.musterRule === 1) h.mustered = Math.max(h.mustered ?? 2, regular(s, p) + 1)
+      if (a.reliefGuard) h.reliefUsed = true
       if (a.slip) delete h.slip
       if (!a.relief) h.draft = Math.max(0, h.draft - 1)
       if (a.replacement) {
         const k = h.older ? 'older' : 'fresh'
         if (!--h[k]) delete h[k]
       }
-      if (!t.used && t.lvl >= 2 && vacancies(h)) t.second = true
+      if (!a.reliefGuard && !t.used && t.lvl >= 2 && vacancies(h)) t.second = true
       else delete t.second
     }
     const culture = a.boon ? clan(s, p) : -1

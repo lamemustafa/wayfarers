@@ -61,6 +61,9 @@ function guide() {
           'Everyone starts with 3 shared beds plus 1 in the capital. A regular crew uses one bed. Grow a town or build a port for more beds. Recruits are people ready to train. You can train in several towns this turn. Each usually trains once. Recruits and beds are shared across towns. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.' +
             (session.game.musterRule === 1
               ? '</p>' + trainingRule() + '<p>Emergency hires without a recruit still cost 2 extra Food.'
+              : '') +
+            (session.game.reliefRule === 1
+              ? '</p><p>Enemies beside a town stop normal training. A crew on the gate shields the wall. Once per game, if your capital is under siege and empty, choose Defend gate in Towns to hire a Guard. You need a free bed, an unused capital and a replacement from losing two crews or your last crew. You have two turns after the loss.'
               : '')
         ) +
         topic(

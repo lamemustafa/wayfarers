@@ -7,6 +7,7 @@ import { seat } from '../runtime/selectors.mjs'
 import { show } from '../ui/dialogs.mjs'
 import { trainingRule, giftBrief, guardText } from './benefits.mjs'
 import { short } from '../economy/shortage.mjs'
+import { gateDefence } from './gate.mjs'
 import { roleArt } from '../setup/preset.mjs'
 
 /** @type {typeof import("../online/planning.mjs").Sail} */
@@ -35,6 +36,8 @@ const rolesHelp = [
   'Galley · range 3. +2 vs ships and walls. Block adjacent ports. Never lands.',
 ]
 function train(pref) {
+  const guard = v.opts.find((a) => a.reliefGuard)
+  if (guard && (!planning || !session.room || Sail.actor())) return gateDefence(seat(), guard)
   const info = [
     'Explore up to ' + (G.has(session.game, session.player, 3) ? 3 : 2) + ' tiles per move.',
     guardText(),

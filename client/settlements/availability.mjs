@@ -3,6 +3,14 @@
 export function recruitment(orders, afford, { siege, used, full, waiting }) {
   const offers = orders.filter((a) => a.k === 'train')
   const ready = offers.filter(afford)
+  if (offers.some((o) => o.reliefGuard))
+    return {
+      ready: !!ready.length,
+      gate: true,
+      label: 'Defend gate',
+      priceOnly: !ready.length,
+      reason: ready.length ? '' : 'Guard needs supplies',
+    }
   if (ready.length) {
     const ships = ready.every((o) => o.launch)
     const label = ships ? 'Launch ship' : ready[0].extra ? 'Train again' : 'Train crew'

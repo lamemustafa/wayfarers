@@ -40,7 +40,20 @@ function trainingSupply(s, p = s.turn, count = regular(s, p)) {
 
 function city(s, t) {
   if (s.chart?.options && t && t.p === s.turn && s.winner === null) return s.chart.options.city[t.at] || []
-  if (!t || t.p !== s.turn || s.winner !== null || (s.style === 'dominion' && siege(s, t))) return []
+  if (!t || t.p !== s.turn || s.winner !== null) return []
+  // One paid replacement on an empty home gate. Only new Domination
+  // campaigns opt in. This cannot reopen ordinary hires or a blockaded port.
+  const closed = s.style === 'dominion' && siege(s, t)
+  if (
+    closed &&
+    (s.reliefRule !== 1 ||
+      t.home !== t.p ||
+      t.used ||
+      unit(s, t.at) ||
+      s.sides[t.p].reliefUsed ||
+      !vacancies(s.sides[t.p]))
+  )
+    return []
   const p = t.p,
     w = W(s),
     a = [],
@@ -76,7 +89,7 @@ function city(s, t) {
   const i = [t.at, ...w.near[t.at]].find(
     (i) => !lamp(s, i) && !unit(s, i) && !water(w.map[i]) && w.map[i] !== 2 && (i === t.at || !town(s, i))
   )
-  if (t.port >= 0 && !blockaded(s, t) && !unit(s, t.port) && has(s, p, 0)) {
+  if (!closed && t.port >= 0 && !blockaded(s, t) && !unit(s, t.port) && has(s, p, 0)) {
     a.push(act('train', t.at, t.port, 3, priceFor(3), { launch: true }))
     if (has(s, p, 24)) a.push(act('train', t.at, t.port, 9, priceFor(9), { launch: true }))
   }
@@ -93,9 +106,9 @@ function city(s, t) {
       if (open != null) a.push(act('train', t.at, open, 3, [4, 4, 0, 0], { launch: true, slip: true }))
     }
   }
-  if (i === undefined) return prices()
+  if (i === undefined || (closed && i !== t.at)) return prices()
   const gift = cityGift(s, t)
-  for (const k of [4, 0, 1, 2, 5, 6, 7, 8]) {
+  for (const k of closed ? [1] : [4, 0, 1, 2, 5, 6, 7, 8]) {
     if (unlock[k] != null && !has(s, p, unlock[k])) continue
     // A stranded realm can always field one steward.
     const ration = supplied(s, t) && k !== 4
@@ -118,6 +131,7 @@ function city(s, t) {
       act('train', t.at, i, k, k === 4 && !regular(s, p) ? no : cost, {
         ration,
         barter,
+        ...(closed ? { reliefGuard: true } : {}),
         ...(boon ? { boon } : {}),
       })
     )
