@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
+import { allowed, handoffs } from './handoff.mjs'
 import table from '../server/api.cjs'
 import { withWaits } from './waits.mjs'
 import { sqlStore } from './sql-store.mjs'
@@ -8,16 +9,19 @@ import { sqlStore } from './sql-store.mjs'
 export class WayfarersRooms extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env)
-    this.store = sqlStore(ctx.storage.sql)
-    this.store = withWaits(this.store)
+    // The device relay has its own object identity and no storage.
+    if (ctx.id.equals(env.ROOMS.idFromName('wayfarers-pair-v1'))) this.relay = handoffs()
+    else this.store = withWaits(sqlStore(ctx.storage.sql))
   }
   fetch(request) {
+    if (this.relay) return this.relay(request)
     return table(request, this.store)
   }
 }
 export default {
   fetch(request, env) {
     const url = new URL(request.url)
+    if (allowed(request)) return env.ROOMS.getByName('wayfarers-pair-v1').fetch(request)
     if (url.pathname === '/table') {
       if (request.method !== 'POST' || request.headers.get('origin') !== url.origin)
         return new Response(null, { status: 403 })

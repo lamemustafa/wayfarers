@@ -160,8 +160,8 @@ function ordersAtSea() {
       return {
         i: scout.a.i,
         kind: 'compass',
-        name: 'Scout',
-        desc: 'Compare routes into the fog',
+        name: 'Explore',
+        desc: 'Preview moves that reveal new tiles',
         scout: true,
       }
   }

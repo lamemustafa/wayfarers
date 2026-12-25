@@ -6,5 +6,5 @@ const dist = new URL('./dist/', import.meta.url)
 cpSync(new URL('../../docs/', import.meta.url), dist, { recursive: true })
 writeFileSync(
   new URL('_routes.json', dist),
-  JSON.stringify({ version: 1, include: ['/table'], exclude: [] }) + '\n'
+  JSON.stringify({ version: 1, include: ['/table', '/handoff'], exclude: [] }) + '\n'
 )

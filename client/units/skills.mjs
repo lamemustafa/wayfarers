@@ -107,7 +107,7 @@ function drillBenefit(u, k) {
   if (k === 27) delta.push(u.hp === G.hp(u) ? 'Full health · can survive' : 'Heal to full first')
   if (k === 29) delta.push(tile === 4 ? 'Deep water · hull protected' : 'Find deep water for ship cover')
   if (k === 31 && G.has(session.game, session.player, 32)) delta.push('Landing craft · 3 steps + act')
-  if (k === 16 && G.has(session.game, session.player, 37)) delta.push('War train · 2 steps + fire')
+  if (k === 16 && G.has(session.game, session.player, 37)) delta.push('Mobile siege · 2 steps + fire')
   if (k === 30)
     delta.push(
       coast || home

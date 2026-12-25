@@ -385,9 +385,7 @@ function learnShow() {
     '</div>'
   ring.hidden = !boardStep
   if (key === 'exploreGoal') {
-    const index = questions.findIndex(([topic]) => topic === 'Explore')
-    const explore = panel.querySelector('[data-want="' + index + '"]')
-    if (explore) explore.dataset.op = key
+    panel.querySelector('[data-op="findTech"]')?.setAttribute('data-op', key)
   }
   const target = boardStep
     ? ring
@@ -459,7 +457,11 @@ async function learnDo(key) {
       v.sel = 105
       v.mode = 'town'
       sync()
-    } else if (key === 'exploreGoal') panel.querySelector('[data-op="exploreGoal"]').onclick()
+    } else if (key === 'exploreGoal') {
+      op('findTech')
+      const index = questions.findIndex(([topic]) => topic === 'Explore')
+      panel.querySelector('[data-want="' + index + '"]')?.onclick()
+    }
     else if (typeof key === 'number') await tap(key)
     else await op(key)
     if (kind && !(session.history.length === n + 1 && session.history.at(-1).order.k === kind))

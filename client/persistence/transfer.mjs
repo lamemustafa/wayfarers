@@ -87,20 +87,26 @@ export function copyInfo(raw) {
 
 // The original content names a dedicated, playable slot. Importing the same
 // source again keeps the newer progress in the copy, even after it was played.
-async function copyCampaign(store, raw, id) {
+export async function campaignTag(raw, id) {
   // A player can switch play mode after opening setup from either shortcut.
   const { pass } = copyInfo(raw)
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))
   const tag = Array.from(new Uint8Array(digest).slice(0, 16), (x) => x.toString(16).padStart(2, '0')).join('')
   const copy = id + (pass ? '-pass-' : '-solo-') + tag
   if (!isCopy(copy)) throw Error('Unknown site')
+  return copy
+}
+
+async function copyCampaign(store, raw, id) {
+  const { pass } = copyInfo(raw)
+  const copy = await campaignTag(raw, id)
   const key = copyPrefix + copy
   if (store.getItem(key) != null || store.getItem(localSlot(pass)) === raw) return false
   store.setItem(key, raw)
   return true
 }
 
-function copyRoom(store, item, archive) {
+export function copyRoom(store, item, archive) {
   const { row, ticket, draft } = item
   if (
     !validId(row?.code) ||

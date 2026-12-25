@@ -1,14 +1,28 @@
-import { G } from '../runtime/core.mjs'
+import { G, S } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
 import { looking } from '../online/access.mjs'
+
+// Only inspect a crew’s own visible terrain. A long walk consumes the
+// action, even on a full grove. Never promise an income from an empty tile.
+export function harvestWait(s, u) {
+  if (!u?.fast || u.done || u.boat || u.piloted || u.patrol != null) return ''
+  const at = u.at,
+    stock = S.good[G.W(s).map[at]]
+  if (!(stock >= 0) || s.works[at] || G.town(s, at) || G.port(s, at) || G.lamp(s, at)) return ''
+  if (s.cool[at] > s.round + 1) return 'Harvest returns in round ' + s.cool[at]
+  const fresh = { ...u, fast: false }
+  const next = { ...s, round: s.round + 1, units: s.units.map((x) => (x === u ? fresh : x)) }
+  if (!G.tasks(next, fresh).some((a) => a.k === 'gather')) return ''
+  return 'Gather ' + ['Food', 'Logs', 'Ore'][stock] + ' next turn'
+}
 
 function actionState(u, short = false) {
   if (looking()) return 'Orders open on your turn.'
   if (u.patrol != null)
     return u.done ? 'Leaving at turn end' : u.moved ? 'One local strike' : 'On duty this turn'
   if (!u.done && !u.moved && !G.field(session.game, u).length) return 'No route'
-  if (u.sky) return 'Scouting · acted'
+  if (u.sky) return 'Kite up · action used'
   if (u.done)
     return u.born === session.game.round
       ? 'Training · ready round ' + (session.game.round + 1)
@@ -18,7 +32,7 @@ function actionState(u, short = false) {
       ? u.piloted
         ? 'Can gather'
         : 'Can fish'
-      : 'Long move · action used'
+      : harvestWait(session.game, u) || 'Long move · action used'
   if (u.moved)
     return G.field(session.game, u).some((a) => a.k !== 'promote')
       ? 'Moved · action left'

@@ -1,3 +1,4 @@
+import { harvestWait } from './readiness.mjs'
 import { Kin } from '../people/customs.mjs'
 import { Sound } from '../audio/effects.mjs'
 import { $, G, panel, planning } from '../runtime/core.mjs'
@@ -169,30 +170,34 @@ async function commit(a, planned = false) {
   if (a.k !== 'study') center(a.j)
   save()
   if (a.k === 'go' && session.game.mode === 'solo' && !session.tutorial && !a.land && !a.board && !a.guided) {
-    const hit = v.opts.some((o) => o.k === 'hit')
+    const hit = v.opts.some((o) => o.k === 'hit'),
+      wait = a.stop && harvestWait(session.game, active())
     if (hit && session.game.round <= 5) toast('Tap Attack, pick an enemy, then Strike.', 2400)
+    else if (wait) toast('Long move used your action. ' + wait + '.', 2600)
     else if (session.game.round <= 5 && a.stop && active()?.fast && !v.opts.some((o) => o.k === 'gather'))
       toast('Long move used your action. A shorter step usually keeps it.', 2400)
     else if (!a.stop && session.game.round <= 4 && v.opts.some((o) => o.k === 'build' || o.k === 'gather'))
       toast('Move finished. Choose one action below.', 2100)
   }
-  if (a.k === 'train' && planning && session.room?.shared) {
-    const again = G.city(session.game, G.town(session.game, a.i)).some((o) => G.afford(session.game, o)),
+  if (a.k === 'train' && !session.tutorial) {
+    const here = G.city(session.game, G.town(session.game, a.i)).filter((o) => G.afford(session.game, o)),
+      again = here.length > 0,
       other = townReady().some((t) => t.at !== a.i)
+    const secondCutter = a.launch && here.some((o) => o.slip)
     toast(
       G.roles[a.v][0] +
         ' ready in round ' +
         (session.game.round + 1) +
-        (again ? ' · Another hire here' : other ? ' · Another town can train' : ''),
+        (secondCutter
+          ? ' · Launch another Cutter here'
+          : again
+            ? ' · Train again here'
+            : other
+              ? ' · Towns → train another crew'
+              : ''),
       2500
     )
-  } else if (
-    a.k === 'train' &&
-    a.launch &&
-    G.city(session.game, G.town(session.game, a.i)).some((o) => o.slip)
-  )
-    toast('Ship launched · Train again for a second Cutter', 2700)
-  else if (a.k === 'watch') toast('Town Watch can act now · Leaves at round end', 2200)
+  } else if (a.k === 'watch') toast('Town Watch can act now · Leaves at round end', 2200)
   else if (a.k === 'study') {
     const cl = G.clan(session.game, session.player),
       ward = a.v === Kin.study(session.game, cl)

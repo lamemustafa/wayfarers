@@ -72,16 +72,13 @@
   scrollbar-color: #75b69d #0a4247;
 }
 .routes {
-  height: 100%;
-  min-height: 300px;
   position: relative;
   display: grid;
-  grid-template-rows: repeat(2, 1fr);
-  container-type: size;
-}
-.routes.threeRows {
-  min-height: 380px;
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 16px 2px 20px;
+  gap: 22px 0;
+  min-height: 100%;
+  align-content: start;
 }
 .routes canvas {
   position: absolute;
@@ -90,54 +87,29 @@
   width: 100%;
   height: 100%;
 }
-.islandRow {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  align-items: center;
-  padding: 5px 7px;
-}
-.rowTitle {
-  padding: 0 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff8dc;
-}
-.rowTitle > span {
-  background: #073640e0;
-  padding: 3px 7px;
-  border-radius: 6px;
-}
-#panel .rowTitle .forkPage {
-  font-size: 14px;
-  color: #ffe495;
-  background: #073640ed;
-  padding: 0 8px;
-  min-height: 38px;
-}
-.islandGroup {
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  width: min(100%, calc(var(--count) * 206px));
-  margin: auto;
-  align-items: start;
-  gap: 3px;
-}
-#panel .islandGroup .island {
-  flex-direction: column;
+#panel .journeyMap .routes .island {
   display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   align-items: center;
-  padding: 0;
-  gap: 0;
-  isolation: isolate;
+  border-radius: 12px;
+  padding: 0 2px;
+  gap: 1px;
+  scroll-margin-block: 14px;
+  position: relative;
 }
 .islandArt {
   position: relative;
-  width: min(78%, 29cqh, 138px);
-  aspect-ratio: 1.33;
+  width: min(74%, 98px);
+  aspect-ratio: 1.38;
 }
-.threeRows .islandArt {
-  width: min(76%, 16cqh, 119px);
+.routes .available .fee {
+  background: #fff1b3;
+  color: #402448;
+  border-color: #80491d;
+}
+.onPath:not(.selected) .islandName {
+  box-shadow: 0 0 0 1.5px #ffe396;
 }
 #panel .islandArt img {
   position: absolute;
@@ -421,10 +393,10 @@
 #panel[data-kind='overview'] .availability svg {
   color: #783783;
 }
-#panel .islandGroup .island:focus-visible {
+#panel .routes .island:focus-visible {
   outline: 0;
 }
-#panel .islandGroup .island:focus-visible .islandName {
+#panel .routes .island:focus-visible .islandName {
   outline: 3px solid #fff6cc;
   outline-offset: 2px;
 }
@@ -726,5 +698,41 @@
   }
   #panel .study .journey p {
     font-size: 12px;
+  }
+}
+
+#panel .routes .islandArt {
+  width: min(72%, 94px);
+}
+#panel .routes .islandName {
+  padding: 4px 3px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#panel .routes .islandName small {
+  display: block;
+  font-size: clamp(11px, 2.9vw, 13px);
+  line-height: 1.13;
+}
+#panel .atlasTools strong {
+  font-size: 14px;
+}
+@media (max-width: 360px) {
+  #panel .atlasTools strong {
+    max-width: 90px;
+    font-size: 12px;
+  }
+  #panel .atlasTools button {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #panel .routes .islandName {
+    font-size: 12px;
+  }
+  #panel .routes .fee {
+    min-width: 21px;
+    min-height: 20px;
+    font-size: 12px;
+    right: -16%;
   }
 }

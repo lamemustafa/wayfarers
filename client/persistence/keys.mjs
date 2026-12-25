@@ -16,7 +16,7 @@ export const previous = [
   { id: 'first', name: 'Original site', url: 'https://wayfarers.outercoconut256.chatgpt.site/' },
 ]
 export const copyPrefix = campaignKey + '.copy.'
-export const isCopy = (s) => /^(coast|isles|first)-(solo|pass)-[a-f0-9]{32}$/.test(s)
+export const isCopy = (s) => /^(coast|isles|first|device)-(solo|pass)-[a-f0-9]{32}$/.test(s)
 export const validId = (s) => typeof s === 'string' && /^[a-f0-9]{32}$/.test(s)
 
 export function campaignSlot(pass, loc) {

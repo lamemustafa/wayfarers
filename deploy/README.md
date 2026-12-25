@@ -4,7 +4,7 @@
 
 ## Production
 
-[Cloudflare Pages](https://wayfarers-play.pages.dev/) serves all four modes. Its only dynamic route is `/table`. The production service binding forwards that request to the existing `wayfarers-game` Worker, which still runs its own origin and seat checks. The [earlier Worker address](https://wayfarers-game.tapishkhandelwal13.workers.dev/) must keep serving the game on its own origin for existing saves. Never redirect its root or rewrite invitations.
+[Cloudflare Pages](https://wayfarers-play.pages.dev/) serves all four modes. Its dynamic routes are `/table` and `/handoff`. The production service binding forwards these requests to the existing `wayfarers-game` Worker, which still runs its own origin and seat checks. The [earlier Worker address](https://wayfarers-game.tapishkhandelwal13.workers.dev/) must keep serving the game on its own origin for existing saves. Never redirect its root or rewrite invitations.
 
 Both Cloudflare builds follow the same repository on `main`. The Pages project `wayfarers-play` uses root `deploy/pages`, output `dist` and command `cd ../.. && npm ci --ignore-scripts && npm run verify && node deploy/pages/build.mjs`. Preview builds are off. The nested Wrangler file configures Pages only. Leave the root Worker configuration and its production build in place. Check the Pages deployment **and** the Workers build on each release. Verify the new home and `/game`, both older hosts, a saved seat, and a new private multiplayer turn. Keep the client and server compatible during rollout because these jobs finish independently.
 
@@ -30,6 +30,14 @@ Keep the account, Worker name, object class, `wayfarers-v1` coordinator name, bi
 
 - [GitHub Pages](https://lamemustafa.github.io/wayfarers/) publishes `docs/` from `main` and keeps browser-based games on its own origin. Its Host button sends new rooms to the main Cloudflare Pages address.
 - The [original site](https://wayfarers.outercoconut256.chatgpt.site/) keeps its existing multiplayer server, earlier invitations and local saves. Keep this address available. A player can opt in on the main domain to copy their own saves and saved seats from these specific sites in the same browser. Preserve the exact origin and opener checks in `client/persistence/bridge.mjs`. Never put seat keys in links or logs. Each room still uses its original service. The original site's `/table` accepts the main client's credential-free cross-origin POST and checks the same private seat. Old invitation links remain valid. The original site is a separate release, outside the GitHub deployment jobs.
+
+### Pairing two trusted browsers
+
+Only the main Pages origin accepts pairing. A separate named instance (`wayfarers-pair-v1`) uses the existing binding. It never initializes the room store. The Worker handles compressed payloads over HTTPS in memory. Treat the service as trusted. No end-to-end encryption is claimed. Keep credentials out of URLs and logs. Never record request bodies, codes or responses.
+
+The first screen chooses one local campaign or one online seat. An eight-character code locates a pending transfer. The first receiver binds to it. Both sides use separate private 256-bit random credentials. The sender has one attempt to confirm the receiver’s six digits before upload. Only that receiver can read the snapshot. It acknowledges after a successful local write. Acknowledgement and cancellation drop the payload. Expiry is checked on every request, and stale entries are swept on subsequent traffic. An eviction loses pending pairings. Retry with a fresh code. The original game remains available.
+
+The design borrows the separation of codes and private device credentials from [RFC 8628](https://www.rfc-editor.org/rfc/rfc8628.html). It is a dedicated game transfer, not an OAuth service. The relay has fixed limits of three minutes, 192 pending or recently completed sessions, 12 MiB total payload text, 768 KiB compressed per transfer and 6 MiB after decompression. Active polling counts against [Cloudflare free allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/). Do not enable billing to extend them.
 
 ### Local checks
 

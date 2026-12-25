@@ -1,3 +1,4 @@
+import { harvestWait } from '../orders/readiness.mjs'
 import { G, S, planning } from '../runtime/core.mjs'
 import { Tactics } from '../combat/tactics.mjs'
 
@@ -183,7 +184,7 @@ function preview(i) {
     : actor.fast
       ? jobs.some((x) => x.k === 'gather')
         ? 'Only gathering is available after this move.'
-        : 'No work or attack until next turn.'
+        : harvestWait(copy,actor) || 'No work or attack until next turn.'
       : targets
         ? 'Tap Attack to strike once' + (jobs.length ? ' or choose one job below' : '') + '.'
         : jobs.length

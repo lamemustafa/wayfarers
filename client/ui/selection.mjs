@@ -158,7 +158,7 @@ function card() {
                     !project &&
                     !charter
                   ? opts.some((o) => o.k === 'signal' && G.afford(session.game, o))
-                    ? 'Moved · can still scout'
+                    ? 'Moved · kite available'
                     : 'Moved · no task here'
                   : !hasMove && !u.done && !u.moved && !u.fast
                     ? 'No open route'

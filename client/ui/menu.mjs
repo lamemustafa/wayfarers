@@ -125,6 +125,9 @@ function menu() {
         : '') +
       '<p class="caption">' +
       saved +
+      ((live || (!room && session.canSave && !session.tutorial)) && location.origin === primary
+        ? ' <a href="./#send" target="_blank" rel="noopener noreferrer">Play on another device</a>'
+        : '') +
       (live
         ? ' <a href="./">Main menu</a>'
         : !room && session.canSave && location.origin === primary

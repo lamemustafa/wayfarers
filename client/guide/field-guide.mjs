@@ -57,15 +57,15 @@ function guide() {
         ) +
         topic(
           'Training, beds and replacements',
-          'Beds limit how many crews you can keep. Recruits are people ready to train. Check Towns for a free bed and a settlement that can train. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.'
+          'Beds limit how many crews you can keep. Recruits are people ready to train. You can train in several towns this turn. Each usually trains once. Recruits and beds are shared across towns. A new crew acts next round. After heavy losses, open “How do I train more crews?” for replacement rules.'
         ) +
         topic(
           'Research and evolution',
-          'Open Research and pick a goal, like Explore. Choose a discovery to see its cost and path. Pin it or spend Insight to learn it. You can learn one per round. Tap a crew’s name to compare evolutions. When you have the discoveries and supplies, Evolve appears on the crew.'
+          'Open Research and scroll the tree, or tap Goals to find a skill by what it does. Choose a discovery to see its cost and path. Pin it or spend Insight to learn it. You can learn one per round. Tap a crew’s name to compare evolutions. When you have the discoveries and supplies, Evolve appears on the crew.'
         ) +
         topic(
           'Exploring and moving together',
-          'Open Map, then Scout routes. A longer trip can use the crew’s action. Rivals beyond your sight stay hidden. When several crews can reach toward an explored tile, preview the march. Only confirm if you want the listed crews to move.'
+          'Move a crew to reveal nearby tiles. Open Map → Explore the fog to compare moves that reveal new ground. A long trip usually uses your action. Rivals beyond your sight stay hidden. When several crews can reach toward an explored tile, preview the march. Only confirm if you want the listed crews to move.'
         ) +
         topic(
           'Ports and landings',

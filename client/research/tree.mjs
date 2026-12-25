@@ -1,5 +1,5 @@
 import { Kin } from '../people/customs.mjs'
-import { islands } from './islands.mjs'
+import { fullAtlas } from './islands.mjs'
 import { $, G, ic } from '../runtime/core.mjs'
 import { Sail } from '../online/planning.mjs'
 import { session } from '../runtime/session.mjs'
@@ -16,6 +16,7 @@ import { currentGraph, quote } from './route.mjs'
 import { researchArt } from './art.mjs'
 
 function research(j) {
+  const offset = $('panAtlas')?.scrollTop
   const h = session.game.sides[session.player],
     study = G.choices(session.game, session.player),
     war = session.game.style === 'dominion',
@@ -96,7 +97,7 @@ function research(j) {
       (Sail.enabled() && Sail.learned(j)) ||
       status(
         'Already learned. ' +
-          (next.length ? 'Choose a connected island to see the next step.' : 'This path is complete.')
+          (next.length ? 'Choose a connected discovery to see the next step.' : 'This path is complete.')
       )
   else if (estimate.closed) action = status('You chose ' + G.tech[vow][0] + '. This tradition is closed.')
   else if (missing.length)
@@ -167,15 +168,15 @@ function research(j) {
   const start = graph.group(j)
   const box = `<div class="journeyMap">
     <div class="atlasTools">
-      ${btn('overview', ic('tree', 18) + 'All ' + graph.ids.length, 'catalog', 'aria-label="Browse all ' + graph.ids.length + ' discoveries"')}
-      ${btn('findTech', ic('compass', 18) + 'Goals')}
+      <strong>${graph.ids.length} discoveries</strong>
+      ${btn('findTech', ic('compass', 18) + 'Goals', '', 'aria-label="Filter discoveries by goal"')}
+      <button id="fitResearch" type="button" aria-label="Return to the selected discovery">${ic('center', 17)} Focus</button>
       ${btn('guild', ic('guard', 17) + 'Evolve', '', 'aria-label="View unit evolutions"')}
     </div>
-    <div id="panAtlas" role="group" aria-label="Discovery map. Select an island to see what it unlocks.">
+    <div id="panAtlas" role="group" aria-label="Discovery map. Select a discovery to see what it unlocks.">
       <div class="routes"><canvas aria-hidden="true"></canvas></div>
     </div>
-    <div class="routeLegend">${graph.parents(j).length ? btn('node:' + start, ic('home', 16) + 'Start paths', 'roots') : ''}
-      <span>${ic('check', 15)} Learned</span><span>${ic('lock', 15)} Locked</span><span>${ic('idea', 15)} Cost</span>
+    <div class="routeLegend"><span>${ic('check', 15)} Learned</span><span>${ic('lock', 15)} Locked</span><span>${ic('idea', 15)} Insight</span>
     </div>
   </div>
   <div class="study" aria-label="Selected discovery" tabindex="0">
@@ -205,6 +206,11 @@ function research(j) {
         ? inspector.scrollTop + journey.getBoundingClientRect().top - inspector.getBoundingClientRect().top
         : 0
     }
-  islands($('panAtlas'), { graph, selected: j, art, earned, price, ready, plan, open: research })
+  const atlas = $('panAtlas')
+  $('fitResearch').onclick = () =>
+    atlas
+      .querySelector('.selected')
+      ?.scrollIntoView({ block: 'center', inline: 'center', behavior: v.still ? 'instant' : 'smooth' })
+  fullAtlas(atlas, { graph, selected: j, art, earned, price, ready, plan, open: research, offset })
 }
 export { research }

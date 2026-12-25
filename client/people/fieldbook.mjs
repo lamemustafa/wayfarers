@@ -194,7 +194,7 @@ const Fieldbook = (() => {
     add('Forging', a.forge)
     add('Shipyards', Number(k === 3 && G.has(s, p, 8)))
     add(
-      'War train',
+      'Mobile siege',
       Number(
         k === 5 &&
           G.has(s, p, 37) &&

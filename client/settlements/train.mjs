@@ -20,7 +20,7 @@ function muster() {
   let r = session.game.round + 1
   while (!G.harvest(session.game, session.player) && (r - 1) % (r > session.world.limit ? 3 : 2) !== 0) r++
   return (
-    'Recruits ' +
+    'Shared recruits ' +
     h.draft +
     '/' +
     G.reserve(session.game, session.player) +
@@ -29,7 +29,7 @@ function muster() {
 }
 const rolesHelp = [
   'Pike · +3 against Riders and Runners. Retaliates for 2.',
-  'Thrower · range 3. Hit walls for 6. Move or shoot until War train.',
+  'Thrower · range 3. Hit walls for 6. Move or shoot until Mobile siege.',
   'Runner · see 4 tiles, cross groves, strike after 2 steps. +2 vs Bows and Throwers.',
   'Banner · Nearby allies recover up to 2 HP at round end. Plan healing shows who benefits. Cannot take towns.',
   'Galley · range 3. +2 vs ships and walls. Block adjacent ports. Never lands.',
@@ -42,7 +42,7 @@ function train(pref) {
     'Carry a Guard by sea. Land to take a town.',
     'Take 1 extra resource on land.' + (G.has(session.game, session.player, 6) ? ' Move up to 2 tiles.' : ''),
     'Stop Riders and Runners. Hit them for 3 more. Hit back for 2.',
-    'Shoot a wall for 6 from up to 3 tiles away. Stay still to shoot until you learn War train.',
+    'Shoot a wall for 6 from up to 3 tiles away. Stay still to shoot until you learn Mobile siege.',
     'See 4 tiles away. Run 2 steps and strike. Hit Bows and Throwers for 2 more.',
     'Heals adjacent allies by up to 2 HP at round end. Cannot take a town.',
     'Shoot up to 3 tiles. Hit ships and walls for 2 more. Stop trade at the next port. Cannot land.',
@@ -72,7 +72,7 @@ function train(pref) {
     'train',
     'Train at ' + seat().name,
     `<div class="hireLimits"><b>${Math.max(0, cap - used)} of ${cap} beds free</b>${session.game.style === 'dominion' ? '<span>' + muster() + '</span>' : ''}</div>
-    <p class="trainingHint">${v.opts.some((a) => a.k === 'train' && G.afford(session.game, a)) ? 'Pay now. Ready in round ' + (session.game.round + 1) + '.' : 'Gather the missing supplies to train here.'}</p>` +
+    <p class="trainingHint">${v.opts.some((a) => a.k === 'train' && G.afford(session.game, a)) ? 'Uses 1 bed. Ready in round ' + (session.game.round + 1) + '.' : 'Gather the missing supplies to train here.'}</p>` +
       (v.opts[0]?.replacement
         ? '<div class="reinforce"><b>' +
           (v.opts[0].extra ? 'Second order · ' : '') +

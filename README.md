@@ -8,16 +8,25 @@ Use the same link for practice, solo, pass & play and hosting a private game for
 
 **Played at an earlier address?** On the device and browser you used, open **Find games from an older link → Find my games**. One window checks the three earlier sites. Choose your game in **My saved games**. Each player does this once for their own seat. No sign-in, file or private key to send. Allow the window to open and use a trusted device.
 
-Solo, pass-and-play and bot saves become independent copies, so continue on this link from then on. Existing games here are kept. Multiplayer reconnects to the same live room. If a browser has forgotten a seat, you still need the original invitation and private key. A different device cannot read the first device’s browser storage.
+Solo, pass-and-play and bot saves become independent copies, so continue on this link from then on. Existing games here are kept. Multiplayer reconnects to the same live room. If a browser has forgotten a seat, you still need the original invitation and private key. To use another device, pair the two screens while you still have access to the first one.
 
 Music starts with your first in-game choice. Use the speaker to stop it. Your browser remembers your choice.
+
+## Continue on another device
+
+1. Open [Wayfarers](https://wayfarers-play.pages.dev/) on both devices. You need both screens, internet and a browser that can save locally. No account or install.
+2. On the first device wait for online orders to save. Choose **Play on another device → Send from this device** and pick one game.
+3. On your other device choose **Play on another device → Receive a game**. Enter the eight characters shown on the first screen. Pairing expires after three minutes.
+4. Type the six digits from the receiving screen into the first device and choose **Send game**. Only approve a device you hold. Keep both pages open until the receiver offers **Continue game**.
+
+Online games open your seat in the same room. Both browsers keep access, so plan from only one at a time. Use only trusted personal devices and keep both codes private. Solo, pass & play and bot games create an independent copy in **My saved games**. To bring later progress back, send the updated copy in the other direction. Your existing games stay in place.
 
 ## Play with friends
 
 1. Pick **Host a game**, choose your tribe and confirm it.
 2. Use **Copy link** and send that invitation to friends. Each player opens it in their own browser and picks an available tribe. Fill any spare places with bots.
 3. Pick a map, opening truce and clock, then start. Everyone plans at the same time. Review your orders and lock them when ready.
-4. To return, open the same link in the same browser. **My saved games** also lists recent rooms on the start page. To switch devices, keep the private seat key from your room menu. Anyone with that key and the link can play your seat.
+4. To return, open the same link in the same browser. **My saved games** also lists recent rooms on the start page. For a backup, keep the private seat key from your room menu somewhere safe. Anyone with that key and the link can play your seat.
 
 Online games use Domination. Capturing the last rival capital wins. At the end, select a tribe for its points breakdown. Solo play offers other victory conditions. **Pass & play** lets people take turns using the same device. Local modes save in that browser.
 

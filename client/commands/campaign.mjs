@@ -14,7 +14,6 @@ import { cities } from '../settlements/list.mjs'
 import { manage } from '../settlements/manage.mjs'
 import { train } from '../settlements/train.mjs'
 import { unitInfo } from '../units/details.mjs'
-import { discoveryIndex } from '../research/search.mjs'
 import { research } from '../research/tree.mjs'
 import { score } from '../objectives/score.mjs'
 import { guide } from '../guide/field-guide.mjs'
@@ -100,7 +99,7 @@ export function handleCampaign({ code, k, b, j }) {
     score,
     menu,
     guide,
-    research: discoveryIndex,
+    research,
     unit: unitInfo,
     manage,
     train,

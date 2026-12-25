@@ -1,3 +1,4 @@
+import { devices } from './persistence/device.mjs'
 import {
   copyPrefix,
   isCopy,
@@ -55,7 +56,7 @@ function games(expand) {
         const pass = mode === 'pass'
         try {
           const { round, seed, ended, watch, clan, pass: isPass } = copyInfo(localStorage.getItem(key))
-          const label = previous.find((p) => p.id === from).name
+          const label = previous.find((p) => p.id === from)?.name || 'Another device'
           entry(
             game + '?' + (pass ? 'pass&' : '') + 'save=' + tag,
             (isPass ? 'Pass & play' : watch ? 'Watch bots' : 'Solo') +
@@ -96,6 +97,7 @@ function home() {
   const host = document.getElementById('host')
   if (onPrimary) {
     for (const a of document.querySelectorAll('a[href^="game.html"]')) a.pathname = '/game'
+    devices(names, () => games(true))
     const earlier = document.createElement('details')
     earlier.className = 'earlierGames'
     earlier.innerHTML = `<summary>Find games from an older link</summary>

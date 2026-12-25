@@ -27,7 +27,7 @@ const skills = [
     'Cross hills',
     'Pass through hills and peaks. Move 2 steps onto high ground or home terrain and still act.',
   ],
-  ['Move and fire', 'Move 1 tile and still fire. With War train, move 2 and fire.'],
+  ['Move and fire', 'Move 1 tile and still fire. With Mobile siege, move 2 and fire.'],
   ['Chase Bows', 'Run past enemies. A Bow cannot hit back when you attack it.'],
   ['Help friends move', 'Land crews next to you move 1 tile farther.'],
   ['Fire over peaks', 'Stay still to shoot over peaks. You still need Long guns to hit inland walls.'],
@@ -79,7 +79,7 @@ const skills = [
     'Hit its wall or defenders for 2 more damage if a friendly Cutter is within 2 tiles of the town.',
   ],
   ['Settle for less', 'Starting a settlement costs 2 less Food, down to zero.'],
-  ['Mend walls', 'End your turn in your settlement to fix 1 wall point, or 2 with Palisades.'],
+  ['Mend walls', 'End your turn in your settlement to fix 1 wall point, or 2 with Forts.'],
   [
     'Gather more Food',
     'Take 2 extra Food from grain, fruit or fish. Move 2 tiles to a meadow or orchard and still act.',
@@ -95,7 +95,7 @@ const skills = [
   ],
   ['Fix ships and Throwers', 'At turn end, ships and Throwers beside you heal up to 3 health.'],
   ['Build on open land', 'Projects on empty land cost 2 fewer Logs and give 1 extra growth.'],
-  ['Heal from farther away', 'Land crews exactly 2 tiles away heal 1 health, or 2 with Great works.'],
+  ['Heal from farther away', 'Land crews exactly 2 tiles away heal 1 health, or 2 with Sun Gate.'],
   [
     'Support a landing',
     'At turn end, land crews next to your ship heal up to 3 health, even if they just landed.',

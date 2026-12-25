@@ -74,6 +74,11 @@ function cities() {
     'towns',
     'Towns & crews',
     head +
+      (player && homes.length > 1
+        ? '<p class="trainingHint">Each town can usually train once per turn. ' +
+          (war ? 'They share beds and recruits.' : 'Each can train once if beds and supplies last.') +
+          '</p>'
+        : '') +
       replacementNote() +
       (war && player && homes.some((t) => G.alarm(g, t))
         ? btn('posts', ic('sword', 20) + 'Check threatened sites', 'wide attack')

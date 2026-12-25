@@ -2,7 +2,7 @@ import { Optics } from './optics.mjs'
 
 import Sea from '../../server/app/world.cjs'
 
-/* The discovery sea. Paint only the local routes, at the positions of the interactive models. */
+/* Research islands and routes share the real button positions. */
 const AtlasSea = (() => {
   function chart(c, width, height, points) {
     const d = Math.max(width, height),
@@ -113,21 +113,38 @@ const AtlasSea = (() => {
       Optics.badge(x, model, i % 2 ? -56 : 12, -33, 44, 44)
       x.restore()
     }
-    const focus = points.find((p) => p.focus)
-    if (!focus) return
-    for (const p of points) {
-      if (!p.connected) continue
-      const [a, b] = p.y < focus.y ? [p, focus] : [focus, p]
-      const mid = (a.y + b.y) / 2
+    const nodes = new Map(points.map((p) => [p.id, p]))
+    const edges = points
+      .flatMap((b) =>
+        b.parents.map((key) => {
+          const a = nodes.get(key)
+          return { a, b, active: a.focus || b.path }
+        })
+      )
+      .sort((a, b) => Number(a.active) - Number(b.active))
+    for (const { a, b, active } of edges) {
+      // Draw direct links plus the selected path. Long connections run
+      // between the islands, so they never obscure the text on the way.
+      const dy = b.y - a.y
+      if (!active && Math.abs(dy) > (height / Math.ceil(points.length / 4)) * 1.5) continue
+      const detour = Math.abs(dy) > a.size * 2.9
       x.beginPath()
       x.moveTo(a.x, a.y)
-      x.bezierCurveTo(a.x, mid + 10, b.x, mid - 10, b.x, b.y)
-      x.lineWidth = 5
-      x.strokeStyle = '#063d5080'
+      if (detour) {
+        const lane = a.x + ((b.x < a.x || a.x > width * 0.75 ? -1 : 1) * width) / 8
+        x.bezierCurveTo(lane, a.y, lane, a.y, lane, a.y + dy * 0.18)
+        x.lineTo(lane, b.y - dy * 0.18)
+        x.bezierCurveTo(lane, b.y, b.x, b.y - dy * 0.1, b.x, b.y)
+      } else {
+        const mid = (a.y + b.y) / 2
+        x.bezierCurveTo(a.x, mid, b.x, mid, b.x, b.y)
+      }
+      x.lineWidth = active ? 6 : 4
+      x.strokeStyle = '#07384982'
       x.stroke()
-      x.setLineDash(b.done ? [] : [5, 6])
-      x.lineWidth = 2.6
-      x.strokeStyle = b.done ? '#8cebd4' : p.parent ? '#ffdc86' : '#ffefb8'
+      x.setLineDash(b.done || active ? [] : [3, 5])
+      x.lineWidth = active ? 3 : 2
+      x.strokeStyle = active ? '#ffd561' : b.done ? '#8cebd4' : '#d2fbebae'
       x.stroke()
       x.setLineDash([])
     }

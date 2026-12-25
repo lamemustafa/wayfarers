@@ -23,9 +23,6 @@ const G = {
       buildingEffects[i] ?? entry[4],
       ...entry.slice(5),
     ]),
-    tech: Game.tech.map((t, i) =>
-      i !== 12 ? t : [t[0], t[1], t[2], 'Ships see at least 6 tiles. Tidebound adds 1 more.', t[4]]
-    ),
   },
   S = Sea,
   P = Painter,

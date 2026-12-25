@@ -64,7 +64,8 @@ async function run(browser, engine, style, width, height) {
       assert.equal(layout.images, 0)
       assert.equal(layout.chosen, k)
       assert(layout.ids.every((id) => id < count))
-      assert(layout.ids.length <= 7)
+      assert.equal(layout.ids.length, count)
+      assert.equal(await page.locator('.forkPage').count(), 0)
     }
     await page.goto(url)
     await page.waitForSelector('[data-loaded]')
@@ -139,7 +140,20 @@ async function run(browser, engine, style, width, height) {
     }
 
     await page.locator('#research').tap()
-    assert.equal(await page.locator('#panel').getAttribute('data-kind'), 'index')
+    assert.equal(await page.locator('#panel').getAttribute('data-kind'), 'tree')
+    assert.equal(await page.locator('[data-island]').count(), count)
+    assert.equal(await page.locator('.forkPage').count(), 0)
+    for (let k = 0; k < count; k++) {
+      await page.locator('[data-island="' + k + '"]').evaluate((el) => el.click())
+      await check(k)
+      assert.deepEqual(
+        await page
+          .locator('[data-island][data-kind="parents"]')
+          .evaluateAll((els) => els.map((el) => +el.dataset.island).sort((a, b) => a - b)),
+        [...G.tech[k][2]].sort((a, b) => a - b)
+      )
+    }
+    await tap('findTech')
     const goalCount = style === 'dominion' ? 10 : 9
     await page.waitForFunction(async (expected) => {
       const images = Array.from(document.querySelectorAll('#goals img'))
@@ -155,25 +169,6 @@ async function run(browser, engine, style, width, height) {
     assert.equal(goals.length, goalCount)
     assert.equal(new Set(goals.map((goal) => goal.src)).size, goalCount)
     assert(goals.every((goal) => goal.loaded))
-    await page.locator('#researchMap').tap()
-    assert.equal(await op('overview').innerText(), 'All ' + count)
-    for (let k = 0; k < count; k++) {
-      // Traverse real DOM handlers, without waiting for scroll animations in this catalog sweep.
-      await op('overview').evaluate((el) => el.click())
-      assert.equal(await page.locator('.indexNode').count(), count)
-      await op('node:' + k).evaluate((el) => el.click())
-      await check(k)
-    }
-    if (style === 'dominion') {
-      await tap('overview')
-      await tap('node:5')
-      await page.locator('[data-fork="next"]').tap()
-      assert.equal(
-        await page.locator('.next [data-island]').count(),
-        G.tech.filter((t) => t[2].includes(5)).length - 3
-      )
-    }
-    await tap('findTech')
     await page.getByRole('button', { name: 'Train', exact: true }).tap()
     const expected = G.unlock.filter((j) => j != null && j < count).sort((a, b) => a - b)
     assert.deepEqual(
@@ -185,7 +180,10 @@ async function run(browser, engine, style, width, height) {
     await page.fill('#seek', 'Shipyards')
     await page.keyboard.press('Enter')
     await check(8)
-    assert.equal(await page.locator('.parents [data-island]').count(), 2)
+    assert.deepEqual(
+      await page.locator('[data-kind="parents"]').evaluateAll((els) => els.map((el) => +el.dataset.island)),
+      G.tech[8][2]
+    )
     assert.equal(await page.locator('[data-op="study:8"]').count(), 0)
     const sum = [4, 1, 5, 8].reduce((v, k) => v + G.price(s, 0, k), 0)
     assert((await page.locator('.journey summary').innerText()).includes(sum + ' Insight'))
@@ -201,7 +199,6 @@ async function run(browser, engine, style, width, height) {
     await page.reload()
     await page.waitForSelector('[data-loaded]')
     await page.locator('#research').tap()
-    await page.locator('.trackGoal').tap()
     await check(8)
     await page.locator('.payStudy').tap()
     await check(4)
@@ -225,7 +222,6 @@ async function run(browser, engine, style, width, height) {
     await page.reload()
     await page.waitForSelector('[data-loaded]')
     await page.locator('#research').tap()
-    await page.locator('#researchMap').tap()
     assert.equal(await page.locator('.study [data-op^="study:"]').count(), 0)
     assert(G.has((await read()).s, 0, 3))
     assert.deepEqual(failures, [])

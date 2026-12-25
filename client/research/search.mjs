@@ -45,6 +45,22 @@ function discoveryIndex({ returnToMap = false } = {}) {
     Ore: 'Mines & tools',
     Train: 'New crews',
   }
+  // Saved turn notes can still refer to these discoveries by an earlier name.
+  const former = {
+    13: 'Breach',
+    24: 'Oar banks',
+    25: 'Pike drill',
+    26: 'Cisterns',
+    27: 'Wayfinding',
+    28: 'Prize law',
+    29: 'Counterweights',
+    30: 'Star tables',
+    31: 'Standards',
+    33: 'Palisades',
+    34: 'Great works',
+    37: 'War train',
+    38: 'Civic rolls',
+  }
   const tags = {
     31: 'healer healing wounded injured doctor medic medicine health hp support restore recover cure flag banner',
     26: 'dry farm',
@@ -145,7 +161,7 @@ function discoveryIndex({ returnToMap = false } = {}) {
                   path.sum +
                   '</span>'
             const terms = norm(
-              [name, purpose[i] || name, desc, tags[i] || '', label, recruit].join(' ')
+              [name, former[i] || '', purpose[i] || name, desc, tags[i] || '', label, recruit].join(' ')
             ).join(' ')
             return btn(
               'node:' + i,

@@ -30,9 +30,10 @@ function chooseFlight(u) {
 }
 function scoutLink() {
   if (session.game.style !== 'dominion' || !canAct() || over()) return ''
+  if (!Scouting.expedition(session.game, moored()).length) return ''
   return btn(
     'explore',
-    ic('compass', 21) + '<span>Scout routes</span>' + ic('next', 16),
+    ic('compass', 21) + '<span>Explore the fog</span>' + ic('next', 16),
     'wide main routeLink',
     'aria-haspopup="dialog"'
   )
@@ -53,7 +54,7 @@ function voyageSearch() {
     const full = session.world.C.every((c) => seen[c.i])
     show(
       'expedition',
-      'Scout routes',
+      'Explore the fog',
       '<p>' +
         (full
           ? 'Your coast is fully charted. Check the flags for known capitals.'
@@ -91,7 +92,7 @@ function voyageSearch() {
     .join('')
   show(
     'expedition',
-    'Scout routes',
+    'Explore the fog',
     '<div class="surveyPanel"><canvas width="900" height="465" id="surveyMap" role="img"></canvas><div id="routeList">' +
       choices +
       '</div><p id="routeFacts" aria-live="polite"></p><div id="routeGo"></div></div>'
@@ -221,7 +222,7 @@ function voyageSearch() {
         statement
     )
     ;[...el.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === j)))
-    $('routeFacts').textContent = 'Gold shows new ground. ' + (take ? benefit : '') + statement
+    $('routeFacts').textContent = 'Move to reveal the gold tiles. ' + benefit + statement
     put(
       'routeGo',
       btn(
