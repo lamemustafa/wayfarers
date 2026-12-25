@@ -143,9 +143,12 @@ function labels(v, c) {
     if (u.patrol != null) {
       oval(-20, -1, 10, 10, ink, gold, 1.5)
       glyph('guard', -20, -1, 15, gold, cream)
-    } else if (u.rank || (u.xp >= 2 && u.rank < 2)) {
-      glyph('star', -23, 0, 18, '#774015', gold)
+    } else {
+      // Filled stars are promotions earned. A hollow star only means one is ready to choose.
+      const ready = u.xp >= 2 && u.rank < 2
+      if (u.rank) glyph('star', -23, 0, 18, '#774015', gold)
       if (u.rank === 2) glyph('star', -33, 0, 13, '#774015', gold)
+      if (ready) glyph('star', u.rank ? -37 : -23, 0, u.rank ? 15 : 18, gold, '#4a2a10', 2.6)
     }
     paintState.context.restore()
   }
