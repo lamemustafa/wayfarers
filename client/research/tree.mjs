@@ -161,29 +161,49 @@ function research(j) {
     war && vow == null && G.chartered(session.game, session.player)
       ? btn('pledges', 'Compare the four traditions', 'wide compare')
       : ''
-  const alternatives = graph.ids.filter((k) => k !== j && !earned(k) && ready(k))
-  const readyChoices = alternatives.length
-    ? `<details class="readyChoices moreRules"><summary>Compare ${alternatives.length} other ${alternatives.length === 1 ? 'choice' : 'choices'} you can learn now</summary><div>${alternatives.map((k) => btn('node:' + k, '<span>' + G.tech[k][0] + '<small>' + purpose[k] + '</small></span><b>' + price(k) + ' Insight</b>', 'compareDiscovery')).join('')}</div></details>`
-    : ''
+  const learnable = graph.ids.filter((k) => !earned(k) && ready(k))
+  const learnNow = learnable.length
+    ? '<b>Learn now</b>' +
+      learnable
+        .map((k) =>
+          btn(
+            'node:' + k,
+            pic(art[k]) +
+              '<span><b>' +
+              G.tech[k][0] +
+              '</b><span>' +
+              ic('idea', 14) +
+              price(k) +
+              '</span></span>',
+            '',
+            'aria-pressed="' + (k === j) + '"'
+          )
+        )
+        .join('')
+    : '<span class="learnWait">' +
+      (h.study
+        ? 'One discovery learned this round. Plan the next one.'
+        : canAct()
+          ? 'Save more Insight to learn your next discovery.'
+          : 'Plan here. You can learn on your turn.') +
+      '</span>'
   const start = graph.group(j)
   const box = `<div class="journeyMap">
     <div class="atlasTools">
-      <strong>${graph.ids.length} discoveries</strong>
+      <div class="learnNow">${learnNow}</div>
       ${btn('findTech', ic('compass', 18) + 'Goals', '', 'aria-label="Filter discoveries by goal"')}
-      <button id="fitResearch" type="button" aria-label="Return to the selected discovery">${ic('center', 17)} Focus</button>
-      ${btn('guild', ic('guard', 17) + 'Evolve', '', 'aria-label="View unit evolutions"')}
+      ${btn('guild', ic('guard', 18) + 'Evolve', '', 'aria-label="View unit evolutions"')}
     </div>
+    ${graph.ids.length > 16 ? '<div class="pathTabs" role="group" aria-label="Research paths"></div>' : ''}
     <div id="panAtlas" role="group" aria-label="Discovery map. Select a discovery to see what it unlocks.">
-      <div class="routes"><canvas aria-hidden="true"></canvas></div>
-    </div>
-    <div class="routeLegend"><span>${ic('check', 15)} Learned</span><span>${ic('lock', 15)} Locked</span><span>${ic('idea', 15)} Insight</span>
+      <div class="routes"></div>
     </div>
   </div>
   <div class="study" aria-label="Selected discovery" tabindex="0">
    <div class="techTitle"><strong>${title}</strong><b>${earned(j) ? 'Learned' : n + ' Insight'}</b>${follow}</div>
    <div class="outcome">${pic(art[j] || art[start] || 'trades4')}<div><strong>${purpose[j] || title}</strong><span>${change}</span></div></div>
    ${delta > 0 ? '<div class="canReach">Your ' + G.title(session.game, u) + ' can reach ' + delta + ' more ' + (delta === 1 ? 'tile' : 'tiles') + ' from here.</div>' : ''}
-   ${route}${warning}${action}${readyChoices}${compareGoal}
+   ${route}${warning}${action}${compareGoal}
    <details class="howStudy"><summary>How to use ${title}</summary><p>${how}</p>
    ${j === Kin.study(session.game, cl) ? '<p>Your Riders and Stewards also wear ' + kitNames[cl] + ' to show your progress.</p>' : ''}
    <p>Learn one discovery per turn. Unspent Insight carries over. ${war && overhead ? 'Your extra towns add ' + overhead + ' Insight to this price.' : war ? 'New towns can raise future prices.' : ''}</p></details>
@@ -207,10 +227,6 @@ function research(j) {
         : 0
     }
   const atlas = $('panAtlas')
-  $('fitResearch').onclick = () =>
-    atlas
-      .querySelector('.selected')
-      ?.scrollIntoView({ block: 'center', inline: 'center', behavior: v.still ? 'instant' : 'smooth' })
   fullAtlas(atlas, { graph, selected: j, art, earned, price, ready, plan, open: research, offset })
 }
 export { research }

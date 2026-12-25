@@ -90,3 +90,24 @@ test('wider catalogs can add an independent root and many more branches without 
   const compact = researchGraph(extended, { dominion: false })
   for (const id of compact.ids) assert(compact.children(id).every((k) => compact.ids.includes(k)))
 })
+
+test('every discovery has one seat and sits below the requirements drawn in its path', async () => {
+  const { seats, subject, tradition } = await import('../client/research/paths.mjs')
+  const graph = researchGraph(tech)
+  const lane = (k) => subject(graph, k)
+  const taken = new Set()
+  for (const k of graph.ids) {
+    if (tradition(k)) continue
+    assert.ok(seats[k], tech[k][0] + ' needs a seat in client/research/paths.mjs')
+    const [row, column] = seats[k]
+    assert.ok(column >= 1 && column <= 5)
+    for (const half of [column, column + 1]) {
+      const place = [lane(k), row, half].join()
+      assert.ok(!taken.has(place), tech[k][0] + ' overlaps another discovery')
+      taken.add(place)
+    }
+    for (const parent of graph.parents(k))
+      if (lane(parent) === lane(k))
+        assert.ok(seats[parent][0] < row, tech[k][0] + ' sits above ' + tech[parent][0])
+  }
+})

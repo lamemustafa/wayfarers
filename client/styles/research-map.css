@@ -1,0 +1,395 @@
+/* Research map: four short paths on paper. Shape and fill carry the state:
+   solid = learned, gold edge = learn now, white = open, flat grey = locked. */
+.journeyMap {
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f3ead2;
+  color: #1d3b3b;
+}
+[data-path='0'] {
+  --path: #1f6f94;
+  --tint: #e2eef0;
+}
+[data-path='1'] {
+  --path: #7a5638;
+  --tint: #efe3d2;
+}
+[data-path='2'] {
+  --path: #46742c;
+  --tint: #e7edd3;
+}
+[data-path='3'] {
+  --path: #9a4a2a;
+  --tint: #f5e2d3;
+}
+.atlasTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #fffaea;
+  border-bottom: 1px solid #dccb9f;
+}
+.learnNow {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.learnNow > b {
+  flex: none;
+  width: min-content;
+  color: #7b4510;
+}
+#panel .learnNow button {
+  flex: none;
+  gap: 3px;
+  min-height: 46px;
+  padding: 1px 8px 1px 3px;
+  text-align: left;
+  line-height: 1.15;
+  border: 2px solid #d8931c;
+  border-radius: 11px;
+  background: #fff;
+  color: #1d3b3b;
+  font-size: 14px;
+  font-weight: 700;
+}
+#panel .learnNow button[aria-pressed='true'] {
+  background: #ffe7a3;
+}
+.learnNow img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.learnNow button b {
+  display: block;
+}
+.learnNow button span span {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  color: #662a82;
+}
+#panel .atlasTools > button {
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: #114f4f;
+  font-size: 13px;
+}
+.learnWait {
+  color: #4d5a55;
+}
+.pathTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px 0;
+  background: #e5d8b5;
+}
+#panel .pathTab {
+  position: relative;
+  justify-content: flex-start;
+  gap: 3px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 3px 4px;
+  border-radius: 11px 11px 0 0;
+  background: #f8f1df;
+  color: #2f4744;
+  text-align: left;
+  line-height: 1.1;
+}
+#panel .pathTab[aria-pressed='true'] {
+  background: var(--path);
+  color: #fff;
+}
+.pathTab img {
+  flex: none;
+  width: 27px;
+  height: 30px;
+  object-fit: contain;
+}
+.pathTab b,
+.pathTab small {
+  display: block;
+}
+.pathTab b {
+  font-size: 14px;
+}
+.pathTab small {
+  font-size: 12px;
+}
+.stepNumber {
+  position: absolute;
+  top: -7px;
+  left: -5px;
+  z-index: 2;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: #7b2f93;
+  color: #fff;
+  font: 750 13px/20px system-ui;
+  text-align: center;
+}
+.pathTab .stepNumber {
+  top: -11px;
+  right: -2px;
+  left: auto;
+}
+#panAtlas {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.path {
+  display: none;
+  position: relative;
+  padding: 12px 8px 10px;
+  background: var(--tint);
+}
+.path.current {
+  display: block;
+}
+.routes {
+  display: grid;
+  min-height: 100%;
+}
+.path h3 {
+  display: none;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 9px;
+  color: var(--path);
+  font-size: 18px;
+}
+.path h3 span {
+  font-size: 13px;
+  font-weight: 650;
+}
+.pathCards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 15px 8px;
+}
+.pathLinks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pathLinks path {
+  fill: none;
+  stroke: #a99a78;
+  stroke-width: 2;
+}
+.pathLinks .known {
+  stroke: var(--path);
+  stroke-width: 3;
+}
+.pathLinks .trail {
+  stroke: #7b2f93;
+  stroke-width: 3.5;
+}
+#panel .island {
+  position: relative;
+  z-index: 1;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 3px 2px;
+  border: 1.5px solid #b9ab89;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d3b3b;
+  text-align: left;
+  scroll-margin: 14px;
+}
+.islandArt {
+  flex: none;
+  width: 34px;
+  text-align: center;
+}
+.islandArt img {
+  display: block;
+  width: 34px;
+  height: 32px;
+  object-fit: contain;
+  transform: translateY(-4px) scale(1.5);
+}
+.fee {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: #662a82;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.islandName {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.12;
+}
+.islandName small {
+  display: block;
+  margin-top: 2px;
+  color: #6d2d86;
+  font-size: 12px;
+  font-weight: 700;
+}
+#panel .island.learned {
+  border-color: var(--path);
+  background: var(--path);
+  color: #fff;
+}
+.learned .fee {
+  color: #fff;
+}
+#panel .island.available {
+  border: 2.5px solid #d8931c;
+  box-shadow: 0 2px 0 #d8931c;
+}
+#panel .island.locked,
+#panel .island.excluded {
+  background: #f4f0e4;
+  color: #4d5a55;
+}
+.locked .islandArt img,
+.excluded .islandArt img {
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+.locked .fee,
+.excluded .fee {
+  color: #5c625a;
+}
+#panel .island.selected {
+  outline: 3px solid #14302f;
+  outline-offset: 1px;
+}
+#panel .island:focus-visible {
+  outline: 4px solid #d54b1f;
+  outline-offset: 1px;
+}
+.routes:not(.short) .pathCards > button {
+  grid-column-end: span 2;
+}
+.vows {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 1.5px dashed #b9ab89;
+}
+.vows b {
+  color: var(--path);
+  font-size: 14px;
+  line-height: 1.15;
+}
+.vows b small {
+  display: block;
+  color: #4d5a55;
+  font-size: 12px;
+}
+/* Short modes have four discoveries in each path, so all of them fit. */
+.routes.short {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.short .path {
+  display: block;
+  padding: 9px 4px 10px;
+}
+.short .path h3 {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  text-align: center;
+}
+.short .path h3 span {
+  display: block;
+  font-size: 12px;
+}
+.short .pathCards {
+  grid-template-columns: minmax(0, 1fr);
+}
+#panel .short .island {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px;
+  text-align: center;
+}
+.short .islandArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: auto;
+}
+.short .islandName {
+  overflow-wrap: anywhere;
+}
+@container (min-width: 620px) {
+  .pathTabs {
+    display: none;
+  }
+  .routes:not(.short) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .path {
+    display: block;
+    padding: 12px 14px;
+    border: solid #dccb9f;
+    border-width: 0 1px 1px 0;
+  }
+  .path h3 {
+    display: flex;
+  }
+  .atlasTools {
+    padding-inline: 14px;
+  }
+}
+@container (max-width: 345px) {
+  #panel .pathTab img {
+    display: none;
+  }
+  #panel .pathTab {
+    justify-content: center;
+    text-align: center;
+  }
+  .pathCards {
+    column-gap: 5px;
+  }
+  .islandArt,
+  .islandArt img {
+    width: 29px;
+  }
+  .routes:not(.short) .islandName {
+    font-size: 12px;
+  }
+}

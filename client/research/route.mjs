@@ -2,6 +2,7 @@ import { G } from '../runtime/core.mjs'
 import { session } from '../runtime/session.mjs'
 import { researchGraph } from './graph.mjs'
 import { looking } from '../online/access.mjs'
+import { subject } from './paths.mjs'
 
 function currentGraph() {
   const s = session.game,
@@ -13,12 +14,6 @@ function currentGraph() {
     vow: G.oath(s, p),
     chartered: G.chartered(s, p),
   })
-}
-
-// Rangers is a woodland skill that deliberately crosses over from trade.
-// Its descendants follow this subject. Orders and prices always use both parents.
-function subject(graph, k) {
-  return [11, 15].includes(k) && graph.roots.includes(3) ? 3 : graph.group(k)
 }
 
 // Estimates freeze current income and territory. One discovery per turn.
