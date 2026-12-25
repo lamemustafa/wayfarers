@@ -1,4 +1,4 @@
-import { $, ic, planning, put } from '../runtime/core.mjs'
+import { $, ic, planning, put, relabel } from '../runtime/core.mjs'
 
 import { Sail } from './planning.mjs'
 
@@ -75,12 +75,10 @@ const PlanDesk = (() => {
   function hud() {
     if (!planning || over()) return
     if (canAct()) {
-      // A press anywhere redraws this. Rebuilding the pressed button would make the browser drop its click.
-      const label = 'Review<small>' + words(count()) + '</small>'
-      if ($('end').innerHTML !== label) put('end', label)
+      relabel('end', 'Review<small>' + words(count()) + '</small>')
       Table.draw()
       $('end').title = 'Check your orders and lock them in. Everyone moves after the last player locks.'
-      put('activation', 'Plan · ' + ready().length + ' ready')
+      relabel('activation', 'Plan · ' + ready().length + ' ready')
     } else if (looking()) status()
   }
   function status() {

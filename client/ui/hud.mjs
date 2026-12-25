@@ -1,4 +1,4 @@
-import { $, G, ic, planning, put } from '../runtime/core.mjs'
+import { $, G, ic, planning, put, relabel } from '../runtime/core.mjs'
 import { Table } from '../table.mjs'
 import { PlanDesk } from '../online/review.mjs'
 import { CatchUp } from '../online/catch-up.mjs'
@@ -45,14 +45,21 @@ function hud() {
         G.claim(session.game, p)
     )
   put('goal', raceBar())
-  put(
-    'activation',
-    canAct()
-      ? session.room
-        ? 'P' + (session.player + 1) + ' · ' + ready().length + ' ready'
-        : (rally() != null ? ic('flag', 14) : '') + 'Ready ' + ready().length + '/' + army().length
-      : ''
-  )
+  // PlanDesk labels both buttons while orders are planned. Write each label once.
+  const planned = planning && canAct() && !over()
+  if (!planned)
+    relabel(
+      'activation',
+      looking()
+        ? 'My units · ' + army().length
+        : !canAct()
+          ? ''
+          : session.room?.announce
+            ? 'Your turn'
+            : session.room
+              ? 'P' + (session.player + 1) + ' · ' + ready().length + ' ready'
+              : (rally() != null ? ic('flag', 14) : '') + 'Ready ' + ready().length + '/' + army().length
+    )
   $('goal').setAttribute(
     'aria-label',
     'Victory and rivals · ' +
@@ -63,27 +70,28 @@ function hud() {
         ? ' · Take rival capitals'
         : ' · ' + holdTitle(G.tally(session.game, session.player)))
   )
-  put(
-    'end',
-    v.busy && session.game.turn !== session.player
-      ? 'Skip' + ic('next', 19)
-      : over()
-        ? session.room
-          ? 'Scores'
-          : 'Rematch'
-        : session.room && !canAct()
-          ? session.room.sending
-            ? 'Sending'
-            : 'Waiting'
-          : 'End turn' +
-            (ready().length
-              ? '<small>' + ready().length + (ready().length === 1 ? ' crew' : ' crews') + ' ready</small>'
-              : session.room
-                ? '<small>Send moves</small>'
-                : session.game.mode === 'solo' && session.game.round === 1
-                  ? '<small>Bots move next</small>'
-                  : ic('next', 18))
-  )
+  if (!planned)
+    relabel(
+      'end',
+      v.busy && session.game.turn !== session.player
+        ? 'Skip' + ic('next', 19)
+        : over()
+          ? session.room
+            ? 'Scores'
+            : 'Rematch'
+          : session.room && !canAct()
+            ? session.room.sending
+              ? 'Sending'
+              : 'Waiting'
+            : 'End turn' +
+              (ready().length
+                ? '<small>' + ready().length + (ready().length === 1 ? ' crew' : ' crews') + ' ready</small>'
+                : session.room
+                  ? '<small>Send moves</small>'
+                  : session.game.mode === 'solo' && session.game.round === 1
+                    ? '<small>Bots move next</small>'
+                    : ic('next', 18))
+    )
   const available = canAct() && !v.busy && ready().length > 0
   $('end').classList.toggle('later', !!available)
   $('next').classList.toggle(
@@ -127,14 +135,12 @@ function hud() {
   )
   $('cities').classList.toggle('ready', !v.busy && !over() && townReady().length > 0)
   if (looking()) {
-    put('activation', 'My units · ' + army().length)
     $('activation').setAttribute('aria-label', 'View all ' + army().length + ' of my units')
     $('research').disabled = false
     $('next').disabled = !army().length
     $('next').setAttribute('aria-label', 'Inspect the next unit without moving')
     waitStatus()
   }
-  if (session.room && canAct() && session.room.announce) put('activation', 'Your turn')
   $('activation').classList.toggle('turnArrived', !!(session.room?.announce && canAct()))
   if (planning) {
     PlanDesk.hud()

@@ -263,13 +263,18 @@ for (const e of ['online', 'focus', 'pageshow']) window.addEventListener(e, () =
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) pollRoom(true)
 })
-function acknowledgeTurn() {
+function acknowledgeTurn(e) {
   if (session.room?.announce) {
     session.room.announce = false
     $('activation').classList.remove('turnArrived')
     if (planning && canAct()) return PlanDesk.hud()
-    if (session.game && canAct())
-      put('activation', 'P' + (session.player + 1) + ' · ' + ready().length + ' ready')
+    if (!session.game || !canAct()) return
+    const count = () =>
+      canAct() && put('activation', 'P' + (session.player + 1) + ' · ' + ready().length + ' ready')
+    // The notice itself was pressed. Let its click land before changing the words.
+    if (e.type === 'pointerdown' && $('activation').contains(e.target))
+      $('activation').addEventListener('click', count, { once: true })
+    else count()
   }
 }
 document.addEventListener('pointerdown', acknowledgeTurn, true)

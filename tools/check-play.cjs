@@ -207,6 +207,43 @@ const cases = {
     A.deepEqual(await page.evaluate(() => [panel.open, panel.dataset.kind]), [true, 'sendPlan'])
   },
 
+  async 'room: the first press on the crew count works after a round plays'({ visit, room }) {
+    const game = await room()
+    const { page } = await visit(game.url, game.seat(0))
+    await toBoard(page)
+    const label = (locked) =>
+      page.waitForFunction((x) => /locked/i.test(document.querySelector('#end').innerText) === x, locked)
+    await page.locator('#end').click()
+    await page.locator('#panel [data-op=seal]').click()
+    await label(true)
+    await game.call(1, 'end', { moves: [] })
+    await label(false)
+    await page.waitForTimeout(600)
+    A(await page.locator('#activation.turnArrived').count(), 'the new-round notice is showing')
+    const box = await page.locator('#activation').boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(90)
+    await page.mouse.up()
+    await page.waitForTimeout(250)
+    A.deepEqual(await page.evaluate(() => [panel.open, panel.dataset.kind]), [true, 'crews'])
+  },
+
+  async 'sound: a test page never reaches the speakers'({ visit }) {
+    const { page, context } = await visit('/game.html', { [slot]: campaign('solo') })
+    await context.addInitScript(() => {
+      if (location.protocol === 'http:') localStorage.setItem('starwake.score.v1', '{"music":true,"fx":true}')
+    })
+    await page.reload()
+    await page.waitForSelector('[data-loaded]')
+    await page.locator('#end').click()
+    // The game connects its music and effects to the speakers. Each attempt is held back.
+    await page.waitForFunction(() => window.keptSilent > 0)
+    const popup = await context.newPage()
+    await popup.goto(page.url())
+    A.equal(await popup.evaluate(() => typeof window.keptSilent), 'number', 'later tabs are silent too')
+  },
+
   async 'room: a second tab hears that other orders were locked'({ visit, room }) {
     const game = await room()
     const { page } = await visit(game.url, game.seat(0))

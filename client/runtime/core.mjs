@@ -7,6 +7,10 @@ import Game from '../../server/app/round.cjs'
 
 const $ = (id) => document.getElementById(id),
   put = (id, html) => ($(id).innerHTML = html),
+  // Rebuilding a button between press and release makes the browser drop its click.
+  relabel = (id, html) => {
+    if ($(id).innerHTML !== html) put(id, html)
+  },
   ic = Glyph.mark
 // Explain the actual research effect independently from the survey option.
 // Keep display copy out of the shared rules and saved records.
@@ -36,4 +40,4 @@ const planEndpoint = roomFlags(location).archive
   ? new URL('table', previous.find((site) => site.id === 'first').url).href
   : new URL('./table', location.href).href
 
-export { $, G, P, S, board, ic, land, panel, planEndpoint, planning, put }
+export { $, G, P, S, board, ic, land, panel, planEndpoint, planning, put, relabel }

@@ -1,6 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { readdirSync } = require('node:fs')
+const { readFileSync, readdirSync } = require('node:fs')
 const { join } = require('node:path')
 
 test('All feature modules ship in the public pages with no cycles, private services or renderer-to-app imports', async () => {
@@ -97,4 +97,15 @@ test('Every button drawn in the game has a handler', async () => {
     [],
     'Remove codes that no button uses from the local list'
   )
+})
+
+test('Browsers open only through the silent launcher', () => {
+  const root = join(__dirname, '..')
+  const files = ['tools', 'test'].flatMap((dir) => readdirSync(join(root, dir)).map((file) => join(dir, file)))
+  const direct = files.filter((file) =>
+    /[.]launch(?:PersistentContext|Server)?[(]|connectOverCDP[(]|playwright\[/.test(
+      readFileSync(join(root, file), 'utf8')
+    )
+  )
+  assert.deepEqual(direct, [join('tools', 'browser.cjs')])
 })
