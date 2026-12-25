@@ -1,8 +1,10 @@
 // Use only the move offered to this player. No copy of the board or speculative reveal.
-export function stepHint(step) {
+// The job, when known, is the same answer the tile's own mark gives.
+export function stepHint(step, job) {
   const n = step.path.length
-  const action =
-    step.stop || step.guided
+  const action = job
+    ? job.text
+    : step.stop || step.guided
       ? 'Move only'
       : step.pilot
         ? 'Gather on landing'

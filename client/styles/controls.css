@@ -15,7 +15,7 @@ button[hidden]{display:none!important}
 #card .gain svg{flex:none;color:#f6d172}
 #card .actions:has(button:nth-child(3)) .gain{max-width:68px}
 .keyList>div{gap:12px;padding:10px 0;line-height:1.32;font-size:15px;border-bottom:1px solid #ded1ac}
-.keyList svg,.stopMark{flex:0 0 28px;color:#814015}.stopMark{text-align:center;border-radius:6px;background:#325874;color:white}
+.keyList svg,.stopMark{flex:0 0 28px;color:#814015}.jobMark{display:inline-flex;flex:none;align-items:center;gap:2px;padding:1px 6px;border:2px solid #143c3a;border-radius:13px;background:#ffce55;color:#143c3a;font-size:14px}.jobMark svg{flex:0 0 17px;width:17px;height:17px;color:inherit}.stopMark{text-align:center;border-radius:6px;background:#325874;color:white}
 #toast{top:calc(var(--bar) + 79px + env(safe-area-inset-top))}
 .standing{padding:10px 0;border-top:1px solid #d8c9a9}.standing>div,.techTitle{justify-content:space-between}.standing b{gap:6px}.standing>div{font-weight:740}
 .standing small{display:block;color:#405953;font-size:14px}.standing>strong{color:#095949;font-size:14px}.standing>div svg{vertical-align:middle}

@@ -41,7 +41,6 @@
 .townEffects svg{flex:none;color:var(--pine);margin-top:1px}
 .townEffects b,.tradePerk{color:#125958}
 .tradePerk{font-size:13px}
-.speedExample{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--sun);color:var(--ink);border-radius:7px;min-width:37px;height:25px;font-size:16px}
 #powers:empty{display:none}
 #panel[data-kind=growth] #outfits{border-top:none}
 @media(max-height:580px) and (min-width:640px){#powers{grid-column:1/-1}#powers .townEffects{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}#powers .townEffects>div+div{margin-top:0}}

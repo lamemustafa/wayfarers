@@ -40,6 +40,65 @@
   line-height: 1.1;
   white-space: normal;
 }
+/* Every town in one row, so a player trains across the realm from one sheet. */
+#panel .townStrip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -4px 12px;
+  padding: 3px 4px 5px;
+}
+#panel .townChip {
+  flex: 1 0 132px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  justify-content: start;
+  gap: 5px;
+  min-height: 54px;
+  padding: 4px 8px 4px 4px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: #ede4cd;
+  color: #4b5f58;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: left;
+  box-shadow: none;
+}
+#panel .townChip.ready {
+  background: #fffdf5;
+  border-color: #d28f1d;
+  color: var(--ink);
+}
+#panel .townChip[aria-current] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: var(--cream);
+}
+#panel .townChip img {
+  width: 38px;
+  height: 40px;
+  margin: 0;
+  object-fit: contain;
+}
+#panel .townChip b,
+#panel .townChip small {
+  display: block;
+  font-size: 13px;
+}
+#panel .townChip small {
+  font-weight: 500;
+}
+#panel .hireDone {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: #17613f;
+}
 #panel .hireLimits {
   display: flex;
   align-items: center;
@@ -247,9 +306,23 @@ main #deck #card[data-orders]:has(.crewNeed) {
     row-gap: 4px;
   }
 }
-#panel .bedMath {margin:8px 0;font-size:15px}
-#panel .bedMath summary {cursor:pointer;min-height:44px;padding:12px 0;color:#115853;font-weight:750}
-#panel .bedMath div {display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6d7bc}
+#panel .bedMath {
+  margin: 8px 0;
+  font-size: 15px;
+}
+#panel .bedMath summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  color: #115853;
+  font-weight: 750;
+}
+#panel .bedMath div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #e6d7bc;
+}
 #panel .hireGrowth {
   margin: 8px 0;
   padding: 7px 10px;
@@ -267,7 +340,7 @@ main #deck #card[data-orders]:has(.crewNeed) {
 #deck #card[data-orders] .hireSaving {
   color: #14594a;
 }
-#panel[data-kind="train"] .crewMeta {
+#panel[data-kind='train'] .crewMeta {
   text-wrap: balance;
 }
 #panel .bedMath table {

@@ -1,4 +1,4 @@
-import { harvestWait } from './readiness.mjs'
+import { harvestWait, settleWait } from './readiness.mjs'
 import { Kin } from '../people/customs.mjs'
 import { Sound } from '../audio/effects.mjs'
 import { $, G, panel, planning } from '../runtime/core.mjs'
@@ -171,7 +171,7 @@ async function commit(a, planned = false) {
   save()
   if (a.k === 'go' && session.game.mode === 'solo' && !session.tutorial && !a.land && !a.board && !a.guided) {
     const hit = v.opts.some((o) => o.k === 'hit'),
-      wait = a.stop && harvestWait(session.game, active())
+      wait = a.stop && (harvestWait(session.game, active()) || settleWait(session.game, active()))
     if (hit && session.game.round <= 5) toast('Tap Attack, pick an enemy, then Strike.', 2400)
     else if (wait) toast('Long move used your action. ' + wait + '.', 2600)
     else if (session.game.round <= 5 && a.stop && active()?.fast && !v.opts.some((o) => o.k === 'gather'))

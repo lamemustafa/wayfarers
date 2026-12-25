@@ -12,172 +12,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(316px, 35%);
   grid-template-rows: minmax(0, 1fr);
 }
-.journeyMap {
-  min-height: 0;
-  min-width: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #093d47;
-  color: #fff9df;
-}
-.atlasTools,
-.routeLegend,
-.routeLegend span,
 .rowTitle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 5px;
-}
-.atlasTools {
-  padding: 2px 12px;
-  border-bottom: 1px solid #74cab54d;
-}
-#panel .journeyMap button {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: inherit;
-  min-width: 0;
-  padding: 0 6px;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 15px;
-}
-#panel .journeyMap button:focus-visible {
-  outline: 3px solid #ffde6c;
-  outline-offset: -1px;
-}
-#panel .atlasTools button:hover,
-#panel .routeLegend button:hover {
-  color: #ffdc83;
-}
-.routeLegend {
-  padding: 0 12px;
-  justify-content: center;
-  gap: 20px;
-  font-size: 13px;
-  min-height: 38px;
-  border-top: 1px solid #74cab54d;
-}
-#panel .routeLegend .roots {
-  margin-right: auto;
-  color: #ffdf93;
-  font-size: 14px;
-}
-#panAtlas {
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #75b69d #0a4247;
-}
-.routes {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 16px 2px 20px;
-  gap: 22px 0;
-  min-height: 100%;
-  align-content: start;
-}
-.routes canvas {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  width: 100%;
-  height: 100%;
-}
-#panel .journeyMap .routes .island {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  border-radius: 12px;
-  padding: 0 2px;
-  gap: 1px;
-  scroll-margin-block: 14px;
-  position: relative;
-}
-.islandArt {
-  position: relative;
-  width: min(74%, 98px);
-  aspect-ratio: 1.38;
-}
-.routes .available .fee {
-  background: #fff1b3;
-  color: #402448;
-  border-color: #80491d;
-}
-.onPath:not(.selected) .islandName {
-  box-shadow: 0 0 0 1.5px #ffe396;
-}
-#panel .islandArt img {
-  position: absolute;
-  object-fit: contain;
-  width: 135%;
-  height: 155%;
-  max-width: none;
-  left: -17.5%;
-  bottom: -12%;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 2px #05272f55);
-}
-.fee {
-  position: absolute;
-  right: -7%;
-  bottom: 1%;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  border: 1.5px solid #f1ddab;
-  color: white;
-  background: #4e3165;
-  border-radius: 20px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 1px 5px;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 750;
-}
-.learned .fee {
-  background: #126044;
-}
-.excluded .fee {
-  background: #613926;
-}
-.islandName {
-  border-radius: 9px;
-  color: #fff7e1;
-  background: #063144ed;
-  line-height: 1.15;
-  font-weight: 750;
-  font-size: 16px;
-  padding: 5px 8px;
-  max-width: 100%;
-  position: relative;
-}
-.islandName svg {
-  vertical-align: middle;
-  margin-right: 3px;
-}
-#panel .islandName small {
-  display: block;
-  font-size: 13px;
-  font-weight: 550;
-  line-height: 1.15;
-  margin-top: 2px;
-  color: #c7eee4;
-}
-#panel .selected .islandName,
-.island:hover .islandName {
-  color: #452c10;
-  background: #ffdb7b;
-  box-shadow: 0 2px 0 #af6527;
-}
-#panel .selected .islandName small,
-.island:hover .islandName small {
-  color: #5f431a;
 }
 #panel .study .techTitle {
   gap: 5px 9px;
@@ -237,29 +76,6 @@
 #panel .study .routeFirst small {
   color: #315f59;
 }
-#panel .study button.compareDiscovery {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 48px;
-  color: #134e4a;
-  text-align: left;
-  gap: 9px;
-  padding: 8px 0;
-  border-top: 1px solid #e4d9bc;
-  font-size: 15px;
-}
-#panel .compareDiscovery b {
-  font-size: 13px;
-  white-space: nowrap;
-}
-#panel .compareDiscovery small {
-  display: block;
-  font-size: 13px;
-  color: #405852;
-  font-weight: 550;
-}
 .studyMessage,
 .studyWarning,
 .canReach {
@@ -309,31 +125,6 @@
   }
 }
 @media (max-width: 540px), (max-height: 605px) {
-  .atlasTools,
-  .routeLegend {
-    padding-inline: 6px;
-  }
-  .routeLegend {
-    gap: 11px;
-    font-size: 12px;
-  }
-  #panel .journeyMap button {
-    font-size: 14px;
-    gap: 4px;
-    padding-inline: 4px;
-  }
-  .islandName {
-    font-size: 14px;
-    padding: 4px;
-    overflow-wrap: anywhere;
-  }
-  #panel .islandName small {
-    font-size: 12px;
-  }
-  .fee {
-    font-size: 13px;
-    min-height: 21px;
-  }
   .rowTitle {
     font-size: 13px;
     padding-inline: 2px;
@@ -343,21 +134,6 @@
   }
 }
 @media (max-width: 360px) {
-  #panel .journeyMap button {
-    font-size: 13px;
-  }
-  .routeLegend {
-    gap: 7px;
-  }
-  #panel .routeLegend .roots {
-    font-size: 12px;
-  }
-  .islandName {
-    font-size: 13px;
-  }
-  #panel .start .islandName small {
-    display: none;
-  }
   #panel .study .techTitle strong {
     font-size: 19px;
   }
@@ -393,13 +169,6 @@
 #panel[data-kind='overview'] .availability svg {
   color: #783783;
 }
-#panel .routes .island:focus-visible {
-  outline: 0;
-}
-#panel .routes .island:focus-visible .islandName {
-  outline: 3px solid #fff6cc;
-  outline-offset: 2px;
-}
 @media (max-height: 680px) and (orientation: portrait) {
   #panel[data-kind='tree'] .band {
     height: 47px;
@@ -425,24 +194,6 @@
   #panel .study .payStudy {
     padding: 5px;
     margin: 2px auto;
-  }
-  .routes {
-    min-height: 226px;
-  }
-  .routes.threeRows {
-    min-height: 310px;
-  }
-  .routeLegend {
-    min-height: 32px;
-  }
-  .threeRows .rowTitle {
-    font-size: 12px;
-  }
-  .threeRows .islandRow {
-    padding-block: 2px;
-  }
-  .threeRows .islandArt {
-    width: min(72%, 16cqh);
   }
 }
 
@@ -698,41 +449,5 @@
   }
   #panel .study .journey p {
     font-size: 12px;
-  }
-}
-
-#panel .routes .islandArt {
-  width: min(72%, 94px);
-}
-#panel .routes .islandName {
-  padding: 4px 3px;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-#panel .routes .islandName small {
-  display: block;
-  font-size: clamp(11px, 2.9vw, 13px);
-  line-height: 1.13;
-}
-#panel .atlasTools strong {
-  font-size: 14px;
-}
-@media (max-width: 360px) {
-  #panel .atlasTools strong {
-    max-width: 90px;
-    font-size: 12px;
-  }
-  #panel .atlasTools button {
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  #panel .routes .islandName {
-    font-size: 12px;
-  }
-  #panel .routes .fee {
-    min-width: 21px;
-    min-height: 20px;
-    font-size: 12px;
-    right: -16%;
   }
 }
