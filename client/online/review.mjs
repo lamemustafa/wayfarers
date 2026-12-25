@@ -75,7 +75,9 @@ const PlanDesk = (() => {
   function hud() {
     if (!planning || over()) return
     if (canAct()) {
-      put('end', 'Review<small>' + words(count()) + '</small>')
+      // A press anywhere redraws this. Rebuilding the pressed button would make the browser drop its click.
+      const label = 'Review<small>' + words(count()) + '</small>'
+      if ($('end').innerHTML !== label) put('end', label)
       Table.draw()
       $('end').title = 'Check your orders and lock them in. Everyone moves after the last player locks.'
       put('activation', 'Plan · ' + ready().length + ' ready')

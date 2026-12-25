@@ -190,6 +190,23 @@ const cases = {
     A.equal((await game.board(1)).round, 2, 'the other player is not held up')
   },
 
+  async 'room: the first press on Review counts after a round plays'({ visit, room }) {
+    const game = await room()
+    const { page } = await visit(game.url, game.seat(0))
+    await toBoard(page)
+    const label = (locked) =>
+      page.waitForFunction((x) => /locked/i.test(document.querySelector('#end').innerText) === x, locked)
+    await page.locator('#end').click()
+    await page.locator('#panel [data-op=seal]').click()
+    await label(true)
+    await game.call(1, 'end', { moves: [] })
+    await label(false)
+    await page.waitForTimeout(600)
+    await page.locator('#end').click()
+    await page.waitForTimeout(250)
+    A.deepEqual(await page.evaluate(() => [panel.open, panel.dataset.kind]), [true, 'sendPlan'])
+  },
+
   async 'room: a second tab hears that other orders were locked'({ visit, room }) {
     const game = await room()
     const { page } = await visit(game.url, game.seat(0))
