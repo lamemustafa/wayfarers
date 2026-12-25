@@ -48,45 +48,10 @@ function exchange(s,pair,shots){
  })
  for(const p of living(s))G.survey(s,p)
 }
-function resolve(base,plans){
- const s=structuredClone(base),first=lead(s),order=living(s).sort((a,b)=>(a-first+s.count)%s.count-(b-first+s.count)%s.count)
- const queues=order.map(p=>compile(s,p,p<s.humans?plans[p]:undefined))
- const report=s.sides.map(()=>({round:s.round,done:0,notes:[],events:[],lost:0})),moves=new Map(),ids=s.sides.map(()=>new Map()),spent=new Set()
- const note=(o,msg)=>report[o.p].notes.push((o.name?o.name+' · ':'')+msg)
- const actual=o=>o.actor<base.next?o.actor:ids[o.p].get(o.actor)
- const skip=(o,msg)=>{note(o,msg);if(o.actor!==undefined)spent.add(o.p+':'+o.actor)}
- const ok=o=>report[o.p].done++
- const all=[]
- // Interleave personal queues. Button timing and network order never choose priority.
- for(let i=0;i<Math.max(...queues.map(q=>q.length));i++)for(const q of queues)if(q[i])all.push(q[i])
- for(const {p,req:a} of all)if(a.k==='go'){
-  if(!moves.has(a.j))moves.set(a.j,new Set())
-  moves.get(a.j).add(p)
- }
- function current(o){
-  const {p,req:r}=o
-  if(s.winner!==null||s.sides[p].dead||spent.has(p+':'+o.actor))return
-  s.turn=p
-  if(o.actor!==undefined&&(actual(o)===undefined||G.unit(s,r.i)?.id!==actual(o)))return
-  if(r.k==='hit'&&(G.unit(s,r.j)?.id!==o.victim||o.wall!==undefined&&G.town(s,r.j)?.p!==o.wall))return
-  const a=G.legal(s,r)
-  if(!a||a.town!==o.town||a.cost.some((n,i)=>n!==o.cost[i])||o.path&&String(a.path)!==String(o.path))return
-  return a
- }
- const personal=require('../record.cjs')(G,s,report),shared=require('../shared.cjs')(G,s)
- const witness=(...args)=>{const a=personal(...args),b=shared.observe(...args);return ()=>{a();b()}}
- function apply(o){
-  const r=o.req
-  if(r.k==='go'&&moves.get(r.j).size>1)return skip(o,'Same destination. Stayed put.')
-  const a=current(o)
-  if(!a)return skip(o,r.k==='hit'?'Strike skipped. Target or position changed.':'Order no longer possible. No cost.')
-  if(o.born!==undefined)ids[o.p].set(o.born,s.next)
-  const record=witness(o,a);check(G.execute(s,a));ok(o);record()
-  if(a.k==='hit')note(o,'Dealt '+a.hit+(a.wall?' to the wall':' damage')+(a.back?', took '+a.back:'')+'.')
- }
- // Decide timing from each player's own plan before rivals affect it.
- // Ordinary moves still precede combat. An order that needs an earlier
- // strike must wait for that strike, then pass the full live check again.
+// Decide timing from each player's own plan before rivals affect it.
+// Ordinary moves still precede combat. An order that needs an earlier
+// strike must wait for that strike, then pass the full live check again.
+function delayed(base,queues){
  const late=new Set()
  for(const q of queues){
   if(!q.some(o=>o.req.k==='hit'))continue
@@ -107,6 +72,52 @@ function resolve(base,plans){
    if(o.born!==undefined)x.next=o.born
    check(G.execute(x,a))
   }
+ }
+ return late
+}
+function resolve(base,plans){
+ const first=lead(base),order=living(base).sort((a,b)=>(a-first+base.count)%base.count-(b-first+base.count)%base.count)
+ const queues=order.map(p=>compile(base,p,p<base.humans?plans[p]:undefined)),all=[]
+ // Interleave personal queues. Button timing and network order never choose priority.
+ for(let i=0;i<Math.max(...queues.map(q=>q.length));i++)for(const q of queues)if(q[i])all.push(q[i])
+ const late=delayed(base,queues),claims=new Set(all.filter(o=>o.req.k==='go'))
+ // Two crews bound for one hex both stay put. A move that could not happen
+ // anyway claims nothing, so withdraw it and settle the round again.
+ for(;;){
+  const run=settle(base,order,all,late,claims)
+  if(!run.withdrawn.length)return run.result
+  for(const o of run.withdrawn)claims.delete(o)
+ }
+}
+function settle(base,order,all,late,claims){
+ const s=structuredClone(base),withdrawn=[]
+ const report=s.sides.map(()=>({round:s.round,done:0,notes:[],events:[],lost:0})),ids=s.sides.map(()=>new Map()),spent=new Set()
+ const note=(o,msg)=>report[o.p].notes.push((o.name?o.name+' · ':'')+msg)
+ const actual=o=>o.actor<base.next?o.actor:ids[o.p].get(o.actor)
+ const skip=(o,msg)=>{note(o,msg);if(o.actor!==undefined)spent.add(o.p+':'+o.actor)}
+ const ok=o=>report[o.p].done++
+ const contested=o=>all.some(x=>x.p!==o.p&&x.req.j===o.req.j&&claims.has(x))
+ function current(o){
+  const {p,req:r}=o
+  if(s.winner!==null||s.sides[p].dead||spent.has(p+':'+o.actor))return
+  s.turn=p
+  if(o.actor!==undefined&&(actual(o)===undefined||G.unit(s,r.i)?.id!==actual(o)))return
+  if(r.k==='hit'&&(G.unit(s,r.j)?.id!==o.victim||o.wall!==undefined&&G.town(s,r.j)?.p!==o.wall))return
+  const a=G.legal(s,r)
+  if(!a||a.town!==o.town||a.cost.some((n,i)=>n!==o.cost[i])||o.path&&String(a.path)!==String(o.path))return
+  return a
+ }
+ const personal=require('../record.cjs')(G,s,report),shared=require('../shared.cjs')(G,s)
+ const witness=(...args)=>{const a=personal(...args),b=shared.observe(...args);return ()=>{a();b()}}
+ function apply(o){
+  const r=o.req
+  const a=current(o),rival=r.k==='go'&&contested(o)
+  if(!a&&rival&&claims.has(o))withdrawn.push(o)
+  if(a&&rival&&claims.has(o))return skip(o,'Same destination. Stayed put.')
+  if(!a||rival)return skip(o,r.k==='hit'?'Strike skipped. Target or position changed.':'Order no longer possible. No cost.')
+  if(o.born!==undefined)ids[o.p].set(o.born,s.next)
+  const record=witness(o,a);check(G.execute(s,a));ok(o);record()
+  if(a.k==='hit')note(o,'Dealt '+a.hit+(a.wall?' to the wall':' damage')+(a.back?', took '+a.back:'')+'.')
  }
  for(const o of all)if(o.req.k!=='hit'&&!late.has(o))apply(o)
  const hits=all.filter(o=>o.req.k==='hit'),traded=new Set()
@@ -136,6 +147,6 @@ function resolve(base,plans){
  }
  if(s.winner===null)for(const p of living(s)){s.turn=p;G.beginSeat(s,p)}
  s.turn=living(s)[0]??0
- return {s,report,shared:shared.tape}
+ return {withdrawn,result:{s,report,shared:shared.tape}}
 }
 module.exports={open,compile,resolve,people,lead,simple,G}
