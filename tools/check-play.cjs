@@ -23,13 +23,46 @@ function campaign(mode, seed = 84) {
   return JSON.stringify({ s, sel: s.units[0].at, cam, mode: 'unit', history: [], grid: false })
 }
 
+// Give seat 0 two more towns and enough stock for a crew in each.
+function threeTowns(s) {
+  s.sides[0].stock = [40, 40, 40, 10]
+  s.sides[0].draft = 3
+  for (const t of s.towns.filter((t) => t.p < 0)) {
+    if (G.mine(s, 0).length === 3) break
+    t.p = 0
+    if (!G.city(s, t).some((a) => a.k === 'train')) t.p = -1
+  }
+  return s
+}
+// Train in every town from one sheet: open it once, then one press a town.
+async function trainAll(page) {
+  const names = []
+  for (let left = 3; left; left--) {
+    await page.waitForFunction(() => panel.open && panel.dataset.kind === 'train')
+    names.push(await page.locator('#topic').innerText())
+    A.equal(await page.locator('#panel .townChip').count(), 3)
+    A.equal(await page.locator('#panel .townChip.ready').count(), left)
+    await page.locator('#panel [data-op^="hire:"]').first().click()
+    await page.waitForFunction(
+      (x) => !panel.open || document.querySelector('#topic').innerText !== x,
+      names.at(-1)
+    )
+  }
+  await page.waitForTimeout(400)
+  A.equal(new Set(names).size, 3, 'each press trained in another town')
+  A.equal(await page.evaluate(() => panel.open), false, 'the sheet closes after the last town')
+}
+
 // Menu sections are folded, and a room opens on its briefing.
 const unfold = (page) =>
   page.evaluate(() => document.querySelectorAll('#panel details').forEach((d) => (d.open = true)))
 async function menu(page, op) {
   await page.locator('#menu').click()
   await unfold(page)
-  await page.locator('#panel [data-op="' + op + '"]').first().click()
+  await page
+    .locator('#panel [data-op="' + op + '"]')
+    .first()
+    .click()
 }
 async function toBoard(page) {
   await page.locator('#panel [data-op="guide:skip"]').click()
@@ -40,7 +73,10 @@ const cases = {
   async 'cover: Escape cannot remove the pass and play cover'({ visit }) {
     const { page } = await visit('/game.html', { [slot]: campaign('pass') })
     const covered = () =>
-      page.evaluate(() => [document.body.classList.contains('covered'), document.querySelector('#panel').open])
+      page.evaluate(() => [
+        document.body.classList.contains('covered'),
+        document.querySelector('#panel').open,
+      ])
     A.deepEqual(await covered(), [true, true])
     const before = await page.evaluate((k) => localStorage.getItem(k), slot)
     for (let i = 0; i < 4; i++) await page.keyboard.press('Escape')
@@ -150,7 +186,11 @@ const cases = {
 
   async 'network: creating a room on a silent server gives the button back'({ visit }) {
     const { page } = await visit('/game.html#host', {}, { silent: true })
-    await page.locator('[data-op^="har:pick"]').first().click().catch(() => {})
+    await page
+      .locator('[data-op^="har:pick"]')
+      .first()
+      .click()
+      .catch(() => {})
     const join = page.locator('[data-op="har:join"]')
     await join.click()
     await page.waitForFunction(() => /reach the game server/.test(document.body.innerText), null, {
@@ -229,6 +269,25 @@ const cases = {
     A.deepEqual(await page.evaluate(() => [panel.open, panel.dataset.kind]), [true, 'crews'])
   },
 
+  async 'training: one sheet trains in every town'({ visit }) {
+    const saved = JSON.parse(campaign('solo'))
+    threeTowns(saved.s)
+    const { page } = await visit('/game.html', { [slot]: JSON.stringify(saved) })
+    await page.locator('#cities').click()
+    await page.locator('#panel .townHire').first().click()
+    await trainAll(page)
+  },
+
+  async 'training: one sheet trains in every town in a room'({ visit, room }) {
+    const game = await room()
+    game.edit((value) => threeTowns(value.game || value.s))
+    const { page } = await visit(game.url, game.seat(0))
+    await toBoard(page)
+    await page.locator('#cities').click()
+    await page.locator('#panel .townHire').first().click()
+    await trainAll(page)
+  },
+
   async 'sound: a test page never reaches the speakers'({ visit }) {
     const { page, context } = await visit('/game.html', { [slot]: campaign('solo') })
     await context.addInitScript(() => {
@@ -251,7 +310,7 @@ const cases = {
     await page.route('**/table', async (route) => {
       const body = route.request().postDataJSON()
       if (body.op !== 'end') return route.abort()
-      const s = (await game.board(0))
+      const s = await game.board(0)
       const u = G.army(s, 0)[0]
       const { k, i, j, v } = G.field(s, u).find((x) => x.k === 'go')
       await game.call(0, 'end', { moves: [{ k, i, j, v }] })
@@ -319,6 +378,12 @@ async function run(browser, engine, name, only) {
       board: async (seat) => (await call(seat, 'read', { version: undefined })).s,
       url: '/game.html#join=' + code,
       seat: (n) => ({ [seatKey(code)]: player(n + 1) }),
+      edit(change) {
+        const file = path.join(dir, code + '.json')
+        const saved = JSON.parse(fs.readFileSync(file, 'utf8'))
+        change(saved.value)
+        fs.writeFileSync(file, JSON.stringify(saved))
+      },
       // Let time pass: move the stored lock times back instead of waiting.
       age(ms) {
         const file = path.join(dir, code + '.json')
@@ -336,12 +401,21 @@ async function run(browser, engine, name, only) {
     console.log('pass', engine, name)
     return true
   } catch (err) {
-    console.log('FAIL', engine, name + '\n     ' + String(err.message).split('\n').slice(0, 6).join('\n     '))
+    console.log(
+      'FAIL',
+      engine,
+      name + '\n     ' + String(err.message).split('\n').slice(0, 6).join('\n     ')
+    )
     if (process.env.SHOTS)
       for (const [i, c] of contexts.entries())
         for (const [j, p] of c.pages().entries())
           await p
-            .screenshot({ path: path.join(process.env.SHOTS, [engine, name.replace(/\W+/g, '-'), i, j].join('_') + '.png') })
+            .screenshot({
+              path: path.join(
+                process.env.SHOTS,
+                [engine, name.replace(/\W+/g, '-'), i, j].join('_') + '.png'
+              ),
+            })
             .catch(() => {})
     return false
   } finally {

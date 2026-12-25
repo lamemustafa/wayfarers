@@ -1,4 +1,4 @@
-import { G, planning } from '../runtime/core.mjs'
+import { G, panel, planning } from '../runtime/core.mjs'
 
 import { session } from '../runtime/session.mjs'
 import { v } from '../runtime/preferences.mjs'
@@ -8,6 +8,9 @@ import { show } from '../ui/dialogs.mjs'
 import { trainingRule, giftBrief, guardText } from './benefits.mjs'
 import { short } from '../economy/shortage.mjs'
 import { gateDefence } from './gate.mjs'
+import { nextSchool, showTown, townStrip } from './strip.mjs'
+import { select } from '../runtime/selection.mjs'
+import { canAct } from '../runtime/mode.mjs'
 import { roleArt } from '../setup/preset.mjs'
 
 /** @type {typeof import("../online/planning.mjs").Sail} */
@@ -35,7 +38,25 @@ const rolesHelp = [
   'Banner · Nearby allies recover up to 2 HP at round end. Plan healing shows who benefits. Cannot take towns.',
   'Galley · range 3. +2 vs ships and walls. Block adjacent ports. Never lands.',
 ]
-function train(pref) {
+// After a hire, let the new crew land, then open the next town that can train.
+// Anything the player does in that moment wins.
+function trainNext(at) {
+  const t = nextSchool(at),
+    orders = session.history.length
+  if (!t || session.tutorial) return
+  const last = session.game.units
+    .filter((u) => u.p === session.player && u.born === session.game.round)
+    .at(-1)
+  setTimeout(
+    () => {
+      if (panel.open || v.busy || !canAct() || v.sel !== at || session.history.length !== orders) return
+      select(t.at, 'town', null, true)
+      train(undefined, last && G.roles[last.r][0] + ' ready in round ' + (session.game.round + 1))
+    },
+    v.still ? 0 : 550
+  )
+}
+function train(pref, done) {
   const guard = v.opts.find((a) => a.reliefGuard)
   if (guard && (!planning || !session.room || Sail.actor())) return gateDefence(seat(), guard)
   const info = [
@@ -50,7 +71,7 @@ function train(pref) {
     'Heals adjacent allies by up to 2 HP at round end. Cannot take a town.',
     'Shoot up to 3 tiles. Hit ships and walls for 2 more. Stop trade at the next port. Cannot land.',
   ]
-  if (planning && session.room) return Sail.school(seat(), info, pref)
+  if (planning && session.room) return Sail.school(seat(), info, pref, done)
   const cap = G.cap(session.game, session.player),
     used = G.regular(session.game, session.player)
   const offer = (a) => {
@@ -74,7 +95,7 @@ function train(pref) {
   show(
     'train',
     'Train at ' + seat().name,
-    `<div class="hireLimits"><b>${Math.max(0, cap - used)} of ${cap} beds free</b>${session.game.style === 'dominion' ? '<span>' + muster() + '</span>' : ''}</div>
+    `${townStrip(seat(), done)}<div class="hireLimits"><b>${Math.max(0, cap - used)} of ${cap} beds free</b>${session.game.style === 'dominion' ? '<span>' + muster() + '</span>' : ''}</div>
     <p class="trainingHint">${v.opts.some((a) => a.k === 'train' && (a.expansion || G.afford(session.game, a))) ? 'Uses 1 bed. Ready in round ' + (session.game.round + 1) + '.' : 'Gather the missing supplies to train here.'}</p>` +
       trainingPrice(v.opts.find((a) => a.k === 'train')) +
       (v.opts[0]?.replacement
@@ -98,6 +119,7 @@ function train(pref) {
         ? btn('fleet', 'Why can’t I launch a ship?', 'wide')
         : '')
   )
+  showTown()
 }
 
 function trainingPrice(offer) {
@@ -142,4 +164,4 @@ function bedMath() {
     '<p>Grow a settlement or add a port for more beds. Gathering once can pay for a crew without building a farm.</p></details>'
   )
 }
-export { trainingPrice, bedMath, muster, rolesHelp, train }
+export { trainingPrice, bedMath, muster, rolesHelp, train, trainNext }
