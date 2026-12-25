@@ -58,14 +58,30 @@ function winds() {
   return []
 }
 
+// Overlapping views visit the same hex many times. A stamp skips the repeats
+// and keeps the order of the first visits.
+let stamps = new Uint32Array(0),
+  stamp = 0
 function sight(s, p) {
   if (s.broadcastMask) return new Set(s.broadcastMask)
   const w = W(s),
     seen = new Set()
-  if (wake(s)) for (const t of s.lights) if (t.p === p) for (const i of w.disk(t.at, 2)) seen.add(i)
+  if (stamps.length < w.n || stamp === 0xffffffff) {
+    stamps = new Uint32Array(w.n)
+    stamp = 0
+  }
+  const now = ++stamp
+  const show = (at, radius) => {
+    for (const i of w.disk(at, radius))
+      if (stamps[i] !== now) {
+        stamps[i] = now
+        seen.add(i)
+      }
+  }
+  if (wake(s)) for (const t of s.lights) if (t.p === p) show(t.at, 2)
   for (const t of mine(s, p)) {
-    for (const i of w.disk(t.at, Math.min(2, t.lvl + 1))) seen.add(i)
-    if (t.port >= 0 && s.frontier) for (const i of w.disk(t.port, 1)) seen.add(i)
+    show(t.at, Math.min(2, t.lvl + 1))
+    if (t.port >= 0 && s.frontier) show(t.port, 1)
   }
   for (const u of army(s, p)) {
     const radius =
@@ -89,8 +105,8 @@ function sight(s, p) {
       (w.map[u.at] === 2 ? 1 : 0) +
       Number(s.bonus[p] === 1) +
       2 * Number(skill(s, u) === 10 || sentinel(s, u))
-    for (const i of w.disk(u.at, radius)) seen.add(i)
-    if (u.sky) for (const i of w.disk(u.sky.aim, u.sky.range)) seen.add(i)
+    show(u.at, radius)
+    if (u.sky) show(u.sky.aim, u.sky.range)
   }
   // Local animation must not open a hole in the clouds before a save.
   if (s.chart?.player === p) for (const i of seen) if (!s.chart.visible[i]) seen.delete(i)

@@ -24,9 +24,10 @@ function field(s, u) {
   if (u.done || !available(s, u)) return a
   a.push(...tasks(s, u), ...flights(s, u))
   if (t?.p === -1 && (melee(u.r) || u.r === 4) && !u.fast) a.push(act('settle', u.at, u.at, 0, fare(s, p, u)))
-  if (!u.moved) a.push(...travel(s, u))
+  if (u.moved && u.fast) return a
+  const vis = sight(s, p)
+  if (!u.moved) a.push(...travel(s, u, false, vis))
   if (!u.fast) {
-    const vis = sight(s, p)
     for (const i of w.disk(u.at, reach(s, u)))
       if (vis.has(i)) {
         const h = fight(s, u, i)

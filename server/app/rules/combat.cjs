@@ -41,7 +41,7 @@ function beaches(s, u) {
   const reports = Object.values(s.sides[p].reports).filter(
     (t) => t.home === t.p && t.p >= 0 && t.p !== p && !s.sides[t.p].dead
   )
-  return travel(s, u)
+  return travel(s, u, false, vis)
     .filter((a) => a.land)
     .map((a) => {
       const j = a.j,

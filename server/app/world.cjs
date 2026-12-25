@@ -15,7 +15,18 @@ const res=['Grain','Timber','Ore','Fruit','Sea','Fish','Sunstone','Stone','Relic
 const good=[0,1,2,0,-1,0,-1,2,-1,-1],water=t=>t===4||t===5;
 function rng(seed){let z=seed>>>0;return ()=>{z+=0x6D2B79F5;let n=z;n=Math.imul(n^n>>>15,n|1);n^=n+Math.imul(n^n>>>7,n|61);return ((n^n>>>14)>>>0)/4294967296}}
 const cache=new Map();
+// Most calls ask for the same world again. Compare the settings before building a key.
+let recent=null;
+const sameClans=(a,b)=>a===b||!!a&&!!b&&a.length===b.length&&a.every((x,i)=>x===b[i]);
 function shape(seed=809,size=1,land=0,count=2,cl=0,clans=null,roam=false,frontier=false,inland=false){
+ const a=recent;
+ if(a&&a.seed===seed&&a.size===size&&a.land===land&&a.count===count&&a.cl===cl&&a.roam===roam&&a.frontier===frontier&&a.inland===inland&&sameClans(a.clans,clans))return a.world;
+ const found=build(seed,size,land,count,cl,clans,roam,frontier,inland);
+ // Copy the peoples: the caller may change its own list later.
+ recent={seed,size,land,count,cl,clans:clans&&[...clans],roam,frontier,inland,world:found};
+ return found
+}
+function build(seed,size,land,count,cl,clans,roam,frontier,inland){
  const key=[seed,size,land,count,cl,clans?.join("")||"",Number(roam),Number(frontier),Number(inland)].join('-');if(cache.has(key))return cache.get(key);
  const [,w,h,goal,limit]=sizes[size],n=w*h,r=rng(seed+31*land+173*size),int=m=>Math.floor(r()*m),choose=arr=>arr[int(arr.length)];
  const id=(x,y)=>x<0||y<0||x>=w||y>=h?-1:y*w+x;

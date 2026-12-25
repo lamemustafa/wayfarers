@@ -20,7 +20,8 @@ function tailwind(s, u) {
   if (sky && W(s).dist(u.at, sky.aim) <= sky.range) return sky
 }
 
-function travel(s, u, preview = false) {
+// Pass `visible` when the caller already holds the seat's sight.
+function travel(s, u, preview = false, visible = sight(s, u.p)) {
   const w = W(s),
     p = u.p,
     a = u.at,
@@ -33,23 +34,17 @@ function travel(s, u, preview = false) {
   const assisted = quay?.p === p && (preview || quay.charter === 2) && quay.usedPilot !== s.round
   const visit = new Set([a]),
     q = [[a, []]],
-    visible = sight(s, p),
     threat = s.units.filter((e) => e.p !== p && visible.has(e.at))
   for (const [x, path] of q) {
     if (path.length >= limit) continue
     for (const i of w.near[x]) {
       if (visit.has(i) || !visible.has(i)) continue
       const tile = w.map[i],
-        wet = water(tile),
-        t = town(s, i),
-        dock = port(s, i)
-      if (
-        (u.r === 9 && !wet) ||
-        unit(s, i) ||
-        (t && t.p >= 0 && t.p !== p) ||
-        (tile === 2 && clan(s, p) !== 1 && !has(s, p, 5))
-      )
-        continue
+        wet = water(tile)
+      if ((u.r === 9 && !wet) || (tile === 2 && clan(s, p) !== 1 && !has(s, p, 5)) || unit(s, i)) continue
+      const t = town(s, i)
+      if (t && t.p >= 0 && t.p !== p) continue
+      const dock = wet && !sea ? port(s, i) : null
       const board =
         wet &&
         !sea &&
