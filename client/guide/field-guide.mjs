@@ -36,7 +36,7 @@ function guide() {
         '</p>' +
         (planning
           ? '<h3>Plan together</h3>' + PlanDesk.rules()
-          : '<p>Select one crew, then tap a tile. A footprint leaves one action. A blue number uses it. Gold footprints keep it. Tap an enemy in range to preview a strike. Rivals wait for you to end your turn.</p>') +
+          : '<p>Select one crew, then tap a tile. A gold mark means a job waits there this turn. A green foot means you can still act. A number means move only. Tap an enemy in range to preview a strike. Rivals wait for you to end your turn.</p>') +
         btn('legend', 'Read the map symbols', 'wide main') +
         topic(
           'Where should I start?',

@@ -103,7 +103,7 @@ const FirstPlay = (() => {
     if (list.some((a) => a.k === 'salvage')) return 'Salvage gives you 3 Insight and 2 Ore once.'
     if (list.some((a) => a.k === 'settle' && G.afford(session.game, a)))
       return 'Settle here to gain beds and a place to train.'
-    return 'Hold a footprint for details, or finish the round.'
+    return 'Hold a move mark for details, or finish the round.'
   }
   function note(a) {
     if (!a) return ''

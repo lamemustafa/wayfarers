@@ -36,6 +36,23 @@ function model(k, p = session.player) {
     '%"></span>'
   )
 }
+// Stars come from fighting and a form comes from research. Neither waits for the other.
+function growth(u, chosen) {
+  const stars = [1, 2]
+    .map((n) => '<i class="' + (u.rank >= n ? 'won' : '') + '">' + ic('star', 18) + '</i>')
+    .join('')
+  const next =
+    u.rank >= 2 ? 'Both stars earned' : u.xp >= 2 ? 'Star ready to choose' : 'Next star: ' + u.xp + ' of 2 XP'
+  return (
+    '<div class="growthTracks"><div><b>Stars ' +
+    stars +
+    '</b><small>' +
+    next +
+    '</small></div><div><b>Form</b><small>' +
+    (chosen === null ? 'Pick one, for good' : G.ascents[chosen][0]) +
+    '</small></div></div>'
+  )
+}
 function evolutionMenu(which = -1) {
   const u = active(),
     x = v.mode === 'unit' && u?.p === session.player ? G.kind(session.game, u) : -1,
@@ -46,52 +63,46 @@ function evolutionMenu(which = -1) {
   const hero = here ? G.title(session.game, u) : G.roles[role][0]
   const ready = (k) =>
     here && canAct() && options().some((a) => a.k === 'evolve' && a.v === k && G.afford(session.game, a))
-  const first =
-    chosen ??
-    (which >= 10
-      ? which
-      : (paths.find(ready) ??
-        paths
-          .slice()
-          .sort(
-            (a, b) =>
-              G.ascents[a][1].filter((j) => !G.has(session.game, session.player, j)).length -
-              G.ascents[b][1].filter((j) => !G.has(session.game, session.player, j)).length
-          )[0]))
-  const choices = paths
-    .map((k) => {
-      const known = G.ascents[k][1].every((j) => G.has(session.game, session.player, j))
-      const status =
-        chosen === k
-          ? 'Chosen'
-          : chosen !== null
-            ? 'Other path'
-            : ready(k)
-              ? 'Ready'
-              : !known
-                ? 'Research'
-                : !here
-                  ? 'View'
-                  : !canAct() || u.done || u.fast
-                    ? 'Next round'
-                    : !G.loc(session.game, session.player, u.at)
-                      ? 'Near town'
-                      : 'Need supplies'
-      return btn(
-        'pathPick:' + k,
-        model(k) +
-          '<b class="' +
-          (G.ascents[k][0].split(' ').some((v) => v.length > 10) ? 'longName' : '') +
-          '">' +
-          G.ascents[k][0] +
-          '</b><small>' +
-          status +
-          '</small>',
-        'pathFace ' + (ready(k) ? 'usable' : ''),
-        'aria-controls="pathInfo" aria-pressed="false"'
-      )
-    })
-    .join('')
+  const gap = (k) => G.ascents[k][1].filter((j) => !G.has(session.game, session.player, j)).length
+  // Nearest first: this crew's own form, one it can take now, then the least research.
+  const place = (k) => (chosen === k || which === k ? -2 : ready(k) ? -1 : gap(k))
+  const order = paths.slice().sort((a, b) => place(a) - place(b) || a - b)
+  const first = order[0],
+    shown = chosen !== null ? 1 : 2
+  const face = (k) => {
+    const lacks = gap(k)
+    const status =
+      chosen === k
+        ? 'Chosen'
+        : chosen !== null
+          ? 'Not taken'
+          : ready(k)
+            ? 'Ready now'
+            : lacks
+              ? 'Learn ' + lacks + ' first'
+              : !here
+                ? 'Researched'
+                : !canAct() || u.done || u.fast
+                  ? 'Next round'
+                  : !G.loc(session.game, session.player, u.at)
+                    ? 'Near your town'
+                    : 'Need supplies'
+    return btn(
+      'pathPick:' + k,
+      model(k) +
+        '<span class="pathWords"><b>' +
+        G.ascents[k][0] +
+        '</b><i>' +
+        skills[k][0] +
+        '</i><small>' +
+        status +
+        '</small></span>',
+      'pathFace ' + (ready(k) ? 'usable' : ''),
+      'aria-controls="pathInfo" aria-pressed="false"'
+    )
+  }
+  const near = order.slice(0, shown).map(face).join(''),
+    later = order.slice(shown).map(face).join('')
   const rest = here
     ? ''
     : '<details class="rosterSelect"><summary>Other units</summary><div class="roleShelf">' +
@@ -102,9 +113,16 @@ function evolutionMenu(which = -1) {
   show(
     'guild',
     hero + (chosen !== null ? ' · trait' : here ? ' · choose a path' : ' · paths'),
-    '<div class="pathGallery">' +
-      choices +
-      '</div><div id="pathInfo" aria-live="polite"></div>' +
+    (here ? growth(u, chosen) : '') +
+      '<div class="pathGallery" data-count="' +
+      shown +
+      '">' +
+      near +
+      '</div><div id="pathInfo" aria-live="polite"></div><details class="morePaths"><summary>' +
+      (chosen !== null ? 'Forms not taken' : 'See 3 more forms') +
+      '</summary><div class="pathRows">' +
+      later +
+      '</div></details>' +
       rest +
       '<div class="topicLinks">' +
       (here ? btn('unit', 'Unit details') : '') +
@@ -143,9 +161,7 @@ function selectEvolution(k) {
   else if (!missing.length) reason = 'This crew can’t train here.'
   const learn = missing.map((i) => btn('node:' + i, ic('lock', 15) + G.tech[i][0], 'needTech')).join('')
   $('pathInfo').innerHTML =
-    '<div class="spot"><div class="feature">' +
-    model(k) +
-    '</div><div><h3>' +
+    '<div class="spot"><div><h3>' +
     name +
     '</h3><strong>' +
     skills[k][0] +
@@ -163,6 +179,7 @@ function selectEvolution(k) {
     (here ? drillBenefit(u, k) : '') +
     calling(k) +
     playTip(k)
+  if (el.closest('.pathRows')) $('pathInfo').scrollIntoView({ block: 'nearest' })
 }
 
 export { evolutionMenu, model, portStatus, selectEvolution }

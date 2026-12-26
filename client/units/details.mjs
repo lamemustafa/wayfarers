@@ -48,7 +48,7 @@ function unitInfo() {
     'unit',
     G.title(session.game, u) + (k === 0 ? ' · ' + regionalMount[cl] : ''),
     crewLead(u, true) +
-      '<p>A footprint leaves one action. A numbered move uses it. To attack, tap a target in range, then Strike. A close defender can hit back.</p><p>' +
+      '<p>A gold mark means a job waits there. A green foot leaves one action. A number means move only. To attack, tap a target in range, then Strike. A close defender can hit back.</p><p>' +
       (ev ? '<strong>Base role</strong> · ' : '') +
       role +
       '</p>' +

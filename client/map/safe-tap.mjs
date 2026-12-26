@@ -7,10 +7,12 @@ import { rect, tile } from './camera.mjs'
 import { canAct } from '../runtime/mode.mjs'
 
 import { stepHint } from './step-hint.mjs'
+import { arrivals } from '../orders/arrival.mjs'
 
 // A press highlights the tile. A boundary hit may orient you, but never spends an order.
 const SafeTap = (() => {
   let press, ring, timeout, pending, hoverStep
+  const hint = (step) => stepHint(step, arrivals(session.game, active(), v.opts).get(step.j))
   function hide() {
     clearTimeout(timeout)
     hoverStep = null
@@ -39,7 +41,7 @@ const SafeTap = (() => {
       player: session.player,
       id: active()?.id,
     }
-    mark(step.j, stepHint(step), 'Tap again to move')
+    mark(step.j, hint(step), 'Tap again to move')
     timeout = setTimeout(clear, 6000)
     return false
   }
@@ -62,13 +64,13 @@ const SafeTap = (() => {
     const step = v.opts.find((o) => o.k === 'go' && o.j === i)
     if (step === hoverStep) return
     if (!step) return leave()
-    mark(i, stepHint(step))
+    mark(i, hint(step))
     hoverStep = step
   }
   function leave() {
     if (hoverStep) hide()
   }
-  function mark(i, hint, instruction) {
+  function mark(i, text, instruction) {
     hide()
     if (!ring) {
       ring = document.createElement('div')
@@ -143,7 +145,7 @@ const SafeTap = (() => {
     }
     const step = v.opts.find((o) => o.k === 'go' && o.j === i)
     if (pending && pending.step !== step) pending = null
-    if (step) mark(i, stepHint(step), pending ? 'Release to move' : '')
+    if (step) mark(i, hint(step), pending ? 'Release to move' : '')
   }
   function guarded(e, i) {
     const down = press

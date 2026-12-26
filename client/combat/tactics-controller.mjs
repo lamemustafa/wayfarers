@@ -1,3 +1,5 @@
+import { rivalXp } from './spoils.mjs'
+
 export function createTactics({
   document = globalThis.document,
   window = globalThis.window,
@@ -305,7 +307,11 @@ export function createTactics({
             ' → ' +
             a.left +
             ' HP · ' +
-            (a.left === 0 ? 'You fall' : a.back ? 'They hit back −' + a.back : 'No hit back')
+            (a.left === 0
+              ? 'You fall'
+              : a.back
+                ? 'They hit back −' + a.back + (a.kill || a.wall ? '' : ' and earn 1 XP')
+                : 'No hit back')
           detail =
             '<small>' +
             (planning && session.room
@@ -326,6 +332,7 @@ export function createTactics({
             detail +=
               '<div class="damageInfo">' +
               battleLedger(a) +
+              (a.wall ? '' : rivalXp(a, row.f)) +
               (a.splash?.length
                 ? '<p>' + a.splash.length + ' adjacent enemies take up to ' + a.splashPower + ' damage.</p>'
                 : '') +

@@ -1,3 +1,4 @@
+import { showTown, townStrip } from '../settlements/strip.mjs'
 import { Fieldbook } from '../people/fieldbook.mjs'
 import { G, S, ic, panel, planning } from '../runtime/core.mjs'
 
@@ -82,7 +83,7 @@ const Sail = (() => {
     'Bombard',
   ]
   const sea = (k) => k === 3 || k === 9
-  function school(t, info, pref) {
+  function school(t, info, pref, done) {
     if (!actor() || !t || t.p !== session.player) return
     const opts = G.city(session.game, t),
       at = (k) => opts.find((a) => a.k === 'train' && a.v === k),
@@ -210,7 +211,7 @@ const Sail = (() => {
         ? 'Heals adjacent allies by up to 2 HP at round end. Plan healing shows who benefits. Cannot take a town.'
         : info[k]
     const free = Math.max(0, G.cap(session.game, session.player) - G.regular(session.game, session.player))
-    const header = `<div class="crewMeta">${free} free bed${free === 1 ? '' : 's'}${war ? ' · ' + muster() : ''}</div>`
+    const header = `${townStrip(t, done)}<div class="crewMeta">${free} free bed${free === 1 ? '' : 's'}${war ? ' · ' + muster() : ''}</div>`
     const detail = `<div class="crewExplain" aria-live="polite"><b>${name(k)} · ${jobs[k]}</b>${note}${perk ? '<small>' + perk + '</small>' : ''}</div>`
     show(
       'train',
@@ -228,6 +229,7 @@ const Sail = (() => {
         (t.port >= 0 ? btn('fleet', 'Fleet & ports') : '') +
         '</div>'
     )
+    showTown()
     if (pref != null) panel.querySelector('.rolePick[aria-pressed=true]')?.focus({ preventScroll: true })
   }
   function learned(j) {

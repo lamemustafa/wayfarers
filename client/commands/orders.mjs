@@ -15,6 +15,7 @@ import { advance, collect, marchPreview } from '../orders/march.mjs'
 import { commit } from '../orders/commit.mjs'
 import { canAct } from '../runtime/mode.mjs'
 import { defences, watchInfo } from '../settlements/defence.mjs'
+import { trainNext } from '../settlements/train.mjs'
 import { unhandled } from './pass.mjs'
 
 export function handleOrders({ code, k, b, j }) {
@@ -52,7 +53,11 @@ export function handleOrders({ code, k, b, j }) {
   if (k === 'posts') return defences(j)
   if (k === 'watchInfo') return watchInfo()
   if (k === 'sendWatch') return commit(G.watch(session.game, G.town(session.game, j)))
-  if (k === 'hire') return commit(get('train', j))
+  if (k === 'hire') {
+    const at = v.sel,
+      orders = session.history.length
+    return commit(get('train', j)).then(() => session.history.length > orders && trainNext(at))
+  }
   if (k === 'park' && canAct() && active()?.id === j && active()?.p === session.player && !session.room) {
     const done = session.parked.includes(j)
     session.parked = done ? session.parked.filter((id) => id !== j) : [...session.parked, j]

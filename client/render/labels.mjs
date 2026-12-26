@@ -143,9 +143,12 @@ function labels(v, c) {
     if (u.patrol != null) {
       oval(-20, -1, 10, 10, ink, gold, 1.5)
       glyph('guard', -20, -1, 15, gold, cream)
-    } else if (u.rank || (u.xp >= 2 && u.rank < 2)) {
-      glyph('star', -23, 0, 18, '#774015', gold)
+    } else {
+      // Filled stars are promotions earned. A hollow star only means one is ready to choose.
+      const ready = u.xp >= 2 && u.rank < 2
+      if (u.rank) glyph('star', -23, 0, 18, '#774015', gold)
       if (u.rank === 2) glyph('star', -33, 0, 13, '#774015', gold)
+      if (ready) glyph('star', u.rank ? -37 : -23, 0, u.rank ? 15 : 18, gold, '#4a2a10', 2.6)
     }
     paintState.context.restore()
   }
@@ -196,8 +199,7 @@ function labels(v, c) {
     return
   paintState.context.save()
   if (opt.k === 'go') {
-    const far = opt.path.length > 1,
-      step = opt.path.length
+    const step = opt.path.length
     const site = t?.p === -1 && [0, 1, 4, 5, 7].includes(G.unit(s, v.sel)?.r)
     paintState.context.translate(
       a +
@@ -222,88 +224,22 @@ function labels(v, c) {
               : 12)
     )
     paintState.context.scale(q, q)
-    if (opt.road) {
-      // Twin arrowheads mark a free first step. Keep the usual gold/underline cue.
-      const c = opt.stop ? cream : ink
-      rect(-18, -11, 36, 22, 7, opt.stop ? deep : gold, opt.stop ? gold : ink, 1.8)
-      for (let z of [-12, -6])
-        line(
-          [
-            [z, -4],
-            [z + 4, 0],
-            [z, 4],
-          ],
-          c,
-          2.4
-        )
-      word(String(step), 9, -1, 13, c)
-      if (opt.stop)
-        line(
-          [
-            [5, 6],
-            [13, 6],
-          ],
-          c,
-          1.6
-        )
-      if (site) glyph('flag', -19, -10, 15, ink, gold)
-    } else if (opt.guided) {
-      rect(-17, -11, 34, 23, 7, '#124b52', gold, 2)
-      glyph('kite', -6, 0, 16, gold)
-      word(String(step), 9, -1, 12, cream)
-      line(
-        [
-          [5, 6],
-          [13, 6],
-        ],
-        cream,
-        1.6
-      )
-    } else if (site) {
-      rect(-17, -12, 34, 24, 10, '#ffdc74', '#713a12', 1.7)
-      glyph('flag', far ? -5 : 0, 0, 18, '#713512', '#f9a019')
-      if (far) {
-        rect(5, -10, 16, 20, 5, opt.stride ? gold : deep, cream, 1.3)
-        word(String(step), 13, -1, 11, opt.stride ? ink : cream)
-        if (!opt.stride)
-          line(
-            [
-              [10, 5],
-              [16, 5],
-            ],
-            cream,
-            1.4
-          )
-      }
-    } else if (opt.stride) {
-      rect(-16, -11, 32, 22, 8, gold, ink, 2)
-      glyph('foot', -5, 0, 15, ink)
-      word(String(step), 8, 0, 12, ink)
-    } else if (far && !opt.pilot && !opt.stop) {
-      rect(-17, -11, 34, 23, 9, gold, ink, 2)
-      glyph('fish', -6, 0, 16, ink)
-      word(String(step), 9, 0, 12, ink)
-    } else if (opt.pilot) {
-      rect(-17, -11, 34, 23, 9, gold, ink, 2)
-      glyph('anchor', -6, 0, 16, ink)
-      word('2', 9, 0, 12, ink)
-    } else if (opt.board) {
-      oval(0, 0, 13, 13, deep, cream, 1.9)
-      glyph('ship', 0, -1, 18, cream)
-    } else if (!far) {
-      oval(0, 1, 12.1, 12.1, '#075848', '#f4ffdb', 1.7)
-      glyph('foot', 0, 1, 18, cream, cream, 1.2)
+    // Three marks only. Gold names a job waiting there, a small foot means free to act,
+    // and a navy number means the walk uses the whole turn.
+    const job = v.arrivals?.get(i) || { kind: 'free', icon: 'foot' }
+    if (job.kind === 'job') {
+      const wide = job.amount ? 22 : 13
+      rect(-wide, -12, 2 * wide, 24, 11, gold, ink, 2)
+      glyph(job.icon, job.amount ? -10 : 0, 0, 17, ink, job.icon === 'flag' ? '#fff3c4' : undefined, 2.3)
+      if (job.amount) word('+' + job.amount, 9, 0.5, 13, ink, 800)
+    } else if (job.kind === 'stop') {
+      const wide = job.icon ? 18 : 10.5
+      rect(-wide, -10.5, 2 * wide, 21, 5, '#254164', '#e6f2ff', 1.65)
+      if (job.icon) glyph(job.icon, -7, 0, 15, cream)
+      word(String(step), job.icon ? 9 : 0, 0.5, 12.5, cream)
     } else {
-      rect(-10.5, -10, 21, 22, 5, '#254164', '#e6f2ff', 1.65)
-      word(String(step), 0, -1, 12.5, cream)
-      line(
-        [
-          [-4, 6],
-          [4, 6],
-        ],
-        cream,
-        1.8
-      )
+      oval(0, 0, 11, 11, '#075848', '#f4ffdb', 1.6)
+      glyph(job.icon, 0, 0, 15, cream, job.icon === 'foot' ? cream : undefined, job.icon === 'foot' ? 1.2 : 2)
     }
   } else if (opt.k === 'hit') {
     const east = (a - v.cam.x) * paintState.scale > v.width / 2 - 47
