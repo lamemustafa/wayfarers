@@ -1,9 +1,12 @@
 import { G, panel } from '../runtime/core.mjs'
+import { followUp } from '../combat/follow-up.mjs'
+import { Tactics } from '../combat/tactics.mjs'
+import { select } from '../runtime/selection.mjs'
 import { targetList } from '../combat/targeting.mjs'
 import { v } from '../runtime/preferences.mjs'
 import { session } from '../runtime/session.mjs'
 import { btn } from '../ui/components.mjs'
-import { over, ready } from '../runtime/selectors.mjs'
+import { active, over, ready } from '../runtime/selectors.mjs'
 import { save } from '../persistence/local.mjs'
 import { home, inBounds, paint, zoom } from '../map/camera.mjs'
 import { close, show } from '../ui/dialogs.mjs'
@@ -31,6 +34,19 @@ export function handleBattle({ code, k, b, j }) {
     return
   }
 
+  if (k === 'followHit') {
+    if (panel.open || v.busy || v.aim || v.mode !== 'unit' || !canAct() || session.tutorial) return
+    const next = followUp(G, session.game, session.player, active(), session.history.at(-1)?.order)
+    if (
+      !next ||
+      next.crew.id !== j ||
+      next.hit.j !== Number(code.split(':')[2]) ||
+      !G.legal(session.game, next.hit)
+    )
+      return
+    select(next.crew.at, 'unit')
+    return Tactics.open('attack', next.hit.j)
+  }
   if (k === 'pickHit' && panel.open && panel.dataset.kind === 'targets' && canAct() && !v.busy) {
     const choice = v.opts.find((a) => a.k === 'hit' && a.j === j && G.legal(session.game, a))
     close()

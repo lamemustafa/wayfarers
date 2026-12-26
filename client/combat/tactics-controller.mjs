@@ -405,12 +405,16 @@ export function createTactics({
         detail +
         (action ? '<div class="goRow">' + action + '</div>' : '') +
         '</div>'
-      if (refocus) {
+      // A direct aim can preselect an off-screen target before the first tap.
+      // Keep it in view on open and resize without stealing keyboard focus.
+      if (row && n > 1) {
         const focus = box.querySelector('.targetRail [aria-pressed=true]')
-        if (focus) {
-          focus.focus({ preventScroll: true })
-          focus.parentElement.scrollLeft =
-            focus.offsetLeft - (focus.parentElement.clientWidth - focus.offsetWidth) / 2
+        const rail = focus?.parentElement
+        if (rail) {
+          if (refocus) focus.focus({ preventScroll: true })
+          const card = focus.getBoundingClientRect()
+          const strip = rail.getBoundingClientRect()
+          rail.scrollLeft += card.left - strip.left + (card.width - strip.width) / 2
         }
       }
       const top = box.firstChild.getBoundingClientRect().bottom,
