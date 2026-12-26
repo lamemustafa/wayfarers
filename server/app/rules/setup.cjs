@@ -26,6 +26,7 @@ function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, opt
     crewSearch: true,
     // Never infer supply or siege rules when restoring an existing game or room.
     ...(config.style === 'dominion' ? { musterRule: 1, reliefRule: 1 } : {}),
+    ...(config.style === 'dominion' && count >= 3 ? { portRoutes: 1 } : {}),
     ...(inland ? { inland } : {}),
     frontier: config.style === 'dominion',
     settings: { seed, size, land, count, cl, first, options },

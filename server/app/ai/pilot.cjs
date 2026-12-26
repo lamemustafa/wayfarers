@@ -165,6 +165,28 @@ function pilot(s, p, intent) {
       .sort((a, b) => Number(b.r === 7) - Number(a.r === 7) || Number(b.boat) - Number(a.boat) || a.id - b.id)
       .slice(0, Math.min(3, Math.ceil(fleet.length / 3)))
   const fleetCount = fleet.filter((u) => u.voyager && u.r !== 4).length
+  // A river mouth can cut even a mainland map in two. Flood from the
+  // reported objective. Treat unseen hexes as potentially walkable.
+  let walking
+  function needsPort(u, to) {
+    if (
+      s.portRoutes !== 1 ||
+      !relief ||
+      crossing ||
+      !capital ||
+      to !== capital.at ||
+      !ports.length ||
+      G.peaceful(s, p, capital.p)
+    )
+      return false
+    if (!walking) {
+      walking = new Set([to])
+      for (const i of walking) {
+        for (const j of w.near[i]) if (!h.seen[j] || w.map[j] !== 4) walking.add(j)
+      }
+    }
+    return !walking.has(u.at)
+  }
   function distance(to, u) {
     const deck = u.boat || (u.voyager && G.has(s, p, 4)),
       flank =
@@ -173,7 +195,8 @@ function pilot(s, p, intent) {
         s.round > w.limit * 0.7 &&
         u.r !== 9 &&
         d(u.at, to) > 7,
-      key = to + '-' + Number(deck) + '-' + Number(flank)
+      ferry = !deck && needsPort(u, to),
+      key = to + '-' + Number(deck) + '-' + Number(flank) + (ferry ? '-port' : '')
     if (shared.field.has(key)) return shared.field.get(key)
     const cost = new Int32Array(w.n).fill(1e6),
       open = [to],
@@ -182,7 +205,7 @@ function pilot(s, p, intent) {
     cost[to] = 0
     // A port changes the movement rules. Price the remaining leg as a voyage
     // from the berth instead of walking all the way around open water.
-    if (crossing && to === capital.at && !deck && ports.length) {
+    if ((crossing || ferry) && to === capital.at && !deck && ports.length) {
       const afloat = distance(to, { at: u.at, boat: true, r: 1 })
       for (const t of ports) {
         const i = t.port
