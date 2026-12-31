@@ -17,7 +17,14 @@ const option = (id, title, list, value) =>
 const choice = (group, value, title, copy, selected) =>
   `<button type="button" class="setupChoice" data-choice="${group}" data-value="${value}" aria-pressed="${selected}"><b>${title}</b><small>${copy}</small></button>`
 
-const newSeed = () => 1 + Math.floor(Math.random() * 999999)
+// Draw a fresh map number only at setup. Skip the current number on a
+// reroll even if the browser happens to draw the same value twice.
+function newSeed(previous = session.game?.seed) {
+  const skip = Number.isInteger(previous) && previous > 0 && previous <= 999999
+  const draw = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32
+  const seed = 1 + Math.floor(draw * (skip ? 999998 : 999999))
+  return skip && seed >= previous ? seed + 1 : seed
+}
 function fresh() {
   if (wifiLobby)
     return {
@@ -66,6 +73,7 @@ function fresh() {
     first: 0,
     options: {
       mode: 'solo',
+      varied: true,
       style: 'dominion',
       roam: true,
       rival: 4,
@@ -124,7 +132,7 @@ function lobby(c) {
  <div class="gift">${ic(o.shufflePeople ? 'compass' : G.tech[c.cl][4], 24)}<span>${o.shufflePeople ? 'Discover your gift at landfall.' : benefit(c.cl, o.style)}</span></div></div>
  <div class="setcourse">
  ${!session.room && o.mode !== 'room' ? btn('learn', ic('foot', 22) + '<span>Learn to play<small>Move, build and fight in a practice game</small></span>' + ic('next', 19), 'firstSteps') : o.mode === 'room' ? '<div class="roomRibbon">' + ic('ship', 26) + '<span><b>Play on separate devices</b><small>Choose players below. Get a link for each friend.</small></span></div>' : ''}
- ${btn('configure', ic('compass', 32) + '<span><b>' + (o.mode === 'room' ? '' : formatNames[o.style] + ' · ') + people + '</b><small>' + S.sizes[c.size][0] + ' ' + S.lands[c.land].toLowerCase() + ' · ' + (o.roam ? 'Random starts' : 'Home bays') + '</small></span><strong>Change ›</strong>', 'course')}
+ ${btn('configure', ic('compass', 32) + '<span><b>' + (o.mode === 'room' ? '' : formatNames[o.style] + ' · ') + people + '</b><small>' + S.sizes[c.size][0] + ' ' + S.lands[c.land].toLowerCase() + ' · ' + (o.varied ? 'Varied starts' : o.roam ? 'Random starts' : 'Home bays') + '</small></span><strong>Change ›</strong>', 'course')}
  ${btn('sail', ic('ship', 27) + (o.mode === 'watch' ? 'Watch match' : o.mode === 'room' ? 'Create room' : o.mode === 'pass' ? 'Pass & play' : 'Set sail'), 'sail')}
  <div class="goalLine">${desc[o.style]}${o.mode === 'room' ? ' Choose a tribe and invite friends.' : o.mode === 'pass' ? ' Take turns on this device. Pass it when you see the next player’s name.' : o.mode === 'solo' ? ' On your turn, bots wait until you tap End turn.' : ''}${session.hasGame && o.mode !== 'room' ? ' Replaces your save.' : ''}</div>
  <div class="coastKey">${o.mode === 'room' ? '<span class="wifiSeed">Map ' + c.seed + '</span>' : btn('coast', ic('map', 17) + ' ' + preset(c) + ' · Use code')}${btn('reroll', 'New map')}</div></div></div>
@@ -172,9 +180,9 @@ function settings(config = session.draft) {
  <details id="extras"><summary>People, skills & map seed</summary>
  <div class="pair">${option('people', 'First people', [...G.peoples.map((p) => p[0]), 'Random'], o.shufflePeople ? 4 : config.cl)}${option('gift', 'Extra skill', [...G.gifts.map((x) => x[0]), 'Random for all'], o.gift || 0)}</div>
  <p class="scenario" id="homegift"></p>
- <div class="pair">${option('roam', 'Starts', ['Home bays', 'Random bays'], Number(!!o.roam))}${option('seat', 'First move', ['Player one', 'Player two', 'Random'], config.first < 0 ? 2 : config.first)}</div>
+ <div class="pair">${option('roam', 'Starts', ['Home bays', 'Random bays', 'Varied starts'], o.varied ? 2 : Number(!!o.roam))}${option('seat', 'First move', ['Player one', 'Player two', 'Random'], config.first < 0 ? 2 : config.first)}</div>
  <div class="seedRow"><label>Map seed<input id="seed" type="number" min="1" max="999999" value="${config.seed}"></label></div>
- <p class="caption">A seed is the map number. Use the same number and settings to play this coast again. Starts stay hidden until contact.</p></details></div></details>
+ <p class="caption">For an old map, enter its number and match the original settings. For a varied solo start, use the full coast code or select Varied starts after entering the number.</p></details></div></details>
  <details class="courseDetails"><summary><span>Load a coast</span><small>Use a saved map code</small></summary><label>Paste a starting code<input id="coastInput" maxlength="55"></label>${btn('import', 'Preview coast', 'wide')}<small id="issue"></small></details></div>
  <div class="launch">${btn('surprise', ic('compass', 21) + ' Surprise me', 'key')}${btn('start', 'Start match', 'gold')}</div>`
   )
@@ -232,6 +240,8 @@ function settings(config = session.draft) {
     const h = $('humans'),
       players = +$('rivals').value + 2,
       k = +$('kind').value
+    $('roam').options[2].disabled = k !== 0
+    if (k !== 0 && $('roam').value === '2') $('roam').value = '1'
     h.disabled = k !== 1 && k !== 3
     for (const opt of h.options) opt.disabled = +opt.value < 2 || +opt.value > players
     h.value =
@@ -334,8 +344,14 @@ function settings(config = session.draft) {
     $('body').querySelector('[data-op=start]').textContent =
       k === 3 ? 'Create room' : k === 2 ? 'Watch match' : 'Start match'
   }
-  $('body').oninput = () => {
-    if (panel.dataset.kind === 'settings') update()
+  let choseStarts = false
+  $('body').oninput = (event) => {
+    if (panel.dataset.kind !== 'settings') return
+    if (event.target === $('roam')) choseStarts = true
+    // Bare seed numbers predate layout versions. Preserve replay of a
+    // typed scenario unless the player deliberately picked a layout.
+    if (event.target === $('seed') && !choseStarts && $('roam').value === '2') $('roam').value = '1'
+    update()
   }
   update()
 }
@@ -360,6 +376,7 @@ function inputs() {
       style,
       limit: style === 'season' ? limit : S.sizes[val('size')][4],
       roam: !!val('roam'),
+      ...(val('kind') === 0 && val('roam') === 2 ? { varied: true } : {}),
       rival: session.draft.options.rival ?? 4,
       gift: val('gift'),
       mode: Object.keys(types)[val('kind')],

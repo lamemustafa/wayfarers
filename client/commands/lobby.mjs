@@ -20,7 +20,7 @@ export function handleLobby({ code, k, b, j }) {
     return
   }
   if (k === 'reroll') {
-    session.draft.seed = newSeed()
+    session.draft.seed = newSeed(session.draft.seed)
     session.draft.land = (session.draft.land + 1 + Math.floor(Math.random() * 4)) % 5
     lobby(session.draft)
     return
@@ -43,6 +43,8 @@ export function handleLobby({ code, k, b, j }) {
   }
   if (k === 'import') {
     const z = parsePreset($('coastInput').value.trim().split('#map=').at(-1))
+    if (z?.options.varied && (sharedDevice || ['room', 'pass'].includes(session.draft?.options.mode)))
+      return put('issue', 'Use this coast code in solo play.')
     if (z) {
       if (session.draft?.options?.mode === 'room')
         Object.assign(z.options, {

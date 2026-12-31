@@ -1,11 +1,11 @@
-const { G, rank, S } = require('./common.cjs')
+const { G, rank, S, startsInland } = require('./common.cjs')
 const { orders, studyPaths, campaign } = require('./orders.cjs')
 function pilot(s, p, intent) {
   const w = G.W(s),
     h = s.sides[p],
     d = w.dist,
     home = w.homes[p],
-    inland = s.style === 'dominion' && [1, 3].includes(s.land),
+    inland = startsInland(s),
     atSea = !inland && (s.land === 2 || s.land === 4 || s.size >= 2)
   const owned = G.mine(s, p),
     fleet = G.army(s, p),

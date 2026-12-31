@@ -1,4 +1,5 @@
 /* Tidemarch · pointy odd-row hex geography. Distances use cube coordinates. */
+const origins=require('./rules/origins.cjs');
 const Sea=(()=>{
 const sizes=[['Small',17,13,15,24],['Medium',23,17,21,30],['Large',31,23,25,36],['XL',41,31,29,42],['Ultimate',55,41,33,48]];
 const lands=['Estuary','Highlands','Archipelago','Continent','Riverlands'];
@@ -18,16 +19,16 @@ const cache=new Map();
 // Most calls ask for the same world again. Compare the settings before building a key.
 let recent=null;
 const sameClans=(a,b)=>a===b||!!a&&!!b&&a.length===b.length&&a.every((x,i)=>x===b[i]);
-function shape(seed=809,size=1,land=0,count=2,cl=0,clans=null,roam=false,frontier=false,inland=false){
+function shape(seed=809,size=1,land=0,count=2,cl=0,clans=null,roam=false,frontier=false,inland=false,varied=false){
  const a=recent;
- if(a&&a.seed===seed&&a.size===size&&a.land===land&&a.count===count&&a.cl===cl&&a.roam===roam&&a.frontier===frontier&&a.inland===inland&&sameClans(a.clans,clans))return a.world;
- const found=build(seed,size,land,count,cl,clans,roam,frontier,inland);
+ if(a&&a.seed===seed&&a.size===size&&a.land===land&&a.count===count&&a.cl===cl&&a.roam===roam&&a.frontier===frontier&&a.inland===inland&&a.varied===varied&&sameClans(a.clans,clans))return a.world;
+ const found=build(seed,size,land,count,cl,clans,roam,frontier,inland,varied);
  // Copy the peoples: the caller may change its own list later.
- recent={seed,size,land,count,cl,clans:clans&&[...clans],roam,frontier,inland,world:found};
+ recent={seed,size,land,count,cl,clans:clans&&[...clans],roam,frontier,inland,varied,world:found};
  return found
 }
-function build(seed,size,land,count,cl,clans,roam,frontier,inland){
- const key=[seed,size,land,count,cl,clans?.join("")||"",Number(roam),Number(frontier),Number(inland)].join('-');if(cache.has(key))return cache.get(key);
+function build(seed,size,land,count,cl,clans,roam,frontier,inland,varied){
+ const key=[seed,size,land,count,cl,clans?.join("")||"",Number(roam),Number(frontier),Number(inland)].join('-')+(varied?'-v1':'');if(cache.has(key))return cache.get(key);
  const [,w,h,goal,limit]=sizes[size],n=w*h,r=rng(seed+31*land+173*size),int=m=>Math.floor(r()*m),choose=arr=>arr[int(arr.length)];
  const id=(x,y)=>x<0||y<0||x>=w||y>=h?-1:y*w+x;
  const C=Array.from({length:n},(_,i)=>{const x=i%w,y=i/w|0,q=x-(y>>1);return {i,x,y,q,X:(x+.5*(y%2)+.5)*100,Y:(y+.65)*76,fl:int(9999)}});
@@ -86,7 +87,12 @@ function build(seed,size,land,count,cl,clans,roam,frontier,inland){
  const trench=y=>Math.floor(w*.5+Math.sin(y*.36+f)*Math.max(1,.045*w)),channel=new Set();
  if(roam&&land===2)for(const c of C)if(Math.abs(c.x-trench(c.y))<=1){channel.add(c.i);map[c.i]=4}
  const directions=[];
- if(roam){
+ if(varied){
+  const roll=rng(seed+size*771+count*769+land*963);
+  const group=origins.choose({C,w,h,id,near,dist,disk,water,map,trench,channel,inland,count,roll});
+  homes=group.map(o=>o.i);
+  directions.push(...group.map(o=>o.direction))
+ }else if(roam){
   const rnd=rng(seed+size*771+count*769+land*963),core=id(w>>1,h>>1);
   const interior=C.filter(({x,y,i})=>x>=2&&y>=2&&x<w-2&&y<h-2&&dist(i,core)>=3&&(!channel.size||Math.abs(x-trench(y))>=4));
   const pool=interior.map(({i})=>{
@@ -144,6 +150,7 @@ function build(seed,size,land,count,cl,clans,roam,frontier,inland){
   const candidates=shuffled(near[a]).filter(j=>!locked.has(j)&&near[j].length===6&&sites.every(t=>dist(j,t.at)>=2));
   if(candidates.length)add(candidates[0])
  }
+ if(varied)origins.approaches({homes,spawns,bays,disk,near,dist,water,map,locked,set});
  // Connect each outer harbor to the same ocean with the least dredging.
  if(roam)for(const [p,i] of bays.entries()){
   const queue=[i],cost=new Int32Array(n).fill(99999),parent=new Int32Array(n).fill(-1),inQueue=new Set([i]);
@@ -200,6 +207,7 @@ function build(seed,size,land,count,cl,clans,roam,frontier,inland){
    if(space!=null)map[space]=9
   }
  }
+ if(varied)origins.foothills({homes,keepers,disk,near,dist,map,sites,water});
  const W={key,w,h,n,goal,limit,land,seed,size,count,C,near,disk,dist,map,homes,sites,bays,spawns,keepers,stones:C.filter(c=>map[c.i]===6).map(c=>c.i),width:w*100+50,height:h*76+30};
  cache.set(key,W);if(cache.size>12)cache.delete(cache.keys().next().value);return W
 }
@@ -219,7 +227,7 @@ function projected(s){
  masked.set(chart,w)
  return w
 }
-const world=s=>s.chart?projected(s):shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland);
+const world=s=>s.chart?projected(s):shape(s.seed,s.size,s.land,s.count,s.sides[0].clan,s.chosen,s.roam,s.frontier,s.inland,s.startLayout===1);
 return {sizes,lands,peoples,names,biomes,res,good,water,rng,shape,world}
 })();
 module.exports=Sea;

@@ -14,5 +14,10 @@ const rank = (list, f, minimum = 0) => {
   return best
 }
 
+// Only versioned solo games roll the distance to a bay independently of terrain.
+function startsInland(s) {
+  return s.startLayout === 1 ? !!s.inland : s.style === 'dominion' && [1, 3].includes(s.land)
+}
+
 const styles = ['sail', 'siege', 'grow', 'scout']
-module.exports = { G, rank, S, styles }
+module.exports = { G, rank, S, startsInland, styles }

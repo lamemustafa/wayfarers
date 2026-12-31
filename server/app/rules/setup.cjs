@@ -5,7 +5,11 @@ const { wake, lightSites, freeze } = require('./lights.cjs')
 const { survey } = require('./vision.cjs')
 function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, options = {}) {
   const config = setup(seed, size, land, count, cl, first, options)
-  const inland = !!(config.roam && config.style === 'dominion' && [1, 3].includes(land))
+  // Layout is an explicit choice for new solo games. Never upgrade a saved map by its seed.
+  const varied = config.mode === 'solo' && config.roam && options.varied === true
+  const inland = varied
+    ? S.rng(seed + 45671 + land * 487 + size * 17)() < [0.42, 0.7, 0.32, 0.68, 0.47][land]
+    : !!(config.roam && config.style === 'dominion' && [1, 3].includes(land))
   const w = S.shape(
     seed,
     size,
@@ -15,7 +19,8 @@ function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, opt
     config.chosen,
     config.roam,
     config.style === 'dominion',
-    inland
+    inland,
+    varied
   )
   const s = {
     seed,
@@ -27,6 +32,7 @@ function start(seed = 809, size = 1, land = 0, count = 2, cl = 0, first = 0, opt
     // Never infer supply or siege rules when restoring an existing game or room.
     ...(config.style === 'dominion' ? { musterRule: 1, reliefRule: 1 } : {}),
     ...(config.style === 'dominion' && count >= 3 ? { portRoutes: 1 } : {}),
+    ...(varied ? { startLayout: 1 } : {}),
     ...(inland ? { inland } : {}),
     frontier: config.style === 'dominion',
     settings: { seed, size, land, count, cl, first, options },

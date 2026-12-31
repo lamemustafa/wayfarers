@@ -3,7 +3,10 @@ import { $, G, S } from '../runtime/core.mjs'
 // The preview deliberately omits homes, units, resources, sites and rival identities.
 function coastSilhouette(c) {
   const el = $('tidemap'),
-    q = G.start(c.seed, c.size, c.land, c.count, c.cl, c.first, { ...c.options, mode: 'watch' }),
+    q = G.start(c.seed, c.size, c.land, c.count, c.cl, c.first, {
+      ...c.options,
+      mode: c.options.varied ? 'solo' : 'watch',
+    }),
     world = G.W(q),
     x = el.getContext('2d'),
     z = Math.min(340 / world.width, 210 / world.height)
