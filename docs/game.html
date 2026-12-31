@@ -2423,130 +2423,115 @@ body.guidedTurn main #toast[hidden]{display:none}
     font-size: 12px;
   }
 }
-/* Research map: four short paths on paper. Shape and fill carry the state:
-   solid = learned, gold edge = learn now, white = open, flat grey = locked. */
+/* The same chart at every zoom. The model, its fee and its name form
+   a single touch target. Solidity, symbols and text repeat color cues. */
 .journeyMap {
   container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: #f3ead2;
-  color: #1d3b3b;
+  background: #103e40;
+  color: #fffaea;
 }
-[data-path='0'] {
-  --path: #1f6f94;
-  --tint: #e2eef0;
-}
-[data-path='1'] {
-  --path: #7a5638;
-  --tint: #efe3d2;
-}
-[data-path='2'] {
-  --path: #46742c;
-  --tint: #e7edd3;
-}
-[data-path='3'] {
-  --path: #9a4a2a;
-  --tint: #f5e2d3;
-}
-.atlasTools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  background: #fffaea;
-  border-bottom: 1px solid #dccb9f;
-}
+.atlasTools,
 .learnNow {
   display: flex;
-  flex: 1;
+  align-items: center;
   min-width: 0;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  font-size: 14px;
-  line-height: 1.2;
 }
-.learnNow > b {
+.atlasTools {
   flex: none;
-  width: min-content;
-  color: #7b4510;
+  background: #174b4b;
+  padding: 0 6px 0 12px;
 }
-#panel .learnNow button {
-  flex: none;
-  gap: 3px;
-  min-height: 46px;
-  padding: 1px 8px 1px 3px;
-  text-align: left;
-  line-height: 1.15;
-  border: 2px solid #d8931c;
-  border-radius: 11px;
-  background: #fff;
-  color: #1d3b3b;
+.learnNow {
+  flex: 1;
   font-size: 14px;
-  font-weight: 700;
 }
-#panel .learnNow button[aria-pressed='true'] {
-  background: #ffe7a3;
+#panel .atlasTools button {
+  flex: none;
+  padding: 0 7px;
+  font-size: 14px;
+  gap: 4px;
 }
-.learnNow img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
+.readyList summary {
+  color: #ffda75;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  padding: 0 6px;
+  line-height: 44px;
 }
-.learnNow button b {
-  display: block;
+.readyList > div {
+  position: absolute;
+  z-index: 5;
+  left: 6px;
+  top: 44px;
+  width: min(300px, 95%);
+  max-height: calc(100% - 50px);
+  overflow-y: auto;
+  border-radius: 0 0 12px 12px;
+  background: #fff8e5;
+  color: #103e40;
+  box-shadow: 0 6px 14px #103e4073;
 }
-.learnNow button span span {
+#panel .readyList button {
   display: flex;
-  align-items: center;
-  gap: 1px;
+  width: 100%;
+  justify-content: flex-start;
+  border-top: 1px solid #d5c494;
+  padding: 3px 12px;
+}
+.readyList button[aria-pressed='true'] {
+  background: #ffdf85;
+}
+.readyList img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  transform: scale(1.6);
+}
+.readyList span {
+  margin-left: auto;
   color: #662a82;
-}
-#panel .atlasTools > button {
-  flex: none;
-  flex-direction: column;
-  gap: 0;
-  min-width: 46px;
-  min-height: 44px;
-  padding: 0 4px;
-  color: #114f4f;
-  font-size: 13px;
-}
-.learnWait {
-  color: #4d5a55;
 }
 .pathTabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px 8px 0;
-  background: #e5d8b5;
+  background: #fff8e5;
+  color: #174343;
+  border-bottom: 2px solid #b2864f;
+  padding: 0 2px;
 }
 #panel .pathTab {
   position: relative;
-  justify-content: flex-start;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
-  min-height: 46px;
-  padding: 3px 4px;
-  border-radius: 11px 11px 0 0;
-  background: #f8f1df;
-  color: #2f4744;
+  min-height: 48px;
+  padding: 0 2px;
+  line-height: 1.08;
   text-align: left;
-  line-height: 1.1;
 }
 #panel .pathTab[aria-pressed='true'] {
-  background: var(--path);
-  color: #fff;
+  background: #ffda75;
+}
+#panel .pathTab[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  width: 16px;
+  height: 9px;
+  background: #ffda75;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 3;
 }
 .pathTab img {
-  flex: none;
-  width: 27px;
-  height: 30px;
+  width: 33px;
+  height: 32px;
   object-fit: contain;
+  transform: scale(1.5);
 }
 .pathTab b,
 .pathTab small {
@@ -2557,62 +2542,93 @@ body.guidedTurn main #toast[hidden]{display:none}
 }
 .pathTab small {
   font-size: 12px;
-}
-.stepNumber {
-  position: absolute;
-  top: -7px;
-  left: -5px;
-  z-index: 2;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 4px;
-  border-radius: 10px;
-  background: #7b2f93;
-  color: #fff;
-  font: 750 13px/20px system-ui;
-  text-align: center;
-}
-.pathTab .stepNumber {
-  top: -11px;
-  right: -2px;
-  left: auto;
+  font-weight: 600;
 }
 #panAtlas {
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
+  scrollbar-color: #276066 #c3ece6;
   scrollbar-width: thin;
-}
-.path {
-  display: none;
-  position: relative;
-  padding: 12px 8px 10px;
-  background: var(--tint);
-}
-.path.current {
-  display: block;
+  background: #84d6d3;
 }
 .routes {
   display: grid;
   min-height: 100%;
+  color: #103e40;
+  --span: clamp(52px, 15cqw, 64px);
+}
+.path {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  padding: 13px 8px 8px;
+}
+.path,
+.routes.short {
+  background-color: #88d7d5;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='173' height='111'%3E%3Cg stroke='%23e3fbf4' stroke-width='1.8' stroke-linecap='round' opacity='.59' fill='none'%3E%3Cpath d='M21 34q4 3 8 0q4 3 8 0M112 79q3 2 6 0t6 0M87 12h9m4 0h2M6 88h7M44 101h3M139 42h6m5 0h3'/%3E%3C/g%3E%3Cpath d='M57 62h10m-5 4h12M133 103h11M147 23h5' stroke='%230e8087' stroke-opacity='.22' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 12% 8%, #cbf4df 0%, transparent 32%),
+    radial-gradient(ellipse at 92% 64%, #c1eedd 0%, transparent 43%),
+    linear-gradient(163deg, #80d8db, #57bcc4);
+}
+.path.current {
+  display: block;
 }
 .path h3 {
   display: none;
   align-items: baseline;
   justify-content: space-between;
-  margin: 0 0 9px;
-  color: var(--path);
+  margin: 0 0 6px;
+  color: #103e40;
   font-size: 18px;
 }
 .path h3 span {
   font-size: 13px;
   font-weight: 650;
 }
+.headland {
+  position: absolute;
+  pointer-events: none;
+  top: 9px;
+  left: -13px;
+  width: 23%;
+  height: 68px;
+}
+.headland + .headland {
+  left: auto;
+  right: -19px;
+  top: 15px;
+}
+.headland::before,
+.shoal::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  inset: 48% 2% 3%;
+  background: #b6efde;
+  border: 2px solid #e2f9e9;
+  box-shadow: 0 2px 6px #177e8e54;
+}
+.headland::before {
+  background: #f4dfa0;
+  inset: 38% -7% 3%;
+  border: 5px solid #bbefdf;
+}
+.headland img {
+  position: absolute;
+  width: 175%;
+  height: 175%;
+  object-fit: contain;
+  left: -37%;
+  top: -55%;
+}
 .pathCards {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 15px 8px;
+  gap: 15px 4px;
 }
 .pathLinks {
   position: absolute;
@@ -2623,137 +2639,219 @@ body.guidedTurn main #toast[hidden]{display:none}
 }
 .pathLinks path {
   fill: none;
-  stroke: #a99a78;
-  stroke-width: 2;
+  stroke: #266169;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1 5.5;
+}
+.pathLinks .wake {
+  stroke: #e0fff2;
+  stroke-width: 5;
+  stroke-dasharray: none;
 }
 .pathLinks .known {
-  stroke: var(--path);
+  stroke: #006157;
   stroke-width: 3;
+  stroke-dasharray: none;
 }
 .pathLinks .trail {
-  stroke: #7b2f93;
-  stroke-width: 3.5;
+  stroke: #753584;
+  stroke-width: 4;
+  stroke-dasharray: none;
 }
 #panel .island {
   position: relative;
   z-index: 1;
+  flex-direction: column;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 0;
   min-width: 0;
-  min-height: 58px;
-  padding: 3px 2px;
-  border: 1.5px solid #b9ab89;
-  border-radius: 12px;
-  background: #fff;
-  color: #1d3b3b;
-  text-align: left;
+  min-height: 64px;
+  padding: 0;
+  text-align: center;
   scroll-margin: 14px;
 }
 .islandArt {
   flex: none;
-  width: 34px;
-  text-align: center;
+  width: var(--span);
+  height: calc(var(--span) * 0.84);
+  position: relative;
 }
 .islandArt img {
-  display: block;
-  width: 34px;
-  height: 32px;
+  position: absolute;
   object-fit: contain;
-  transform: translateY(-4px) scale(1.5);
+  width: 157%;
+  height: 183%;
+  left: -29%;
+  top: -47%;
+  pointer-events: none;
+}
+.shoal {
+  position: absolute;
+  inset: 0;
+}
+.shoal img {
+  top: -18%;
+  width: 185%;
+  left: -42%;
+}
+.islandArt > img {
+  top: -54%;
+}
+[data-island='2'] .islandArt > img {
+  transform: scale(1.6);
+}
+[data-island='37'] .islandArt > img,
+[data-island='29'] .islandArt > img {
+  transform: scale(0.78);
+  top: -45%;
+}
+[data-island='0'] .islandArt > img,
+[data-island='24'] .islandArt > img {
+  transform: scale(0.9);
 }
 .fee {
+  position: absolute;
+  bottom: 1px;
+  left: 73%;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 1px;
-  color: #662a82;
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.1;
+  min-width: 22px;
+  min-height: 20px;
+  padding: 1px 4px;
+  border-radius: 10px;
+  background: #173e49;
+  color: #fff;
+  font: 750 13px/1.1 system-ui;
+  font-variant-numeric: tabular-nums;
 }
 .islandName {
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.12;
+  position: relative;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #e3fbf4;
+  color: #153b40;
+  font-size: 14px;
+  font-weight: 730;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 .islandName small {
   display: block;
-  margin-top: 2px;
-  color: #6d2d86;
+  margin-top: 1px;
+  color: #662a82;
   font-size: 12px;
   font-weight: 700;
 }
-#panel .island.learned {
-  border-color: var(--path);
-  background: var(--path);
+.island.learned .islandName,
+.island.learned .fee {
+  background: #075747;
   color: #fff;
 }
-.learned .fee {
+.island.available .islandName,
+.island.available .fee {
+  background: #ffdf85;
+  color: #482b12;
+}
+.island.excluded .islandArt {
+  filter: grayscale(0.9);
+}
+.island.locked:not(.selected) .islandArt > img {
+  filter: saturate(0.68);
+}
+.island.selected .shoal::before {
+  inset: 25% -19% -9%;
+  border: 3px solid #fff1b2;
+  background: #ffca52;
+  outline: 2px solid #825417;
+}
+.island.selected .islandName {
+  background: #ffda75;
+  color: #462d10;
+  outline: 2px solid #684510;
+}
+#panel .island:focus-visible,
+#panel .pathTab:focus-visible {
+  outline: 3px solid #822254;
+  outline-offset: 0;
+  border-radius: 9px;
+}
+.stepNumber {
+  position: absolute;
+  top: 1px;
+  right: calc(50% + 12px);
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: #713381;
   color: #fff;
+  font: 750 13px/21px system-ui;
+  text-align: center;
 }
-#panel .island.available {
-  border: 2.5px solid #d8931c;
-  box-shadow: 0 2px 0 #d8931c;
-}
-#panel .island.locked,
-#panel .island.excluded {
-  background: #f4f0e4;
-  color: #4d5a55;
-}
-.locked .islandArt img,
-.excluded .islandArt img {
-  filter: grayscale(0.85);
-  opacity: 0.6;
-}
-.locked .fee,
-.excluded .fee {
-  color: #5c625a;
-}
-#panel .island.selected {
-  outline: 3px solid #14302f;
-  outline-offset: 1px;
-}
-#panel .island:focus-visible {
-  outline: 4px solid #d54b1f;
-  outline-offset: 1px;
-}
-.routes:not(.short) .pathCards > button {
-  grid-column-end: span 2;
+.pathTab .stepNumber {
+  position: static;
+  min-width: 0;
+  padding-inline: 3px;
+  font-size: 12px;
+  margin-right: 2px;
 }
 .vows {
-  position: relative;
-  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.75fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   margin-top: 14px;
-  padding-top: 9px;
-  border-top: 1.5px dashed #b9ab89;
+  padding-top: 8px;
+  border-top: 2px dashed #276c70;
 }
 .vows b {
-  color: var(--path);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.15;
 }
 .vows b small {
   display: block;
-  color: #4d5a55;
-  font-size: 12px;
+  font-size: 13px;
 }
-/* Short modes have four discoveries in each path, so all of them fit. */
+.nextDiscoveries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+  column-gap: 8px;
+  margin-top: 6px;
+  border-top: 1px solid #cdbd92;
+}
+#panel .nextDiscoveries button {
+  font-size: 14px;
+  padding: 0 3px;
+  gap: 4px;
+  color: #145152;
+}
+#panel .nextDiscoveries img {
+  width: 26px;
+  height: 28px;
+  object-fit: contain;
+  transform: scale(1.5);
+}
 .routes.short {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  --span: clamp(43px, 13cqw, 70px);
 }
 .short .path {
   display: block;
-  padding: 9px 4px 10px;
+  padding: 8px 3px;
+  background-color: transparent;
+  background-image: none;
 }
 .short .path h3 {
   display: block;
-  margin-bottom: 7px;
-  font-size: 15px;
   text-align: center;
+  font-size: 15px;
+  margin-bottom: 12px;
 }
 .short .path h3 span {
   display: block;
@@ -2761,25 +2859,21 @@ body.guidedTurn main #toast[hidden]{display:none}
 }
 .short .pathCards {
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(95px, auto);
 }
-#panel .short .island {
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  padding: 3px 2px;
-  text-align: center;
-}
-.short .islandArt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: auto;
+@media (max-width: 760px) and (orientation: portrait) and (min-height: 681px) {
+  #panel[data-kind='tree'] #body {
+    grid-template-rows: minmax(0, 1fr) clamp(235px, 28dvh, 270px);
+  }
 }
 .short .islandName {
-  overflow-wrap: anywhere;
+  padding-inline: 3px;
+  font-size: 13px;
 }
-@container (min-width: 620px) {
+.short .fee {
+  left: 50%;
+}
+@container (min-width:620px) {
   .pathTabs {
     display: none;
   }
@@ -2789,34 +2883,70 @@ body.guidedTurn main #toast[hidden]{display:none}
   .path {
     display: block;
     padding: 12px 14px;
-    border: solid #dccb9f;
-    border-width: 0 1px 1px 0;
+    border: 1px solid #407c7e;
   }
   .path h3 {
     display: flex;
+    margin-bottom: 14px;
+  }
+  .headland {
+    top: 39px;
+  }
+
+  .headland + .headland {
+    top: 48px;
   }
   .atlasTools {
     padding-inline: 14px;
   }
 }
-@container (max-width: 345px) {
-  #panel .pathTab img {
-    display: none;
+@container (max-width:360px) {
+  .pathTab img {
+    width: 23px;
+    transform: scale(1.25);
   }
-  #panel .pathTab {
-    justify-content: center;
-    text-align: center;
+  .pathTab b {
+    font-size: 13px;
   }
-  .pathCards {
-    column-gap: 5px;
+  .islandName {
+    font-size: 13px;
+    padding-inline: 4px;
   }
-  .islandArt,
-  .islandArt img {
-    width: 29px;
+  .fee {
+    left: 61%;
   }
-  .routes:not(.short) .islandName {
-    font-size: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .selected .islandArt > img {
+    animation: landfall 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  @keyframes landfall {
+    from {
+      translate: 0 -5px;
+      scale: 0.87;
+    }
+    to {
+      translate: 0;
+      scale: 1;
+    }
+  }
+}
+
+@media (hover: hover) {
+  #panel .island:hover .islandName {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  #panel .readyList button:hover {
+    background: #ffe8aa;
+  }
+}
+#panel .atlasTools :focus-visible {
+  outline: 3px solid #ffda75;
+  outline-offset: -3px;
+}
+#panel .readyList button:focus-visible {
+  outline-color: #822254;
 }
 /* The symbols match the map. This is a key, never a second move mode. */
 #deck #card[data-orders] .actions:has(.moveKey) {
@@ -3605,16 +3735,18 @@ main #deck #card[data-orders]:has(.crewNeed) {
  <div class="seedRow"><label>Map seed<input id="seed" type="number" min="1" max="999999" value="${config.seed}"></label></div>
  <p class="caption">A seed is the map number. Use the same number and settings to play this coast again. Starts stay hidden until contact.</p></details></div></details>
  <details class="courseDetails"><summary><span>Load a coast</span><small>Use a saved map code</small></summary><label>Paste a starting code<input id="coastInput" maxlength="55"></label>${btn("import","Preview coast","wide")}<small id="issue"></small></details></div>
- <div class="launch">${btn("surprise",ic("compass",21)+" Surprise me","key")}${btn("start","Start match","gold")}</div>`);let mode=m;const party=(k,players)=>{const titles=k===0?["1 bot","2 bots","3 bots"]:k===1?["2 people","3 people","4 people"]:k===2?["2 players","3 players","4 players"]:["2 friends","3 friends","4 friends"],copies=k===0?["A focused first voyage","More pressure on the coast","A crowded coast"]:k===1?["A simple handoff","Three turns per round","Four turns per round"]:k===2?["A short match to follow","A busier match to follow","A full match to follow"]:["Private link after launch","Private links after launch","Private links after launch"];return titles.map((title,i)=>choice("party",i+2,title,copies[i],players===i+2)).join("")};const modes=selected=>[["solo","Play solo","Choose a people. Bots wait for your turn."],["pass","Share this device","Pass it between turns. The map stays covered."],["watch","Watch a match","See bot players explore without taking a side."],["room","Play online","Create private links for friends on their devices."]].slice(0,wifiLobby||config.options?.mode==="room"?4:3).map(([key,title,copy],i)=>choice("mode",i,title,copy,selected===i)).join("");const choose2=event=>{const button=event.target.closest("button[data-choice]");if(!button)return;if(button.dataset.choice==="mode"){const k=+button.dataset.value,players=+$("rivals").value+2;$("kind").value=k;$("humans").value=k===0?1:k===2?0:players;mode=k}else{const players=+button.dataset.value;$("rivals").value=players-2;const k=+$("kind").value;$("humans").value=k===0?1:k===2?0:players}update();button.focus({preventScroll:true})};$("modeChoices").addEventListener("click",choose2);$("partyChoices").addEventListener("click",choose2);const update=()=>{const h=$("humans"),players=+$("rivals").value+2,k=+$("kind").value;h.disabled=k!==1&&k!==3;for(const opt of h.options)opt.disabled=+opt.value<2||+opt.value>players;h.value=k===0?1:k===2?0:Math.max(2,Math.min(players,mode===1||mode===3?+h.value:2));mode=k;$("deadline").hidden=$("style").value!=="1";const c=inputs();if(!c)return;const[name,x,y,target,late]=S2.sizes[c.size],o2=c.options;titleFor(o2.style);coastSilhouette(c);$("humanMatch").hidden=k!==1&&k!==3;put("modeChoices",modes(k));put("partyChoices",party(k,players));const modeLine=["Choose a people, then bots wait until you end your turn.","Each person gets a private handoff on this device.","Watch the whole coast. No player belongs to you.","Friends join by private links after you create the room."][k];put("modeHint",modeLine);put("partyLabel",k===0?"How many rivals?":k===1?"Who takes turns?":k===2?"How many players?":"Who is invited?");put("partyHint",k===0?"One rival is the clearest first match.":k===1?"Everyone shares this screen.":k===2?"You can pause or leave at any time.":"Only invited friends can enter.");put("courseSummary",formatNames[o2.style]+" · "+S2.sizes[c.size][0]+" "+S2.lands[c.land].toLowerCase());$("worldCode").textContent="Map "+c.seed+" · "+preset(c);const scene=["Land troops or sail around the bay.","Hold a pass. Mine ore for Guards.","Launch a Cutter to reach new land.","Race for towns along the land routes.","Defend crossings or sail past them."][c.land];put("founders","<strong>"+S2.lands[c.land]+"</strong><small>"+scene+"</small>");put("homegift",(o2.shufflePeople?"Find your people at landfall.":benefit(c.cl,o2.style))+(o2.gift>0&&o2.gift<5?" "+G2.gifts[o2.gift][1]:""));const scenario={wake:"Crown a City and hold 3 lights for two dusks. Highest points after "+[16,19,22,26,30][c.size]+" rounds.",crown:target+" renown and a Sunstone or rival capital for 2 round ends. Highest renown wins at round "+late+" if no one qualifies.",season:"Highest renown at the deadline wins. Equal leaders draw.",dominion:"Protect your capital. Capture every rival capital to win. No time limit."};put("scenario",ic(o2.style==="dominion"?"guard":o2.style==="wake"?"star":"crown",23)+"<span>"+scenario[o2.style]+"</span>");const n=+h.value;put("seats",k===2?"Every player is a bot. Watch the whole map.":k===3?n+" people"+(players>n?" + "+(players-n)+(players-n===1?" bot":" bots"):"")+". One device per person online.":k===0?"You face "+(players-1)+(players===2?" bot.":" bots.")+" Explore to find them.":n+" people share this device"+(players>n?" with "+(players-n)+" bot"+(players-n===1?"":"s"):"")+". Pass behind a privacy screen.");$("body").querySelector("[data-op=start]").textContent=k===3?"Create room":k===2?"Watch match":"Start match"};$("body").oninput=()=>{if(panel.dataset.kind==="settings")update()};update()}function inputs(){const val=id=>+$(id).value,seed=val("seed"),limit=val("rounds"),cl=val("people"),style=Object.keys(formatNames)[val("style")];for(const id of["seed",...style==="season"?["rounds"]:[]]){const e=$(id);if(!e.value||!e.validity.valid)return}return{seed,size:val("size"),land:val("shape"),count:val("rivals")+2,cl:cl===4?0:cl,first:val("seat")===2?-1:val("seat"),options:{style,limit:style==="season"?limit:S2.sizes[val("size")][4],roam:!!val("roam"),rival:session.draft.options.rival??4,gift:val("gift"),mode:Object.keys(types)[val("kind")],shufflePeople:cl===4,...[1,3].includes(val("kind"))?{humans:val("humans")}:{}}}}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function cargo(t){const simulated={...session.game,towns:session.game.towns.map(o=>o===t?{...o,charter:1}:o)};const bonus=G2.ledger(simulated,t.p).out.filter(o=>o.town===t.at&&o.plus);return bonus.map(o=>"+"+o.plus+" "+names[o.stock]).join(" · ")}function charters(){const u=active(),t=u&&G2.port(session.game,u.at);if(!t||t.p!==session.player||!options().some(a=>a.k==="charter"))return;const pass=options().find(a=>a.k==="charter"&&a.v===2);show("charter","Upgrade this port",'<p class="harborLead">'+t.name+' · Choose once. Both add a crew slot and use this crew’s action. No resources needed.</p><div class="portPair">'+[1,2].map(n=>btn("portPick:"+n,pic(dockArt(t,n))+"<b>"+G2.harborNames[n]+"</b><small>"+(n===1?cargo(t)||"No bonus yet":pass?pass.landings.length+" landing "+(pass.landings.length===1?"site":"sites"):"No landing now")+"</small>","portFace",'aria-controls="portInfo" aria-pressed="false"')).join("")+'</div><div id="portInfo" aria-live="polite"></div>'+btn("close","Decide later","wide"));selectPort(cargo(t)||!pass?1:2)}function selectPort(k){if(panel.dataset.kind!=="charter"||!panel.open||![1,2].includes(k))return;const u=active(),t=u&&G2.port(session.game,u.at);if(!t||t.p!==session.player)return;for(const b of panel.querySelectorAll(".portFace"))b.setAttribute("aria-pressed",String(b.dataset.op==="portPick:"+k));const a=options().find(o=>o.k==="charter"&&o.v===k);const bonus=cargo(t);const detail=k===1?"<b>"+(bonus?bonus+" each round at current production":"No extra deliveries yet")+"</b><p>Gain one extra per resource type from working sites. Two farms still give only one extra Food. Blockades stop the bonus.</p>":"<b>Land and gather in one turn</b><p>Once a round, send a Cutter two tiles via water to an free resource tile. An enemy next to the landing blocks it.</p>"+(a?"<p>"+a.landings.map(i=>S2.biomes[session.world.map[i]]+" · "+bearingName(u.at,i)).join("<br>")+"</p>":'<p class="reason">Unavailable. You need a Cutter here with a valid two-step landing.</p>');$("portInfo").innerHTML=detail+(a&&canAct()?btn(orderKey(a),"Build "+G2.harborNames[k]+" · +1 crew slot","wide main"):"")}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function startGap(G4,c,tribes,humans){const s=G4.start(c.seed,c.size,c.land,tribes.length,tribes[0],c.first,{mode:"room",style:c.style,humans,tribes,limit:c.limit,roam:c.roam,gift:c.gift,rival:tribes[1],shufflePeople:false});const w=G4.W(s);let near=Infinity,pair=Infinity;for(let i=0;i<w.homes.length;i++)for(let j=0;j<i;j++){const d=w.dist(w.homes[i],w.homes[j]);near=Math.min(near,d);if(i<humans)pair=Math.min(pair,d)}return{seed:c.seed,near,pair:humans>1?pair:near}}async function spreadWorld(d){const input=$("cSeed"),msg=$("gapNote"),button=document.querySelector('[data-op="har:space"]');if(!d||!input||!msg||!button||button.disabled)return;if(!input.checkValidity()||!+input.value)return input.reportValidity();const roster=[...d.players,...d.bots];if(roster.length<2){msg.textContent="Add a player or bot first.";return}const val=id=>+$(id).value;const c={seed:val("cSeed"),size:val("cSize"),land:val("cTerrain"),roam:!!val("cStart"),style:Object.keys(formatNames)[val("cMode")],first:val("cFirst")===2?-1:val("cFirst"),gift:val("cGift")?5:0,limit:val("cLimit")};const first=startGap(G2,c,roster,d.players.length);let best=first;button.disabled=true;msg.textContent="Checking starting distances…";try{for(let n=1;n<=12;n++){await new Promise(requestAnimationFrame);if(!input.isConnected||!msg.textContent)return;const v2=startGap(G2,{...c,seed:(c.seed+7919*n-1)%999999+1},roster,d.players.length);if(v2.near<first.near||v2.pair<first.pair)continue;if(v2.near+v2.pair>best.near+best.pair)best=v2}input.value=String(best.seed);msg.textContent=(first===best?"Kept this map. ":"New map. ")+"Closest capitals "+first.near+" → "+best.near+" tiles."+(d.players.length>1&&d.bots.length?" Players "+first.pair+" → "+best.pair+".":"")+" For this lineup. No truce."}finally{button.disabled=false}}function openingSignal(){if(!session.room?.shared||planning||session.game.round!==1||over()||session.history.length||session.room.hinted)return;const storage=campaignKey+".startTip."+session.room.code+"."+session.player;session.room.hinted=true;try{if(localStorage.getItem(storage))return;localStorage.setItem(storage,"1")}catch{}const shortest=Math.min(...session.world.homes.flatMap((a,i)=>session.world.homes.slice(i+1).map(b=>session.world.dist(a,b))));toast(shortest<=9?"Close starts on this map. Scout before spreading out.":"Wider starts on this map. Scout as you build.",4350)}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function replyPace(G4,s,player){const late=s.style==="dominion"&&s.count>=3&&(s.round>=G4.fireAt(s)||s.sides.some((side,p)=>side.dead&&s.sides[player].met[p]));let quickMoves=0;let waited=false;return{show(n,playerTarget){return n<10||playerTarget&&quickMoves>=5},pauseAfter(a,n,routine){if(a.k==="hit"){if(n>=10)quickMoves-=5;return 360}if(late&&a.k==="go"&&routine){quickMoves++;return 40}return 205},waitForRival(){if(late&&waited)return false;waited=true;return true}}}init_define_DETAIL_HASHES();function raceBar(){if(G2.wake(session.game))return wakeGoal();if(session.game.style==="dominion"){const home2=G2.town(session.game,session.world.homes[session.player]),found=Object.values(session.game.sides[session.player].reports).some(t=>t.p===t.home&&t.home>=0&&t.p!==session.player&&!session.game.sides[t.p].dead);if(over())return'<span class="raceLine">Round '+session.game.round+' · Final map</span><span class="raceHint">'+(home2.p!==session.player?home2.name+" fell":session.game.winner<0?"Draw":folk(session.game.winner)[0]+" won")+"</span>";const hint=G2.siege(session.game,home2)?"Defend your capital":found?"Take rival capitals":!G2.chartered(session.game,session.player)?"Grow a Town · "+home2.grow+"/3":G2.oath(session.game,session.player)==null?G2.choices(session.game,session.player).some(a2=>a2.v>=16&&a2.v<=19&&G2.afford(session.game,a2))?"Choose a Town bonus":"View Town bonuses":session.game.count===2?"Find the rival capital":"Find rival capitals";return'<span class="raceLine">Round '+session.game.round+" · Capital wall "+home2.wall+'</span><span class="raceHint">'+hint+"</span>"}const a=G2.tally(session.game,session.player),p=liveRival(),r=p!=null?G2.tally(session.game,p):null;if(session.game.style!=="crown"){return'<span class="raceLine">Round '+session.game.round+"/"+session.game.limit+" · "+a.total+' renown</span><span class="raceHint">'+(r?"Rival "+r.total+" · Scores":"Most renown wins")+"</span>"}const hot=r&&r.eligible&&r.held,done=over();const icon=a.capitals?"flag":"stone",n=a.capitals||a.rocks;const showMe=a.held||a.eligible,showR=r&&(r.held||r.eligible);const msg=done?gameTitle():hot?"Rival hold 1/2":showMe?holdTitle(a):showR?"Rival "+(r.held?"at risk":"eligible"):holdTitle(a);return'<span class="raceLine"><small>Turn '+session.game.round+"</small><b>"+ic("crown",17)+a.total+"/"+session.world.goal+"</b><b>"+ic(icon,16)+n+"</b>"+progress(a)+(r?'<span class="bar"></span><b style="color:'+folk(p)[3]+'">'+ic("guard",16)+r.total+"</b>"+progress(r):"")+"</span>"+(msg?'<span class="raceHint '+(hot?"hot":"")+'">'+msg+"</span>":"")}function threatText(){if(G2.wake(session.game))return hotSide()!=null?"Rival held once. Occupy a light before dusk.":"A rival can begin a hold this dusk.";const p=liveRival();if(p==null)return"Check the crown before ending.";const r=G2.tally(session.game,p);return folk(p)[0]+(r.held&&r.eligible?" held 1/2. Break their claim this round.":" can start a hold this round.")}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function humanIncome(){const gains=material(session.game.sides[session.player].paid);return gains?"Turn income · "+gains:""}function incomeToast(){const h=session.game.sides[session.player];if(session.game.round>1){v.arrival=performance.now();const losses=session.game.volleys.filter(a=>a[2]===session.world.homes[session.player]).reduce((n,a)=>n+a[3],0);if(losses){toast("Sunstone fire · −"+losses+" capital wall",2300);Sound.play("siege");return}const hits=session.game.volleys.filter(a=>a[1]===session.player).reduce((n,a)=>n+a[3],0);if(hits){toast("Sunstone fire · −"+hits+" rival wall",2200);Sound.play("siege");return}const blocked=session.game.volleys.find(a=>a[1]===session.player&&a[3]===0);if(blocked){toast("Move within 3 tiles of "+G2.town(session.game,blocked[2]).name+" to finish the siege",3200);return}}if(session.signal?.alarm){toast(session.signal.desc+" · tap Posts",2800);return}if(G2.vacancies(h)){toast(G2.vacancies(h)+" replacements available · open Towns",2600);return}if(session.signal?.kind==="sword"){toast(session.signal.desc+" · tap "+session.signal.name+" to find it",2300);return}if(session.game.round>1&&h.paid.some(Boolean))toast("Received "+h.paid.map((n,i)=>n?"+"+n+" "+names[i]:null).filter(Boolean).join(" · "),2300)}var import_captain2=__toESM(require_captain(),1);var finish3;function bindSetupPassPlay(ports){;({finish:finish3}=ports)}function veil(){stopStage();v.busy=false;v.aim=v.target=v.fx=v.motion=null;session.notes=[];session.history=[];document.body.classList.add("covered");while(session.game.turn>=session.game.humans&&!over()){if(session.game.sides.slice(0,session.game.humans).every(h=>h.dead)){session.game.mode="watch";session.player=session.game.turn;document.body.classList.remove("covered");close();sync();save();stage();return}for(const a of import_captain2.default.plan(session.game)){if(!G2.execute(session.game,a))throw Error("Invalid bot order "+a.k);if(over())break}G2.end(session.game)}if(over()){document.body.classList.remove("covered");finish3();return}session.player=session.game.turn;document.body.classList.add("covered");v.sel=session.world.spawns[session.player];v.mode="unit";choose();home();sync();save();show("veil","Pass the device",`<div class="handoff">${pic("fleet"+G2.clan(session.game,session.player)*4)}<h2>${folk(session.player)[0]}</h2><p>Player ${session.player+1} · Round ${session.game.round}</p></div>`+btn("reveal","Begin turn","wide main"))}function reveal(){close();document.body.classList.remove("covered");choose();sync();center(v.sel,true);save();incomeToast()}var import_captain3=__toESM(require_captain(),1);var submitTurn2;function bindRuntimeTurns(ports){;({submitTurn:submitTurn2}=ports)}function finish4(){v.busy=false;v.aim=v.fx=v.motion=null;v.mode="land";v.target=null;session.history=[];close();sync();save();Sound.play(session.game.winner===session.player?"win":"loss");score()}async function reply(){const sightings=()=>{const vis=G2.sight(session.game,session.player);return session.game.units.filter(e=>vis.has(e.at)&&e.p!==session.player)};const known=new Set(sightings().map(e=>e.id));v.busy=true;session.skip=session.swift;const pace=replyPace(G2,session.game,session.player);const homeCam={...v.cam};let n=0,damage=0,loss=0;v.mode="land";while(session.game.turn!==session.player&&!over()){const p=session.game.turn;sync();for(const a of import_captain3.default.plan(session.game)){const view=G2.sight(session.game,session.player),visible=view.has(a.j),from=view.has(a.i),hit=a.k==="hit";let[label2,tone]=effect(a);if(hit&&!from)label2="Under fire · −"+a.hit;const playerTarget=hit&&(G2.unit(session.game,a.j)?.p===session.player||G2.town(session.game,a.j)?.p===session.player);const show2=visible&&!session.skip&&!v.still&&pace.show(n,playerTarget);const seenMove=show2&&from&&(!a.path||a.path.every(i=>view.has(i)));const routine=seenMove&&a.k==="go"&&known.has(G2.unit(session.game,a.i)?.id)&&!a.land&&!a.board&&!a.rescue&&!a.pilot&&!a.road&&!a.guided&&!(a.special>=0)&&![5,6,8].includes(session.world.map[a.j])&&!G2.town(session.game,a.j);if(show2){center(a.j);if(seenMove)await motion(a)}const litBefore=G2.wake(session.game)?G2.working(session.game,session.player).length:0;if(!G2.execute(session.game,a))throw Error("Invalid rival order "+a.k);if(litBefore&&G2.working(session.game,session.player).length<litBefore){const here=G2.lamp(session.game,a.j);add((here&&beKnown(here)?here.name:"A light")+" cut · "+litBefore+" → "+G2.working(session.game,session.player).length+" lights")}if(visible&&(knownSide(p)||playerTarget)){add((knownSide(p)?folk(p)[0]:"Beyond sight")+" · "+label2);if(playerTarget){damage+=a.hit;if(a.kill)loss++}if(show2&&!session.skip){v.fx={i:a.j,label:label2,start:performance.now(),water:tone==="water",power:["fly","light","evolve","project"].includes(a.k)||a.splash?.length,targets:a.splash?.filter(i=>view.has(i)),hit,impact:strikeFx(a,from)};Sound.play(tone);sync();await pause(pace.pauseAfter(a,n,routine))}n++}if(over())break}if(!v.still&&!session.skip&&n===0&&pace.waitForRival())await pause(270);G2.end(session.game)}v.busy=false;v.fx=null;session.skip=false;v.cam=homeCam;if(over()){finish4();return}choose();sync();center(v.sel);save();const danger=session.game.sides.some((z,p)=>p!==session.player&&(knownSide(p)||G2.wake(session.game)&&session.game.pending.includes(p))&&G2.claim(session.game,p));const msg=danger?threatText():session.game.pending.includes(session.player)?G2.claim(session.game,session.player)?"Held once · defend this round":"Hold broken · reclaim before dusk":damage?"You took "+damage+" damage"+(loss?" · "+loss+" lost":""):"";const recovery=G2.vacancies(session.game.sides[session.player])?G2.vacancies(session.game.sides[session.player])+" replacements · open Towns":"";const count=sightings().filter(e=>!known.has(e.id)).length;const arrival2=count?count+(count===1?" rival crew":" rival crews")+" newly in sight":"";const recap=[msg,arrival2,recovery,humanIncome()].filter(Boolean).join(" · ");if(recap){add(recap);save()}if((msg||arrival2||recovery)&&!publicShots().length&&!session.signal?.alarm)toast([msg,arrival2,recovery].filter(Boolean).join(" · "),arrival2?3800:recovery?3400:danger?3e3:2e3);else incomeToast();Sound.play("turn")}function end(){if(!canAct())return;clearLesson2();close();cancel();if(session.room){submitTurn2();return}session.history=[];session.notes=session.notes.slice(-90);v.fx=null;$("toast").hidden=true;G2.end(session.game);if(over()){finish4();return}if(session.game.mode==="pass"){veil();return}save();reply()}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function response(t,r){const h=session.game.sides[session.player],unit=army().find(u=>u.patrol!=null),call=G2.watch(session.game,t,r);if(unit?.patrol===t.at)return btn("select:"+unit.at,unit.done?"Watch has acted":"Select town watch","wide main");if(!call&&G2.city(session.game,t).some(a=>a.reliefGuard))return btn("cities","View gate defence","wide main");if(!call)return'<p class="caption">'+(h.watchUsed?"One watch per turn.":G2.siege(session.game,t)?"Under siege. Clear the town first.":t.used?"Town already used.":t.watchRound===session.game.round-1?"Watch rests this turn.":"No free ground by town.")+"</p>";const targets=r.foes.length?r.foes:r.missed,steps=Math.min(...targets.map(k=>session.world.dist(call.j,k)));const caution=steps>3?"The nearest report is too far for a strike this turn.":steps>1?"Terrain and crews may block the approach.":"In range of the report.";return'<p class="caption">'+caution+"</p>"+(G2.afford(session.game,call)?btn("sendWatch:"+t.at,"Call watch · 2 Food + 1 Log","wide main"):'<p class="caption">Watch costs 2 Food and 1 Log. '+missingTip(call)+"</p>")}function defences(i){if(!canAct())return;const vis=G2.sight(session.game,session.player),towns=G2.mine(session.game,session.player).sort((a,b)=>Number(b.at===i)-Number(a.at===i));const rows=towns.map(t=>{const report=G2.alarm(session.game,t,vis);if(!report)return"";const{missed,foes}=report;const list=report.posts.filter(k=>missed.includes(k)||foes.some(j=>session.world.dist(j,k)<=1));const sites=list.map(k=>{const asset=session.game.works[k],type=k===t.port?"Port":asset?.project!=null?G2.projects[asset.project][0]:G2.industries[session.world.map[k]][asset.level-1];const status=missed.includes(k)?"Missed delivery":"Threat nearby";return btn("dock:"+k,ic(k===t.port?"anchor":"foot",20)+"<strong>"+type+'<small class="sub">'+status+" · "+session.world.dist(k,t.at)+(session.world.dist(k,t.at)===1?" tile":" tiles")+" from town</small></strong>"+ic("center",20),"row")}).join("");return"<h3>"+t.name+"</h3>"+sites+"<p>"+(foes.length?foes.map(k=>G2.title(session.game,G2.unit(session.game,k))+" · "+G2.unit(session.game,k).hp+" HP").join(" · ")+" in sight.":"No raider in sight. A missed payment tells you where to look.")+"</p>"+response(t,report)+btn("town:"+t.at,"Go to "+t.name,"wide")}).join("");show("posts","Protect your posts",'<p class="caption">Spend this town’s training turn. Move up to two land tiles and strike once near a post. The watch leaves at turn end.</p>'+(rows||"<p>No missed deliveries or visible threats at your posts.</p>")+"<details><summary>When to call the watch</summary><p>Use one watch per turn, even at full beds. This town rests from watch duty next turn. A siege stops the call. A strong raider may need regular troops. Distant posts and ships can be out of reach. Lost income stays lost.</p></details>")}function watchInfo(){show("watch","Town watch","<p>Move up to two steps on land. Finish on or beside a local post. Strike one visible enemy on or beside a post. The watch cannot take towns, board ships or work tiles.</p><p>At turn end the volunteers go home. They use no bed or recruit. You can train here next turn, but the watch must rest.</p>"+btn("close","Back to the map","wide main"))}function unitInfo2(){if(active()?.patrol!=null)return watchInfo();const u=active();if(!u||u.p!==session.player)return;const k=G2.kind(session.game,u),cl=G2.clan(session.game,u.p),ev=G2.evolved(session.game,u),v0=G2.variant(session.game,u);const role=["Riders hit Bows and Throwers for 2 extra damage. Trails lets them ride 3 steps and pass through groves.",guardText()+" Passes raises movement to 2.","Bows deal 2 extra against Guards. Peaks can block a shot. Rangers extend range to 3 from rest. Night hunt keeps that range after a step.","Land to return to your role on foot. Ships can soften a wall but a melee crew must capture it.","Gather 1 extra resource on land. Caravans raises movement to 2. A Steward can settle but cannot take a final wall.",...rolesHelp][k];if(looking())return waitingUnit(u,k,ev,role,v0);const about=(canAct()&&Tactics2.canHelp(u,v.opts)?btn("healing","Plan healing","wide"):"")+btn("guild:"+k,ev?"View "+G2.title(session.game,u):"Compare evolutions","wide main")+(session.world.map[u.at]===5&&!G2.port(session.game,u.at)&&!u.boat&&!G2.lamp(session.game,u.at)&&!session.game.works[u.at]?btn("portHelp:"+u.at,"How to build a port","wide"):"")+btn("ground","Terrain & work","wide");show("unit",G2.title(session.game,u)+(k===0?" · "+regionalMount[cl]:""),crewLead(u,true)+"<p>A gold mark means a job waits there. A green foot leaves one action. A number means move only. To attack, tap a target in range, then Strike. A close defender can hit back.</p><p>"+(ev?"<strong>Base role</strong> · ":"")+role+"</p>"+(ev?"<p><strong>"+G2.title(session.game,u)+"</strong> · "+evolutionText(v0)+"</p>"+calling(v0)+drillBenefit(u,v0)+playTip(v0,true):"")+(u.rank<2&&u.xp>=2?btn("rank","Choose a promotion","wide gold"):"")+about+'<p class="caption">Fight troops for experience. Skip movement and actions to rest.</p>'+btn("work","Tile actions & requirements","wide"))}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function atlasKeys(pan,home2,reveal2){const center2=el=>{const{x,y,width,height}=el.getBoundingClientRect();return[x+width/2,y+height/2,height/2]};const rowOf=el=>Array.from(new Set(Array.from(el.closest(".path").querySelectorAll("[data-island]"),n=>n.offsetTop))).sort((a,b)=>a-b).indexOf(el.offsetTop);pan.onkeydown=e=>{const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(e.key==="Home"){e.preventDefault();home2();return}const d=keys[e.key],current=e.target.closest("[data-island]");if(!d||!current)return;e.preventDefault();const[a,b,half]=center2(current);let next2,dist=Infinity;for(const node of pan.querySelectorAll("[data-island]")){if(node===current||!node.offsetParent)continue;const[x,y]=center2(node);const along=d[0]*(x-a)+d[1]*(y-b),cross=Math.abs(d[0]*(y-b)-d[1]*(x-a));if(along<=1||d[0]&&cross>half)continue;if(along+.5*cross<dist){next2=node;dist=along+.5*cross}}if(!next2&&d[0]){const row=rowOf(current),beside=current.closest(".path")[d[0]>0?"nextElementSibling":"previousElementSibling"];if(beside){reveal2(beside);const cards=Array.from(beside.querySelectorAll("[data-island]")),same=cards.filter(n=>rowOf(n)===row);next2=d[0]>0?same[0]??cards.at(-1):same.at(-1)??cards.at(-1)}}if(next2){next2.focus({preventScroll:true});next2.scrollIntoView({block:"nearest",inline:"nearest"})}}}function fullAtlas(pan,{graph,selected,art:art2,earned,price:price2,ready:ready2,plan,open:open2,offset}){const wide=graph.ids.length>16;const parents=graph.parents(selected),next2=graph.children(selected);const trail=graph.trail(selected),onPath=new Set(trail.all),steps=trail.remaining.length>1?trail.remaining:[];const title=k=>G2.tech[k][0];const lane=k=>subject(graph,k);const picture=k=>`<img alt="" draggable="false" src="${Plates[art2[k]||art2[lane(k)]||"trades4"]}">`;const renderNode=k=>{const known=earned(k),closed=graph.blocked(k),open3=!known&&!closed&&!graph.pending(k)&&graph.parents(k).every(earned);const state=known?"Learned":closed?"Closed":graph.pending(k)?"Town needed":ready2(k)?"Available":open3?"Cost":"Locked";const cost2=known||closed?"":price2(k);const elsewhere=closed||known?[]:graph.parents(k).filter(a=>!earned(a)&&lane(a)!==lane(k));const words=title(k)+" · "+(purpose[k]||G2.tech[k][3])+" · "+state+(cost2?" · "+cost2+" Insight":"")+(elsewhere.length?" · Also needs "+elsewhere.map(title).join(" and "):"");const[row,column]=seats[k]||[];return btn("node:"+k,`<span class="islandArt">${picture(k)}<span class="fee">${known?ic("check",15):closed?ic("lock",15):ic(open3?"idea":"lock",13)+cost2}</span></span>
+ <div class="launch">${btn("surprise",ic("compass",21)+" Surprise me","key")}${btn("start","Start match","gold")}</div>`);let mode=m;const party=(k,players)=>{const titles=k===0?["1 bot","2 bots","3 bots"]:k===1?["2 people","3 people","4 people"]:k===2?["2 players","3 players","4 players"]:["2 friends","3 friends","4 friends"],copies=k===0?["A focused first voyage","More pressure on the coast","A crowded coast"]:k===1?["A simple handoff","Three turns per round","Four turns per round"]:k===2?["A short match to follow","A busier match to follow","A full match to follow"]:["Private link after launch","Private links after launch","Private links after launch"];return titles.map((title,i)=>choice("party",i+2,title,copies[i],players===i+2)).join("")};const modes=selected=>[["solo","Play solo","Choose a people. Bots wait for your turn."],["pass","Share this device","Pass it between turns. The map stays covered."],["watch","Watch a match","See bot players explore without taking a side."],["room","Play online","Create private links for friends on their devices."]].slice(0,wifiLobby||config.options?.mode==="room"?4:3).map(([key,title,copy],i)=>choice("mode",i,title,copy,selected===i)).join("");const choose2=event=>{const button=event.target.closest("button[data-choice]");if(!button)return;if(button.dataset.choice==="mode"){const k=+button.dataset.value,players=+$("rivals").value+2;$("kind").value=k;$("humans").value=k===0?1:k===2?0:players;mode=k}else{const players=+button.dataset.value;$("rivals").value=players-2;const k=+$("kind").value;$("humans").value=k===0?1:k===2?0:players}update();button.focus({preventScroll:true})};$("modeChoices").addEventListener("click",choose2);$("partyChoices").addEventListener("click",choose2);const update=()=>{const h=$("humans"),players=+$("rivals").value+2,k=+$("kind").value;h.disabled=k!==1&&k!==3;for(const opt of h.options)opt.disabled=+opt.value<2||+opt.value>players;h.value=k===0?1:k===2?0:Math.max(2,Math.min(players,mode===1||mode===3?+h.value:2));mode=k;$("deadline").hidden=$("style").value!=="1";const c=inputs();if(!c)return;const[name,x,y,target,late]=S2.sizes[c.size],o2=c.options;titleFor(o2.style);coastSilhouette(c);$("humanMatch").hidden=k!==1&&k!==3;put("modeChoices",modes(k));put("partyChoices",party(k,players));const modeLine=["Choose a people, then bots wait until you end your turn.","Each person gets a private handoff on this device.","Watch the whole coast. No player belongs to you.","Friends join by private links after you create the room."][k];put("modeHint",modeLine);put("partyLabel",k===0?"How many rivals?":k===1?"Who takes turns?":k===2?"How many players?":"Who is invited?");put("partyHint",k===0?"One rival is the clearest first match.":k===1?"Everyone shares this screen.":k===2?"You can pause or leave at any time.":"Only invited friends can enter.");put("courseSummary",formatNames[o2.style]+" · "+S2.sizes[c.size][0]+" "+S2.lands[c.land].toLowerCase());$("worldCode").textContent="Map "+c.seed+" · "+preset(c);const scene=["Land troops or sail around the bay.","Hold a pass. Mine ore for Guards.","Launch a Cutter to reach new land.","Race for towns along the land routes.","Defend crossings or sail past them."][c.land];put("founders","<strong>"+S2.lands[c.land]+"</strong><small>"+scene+"</small>");put("homegift",(o2.shufflePeople?"Find your people at landfall.":benefit(c.cl,o2.style))+(o2.gift>0&&o2.gift<5?" "+G2.gifts[o2.gift][1]:""));const scenario={wake:"Crown a City and hold 3 lights for two dusks. Highest points after "+[16,19,22,26,30][c.size]+" rounds.",crown:target+" renown and a Sunstone or rival capital for 2 round ends. Highest renown wins at round "+late+" if no one qualifies.",season:"Highest renown at the deadline wins. Equal leaders draw.",dominion:"Protect your capital. Capture every rival capital to win. No time limit."};put("scenario",ic(o2.style==="dominion"?"guard":o2.style==="wake"?"star":"crown",23)+"<span>"+scenario[o2.style]+"</span>");const n=+h.value;put("seats",k===2?"Every player is a bot. Watch the whole map.":k===3?n+" people"+(players>n?" + "+(players-n)+(players-n===1?" bot":" bots"):"")+". One device per person online.":k===0?"You face "+(players-1)+(players===2?" bot.":" bots.")+" Explore to find them.":n+" people share this device"+(players>n?" with "+(players-n)+" bot"+(players-n===1?"":"s"):"")+". Pass behind a privacy screen.");$("body").querySelector("[data-op=start]").textContent=k===3?"Create room":k===2?"Watch match":"Start match"};$("body").oninput=()=>{if(panel.dataset.kind==="settings")update()};update()}function inputs(){const val=id=>+$(id).value,seed=val("seed"),limit=val("rounds"),cl=val("people"),style=Object.keys(formatNames)[val("style")];for(const id of["seed",...style==="season"?["rounds"]:[]]){const e=$(id);if(!e.value||!e.validity.valid)return}return{seed,size:val("size"),land:val("shape"),count:val("rivals")+2,cl:cl===4?0:cl,first:val("seat")===2?-1:val("seat"),options:{style,limit:style==="season"?limit:S2.sizes[val("size")][4],roam:!!val("roam"),rival:session.draft.options.rival??4,gift:val("gift"),mode:Object.keys(types)[val("kind")],shufflePeople:cl===4,...[1,3].includes(val("kind"))?{humans:val("humans")}:{}}}}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function cargo(t){const simulated={...session.game,towns:session.game.towns.map(o=>o===t?{...o,charter:1}:o)};const bonus=G2.ledger(simulated,t.p).out.filter(o=>o.town===t.at&&o.plus);return bonus.map(o=>"+"+o.plus+" "+names[o.stock]).join(" · ")}function charters(){const u=active(),t=u&&G2.port(session.game,u.at);if(!t||t.p!==session.player||!options().some(a=>a.k==="charter"))return;const pass=options().find(a=>a.k==="charter"&&a.v===2);show("charter","Upgrade this port",'<p class="harborLead">'+t.name+' · Choose once. Both add a crew slot and use this crew’s action. No resources needed.</p><div class="portPair">'+[1,2].map(n=>btn("portPick:"+n,pic(dockArt(t,n))+"<b>"+G2.harborNames[n]+"</b><small>"+(n===1?cargo(t)||"No bonus yet":pass?pass.landings.length+" landing "+(pass.landings.length===1?"site":"sites"):"No landing now")+"</small>","portFace",'aria-controls="portInfo" aria-pressed="false"')).join("")+'</div><div id="portInfo" aria-live="polite"></div>'+btn("close","Decide later","wide"));selectPort(cargo(t)||!pass?1:2)}function selectPort(k){if(panel.dataset.kind!=="charter"||!panel.open||![1,2].includes(k))return;const u=active(),t=u&&G2.port(session.game,u.at);if(!t||t.p!==session.player)return;for(const b of panel.querySelectorAll(".portFace"))b.setAttribute("aria-pressed",String(b.dataset.op==="portPick:"+k));const a=options().find(o=>o.k==="charter"&&o.v===k);const bonus=cargo(t);const detail=k===1?"<b>"+(bonus?bonus+" each round at current production":"No extra deliveries yet")+"</b><p>Gain one extra per resource type from working sites. Two farms still give only one extra Food. Blockades stop the bonus.</p>":"<b>Land and gather in one turn</b><p>Once a round, send a Cutter two tiles via water to an free resource tile. An enemy next to the landing blocks it.</p>"+(a?"<p>"+a.landings.map(i=>S2.biomes[session.world.map[i]]+" · "+bearingName(u.at,i)).join("<br>")+"</p>":'<p class="reason">Unavailable. You need a Cutter here with a valid two-step landing.</p>');$("portInfo").innerHTML=detail+(a&&canAct()?btn(orderKey(a),"Build "+G2.harborNames[k]+" · +1 crew slot","wide main"):"")}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function startGap(G4,c,tribes,humans){const s=G4.start(c.seed,c.size,c.land,tribes.length,tribes[0],c.first,{mode:"room",style:c.style,humans,tribes,limit:c.limit,roam:c.roam,gift:c.gift,rival:tribes[1],shufflePeople:false});const w=G4.W(s);let near=Infinity,pair=Infinity;for(let i=0;i<w.homes.length;i++)for(let j=0;j<i;j++){const d=w.dist(w.homes[i],w.homes[j]);near=Math.min(near,d);if(i<humans)pair=Math.min(pair,d)}return{seed:c.seed,near,pair:humans>1?pair:near}}async function spreadWorld(d){const input=$("cSeed"),msg=$("gapNote"),button=document.querySelector('[data-op="har:space"]');if(!d||!input||!msg||!button||button.disabled)return;if(!input.checkValidity()||!+input.value)return input.reportValidity();const roster=[...d.players,...d.bots];if(roster.length<2){msg.textContent="Add a player or bot first.";return}const val=id=>+$(id).value;const c={seed:val("cSeed"),size:val("cSize"),land:val("cTerrain"),roam:!!val("cStart"),style:Object.keys(formatNames)[val("cMode")],first:val("cFirst")===2?-1:val("cFirst"),gift:val("cGift")?5:0,limit:val("cLimit")};const first=startGap(G2,c,roster,d.players.length);let best=first;button.disabled=true;msg.textContent="Checking starting distances…";try{for(let n=1;n<=12;n++){await new Promise(requestAnimationFrame);if(!input.isConnected||!msg.textContent)return;const v2=startGap(G2,{...c,seed:(c.seed+7919*n-1)%999999+1},roster,d.players.length);if(v2.near<first.near||v2.pair<first.pair)continue;if(v2.near+v2.pair>best.near+best.pair)best=v2}input.value=String(best.seed);msg.textContent=(first===best?"Kept this map. ":"New map. ")+"Closest capitals "+first.near+" → "+best.near+" tiles."+(d.players.length>1&&d.bots.length?" Players "+first.pair+" → "+best.pair+".":"")+" For this lineup. No truce."}finally{button.disabled=false}}function openingSignal(){if(!session.room?.shared||planning||session.game.round!==1||over()||session.history.length||session.room.hinted)return;const storage=campaignKey+".startTip."+session.room.code+"."+session.player;session.room.hinted=true;try{if(localStorage.getItem(storage))return;localStorage.setItem(storage,"1")}catch{}const shortest=Math.min(...session.world.homes.flatMap((a,i)=>session.world.homes.slice(i+1).map(b=>session.world.dist(a,b))));toast(shortest<=9?"Close starts on this map. Scout before spreading out.":"Wider starts on this map. Scout as you build.",4350)}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function replyPace(G4,s,player){const late=s.style==="dominion"&&s.count>=3&&(s.round>=G4.fireAt(s)||s.sides.some((side,p)=>side.dead&&s.sides[player].met[p]));let quickMoves=0;let waited=false;return{show(n,playerTarget){return n<10||playerTarget&&quickMoves>=5},pauseAfter(a,n,routine){if(a.k==="hit"){if(n>=10)quickMoves-=5;return 360}if(late&&a.k==="go"&&routine){quickMoves++;return 40}return 205},waitForRival(){if(late&&waited)return false;waited=true;return true}}}init_define_DETAIL_HASHES();function raceBar(){if(G2.wake(session.game))return wakeGoal();if(session.game.style==="dominion"){const home2=G2.town(session.game,session.world.homes[session.player]),found=Object.values(session.game.sides[session.player].reports).some(t=>t.p===t.home&&t.home>=0&&t.p!==session.player&&!session.game.sides[t.p].dead);if(over())return'<span class="raceLine">Round '+session.game.round+' · Final map</span><span class="raceHint">'+(home2.p!==session.player?home2.name+" fell":session.game.winner<0?"Draw":folk(session.game.winner)[0]+" won")+"</span>";const hint=G2.siege(session.game,home2)?"Defend your capital":found?"Take rival capitals":!G2.chartered(session.game,session.player)?"Grow a Town · "+home2.grow+"/3":G2.oath(session.game,session.player)==null?G2.choices(session.game,session.player).some(a2=>a2.v>=16&&a2.v<=19&&G2.afford(session.game,a2))?"Choose a Town bonus":"View Town bonuses":session.game.count===2?"Find the rival capital":"Find rival capitals";return'<span class="raceLine">Round '+session.game.round+" · Capital wall "+home2.wall+'</span><span class="raceHint">'+hint+"</span>"}const a=G2.tally(session.game,session.player),p=liveRival(),r=p!=null?G2.tally(session.game,p):null;if(session.game.style!=="crown"){return'<span class="raceLine">Round '+session.game.round+"/"+session.game.limit+" · "+a.total+' renown</span><span class="raceHint">'+(r?"Rival "+r.total+" · Scores":"Most renown wins")+"</span>"}const hot=r&&r.eligible&&r.held,done=over();const icon=a.capitals?"flag":"stone",n=a.capitals||a.rocks;const showMe=a.held||a.eligible,showR=r&&(r.held||r.eligible);const msg=done?gameTitle():hot?"Rival hold 1/2":showMe?holdTitle(a):showR?"Rival "+(r.held?"at risk":"eligible"):holdTitle(a);return'<span class="raceLine"><small>Turn '+session.game.round+"</small><b>"+ic("crown",17)+a.total+"/"+session.world.goal+"</b><b>"+ic(icon,16)+n+"</b>"+progress(a)+(r?'<span class="bar"></span><b style="color:'+folk(p)[3]+'">'+ic("guard",16)+r.total+"</b>"+progress(r):"")+"</span>"+(msg?'<span class="raceHint '+(hot?"hot":"")+'">'+msg+"</span>":"")}function threatText(){if(G2.wake(session.game))return hotSide()!=null?"Rival held once. Occupy a light before dusk.":"A rival can begin a hold this dusk.";const p=liveRival();if(p==null)return"Check the crown before ending.";const r=G2.tally(session.game,p);return folk(p)[0]+(r.held&&r.eligible?" held 1/2. Break their claim this round.":" can start a hold this round.")}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function humanIncome(){const gains=material(session.game.sides[session.player].paid);return gains?"Turn income · "+gains:""}function incomeToast(){const h=session.game.sides[session.player];if(session.game.round>1){v.arrival=performance.now();const losses=session.game.volleys.filter(a=>a[2]===session.world.homes[session.player]).reduce((n,a)=>n+a[3],0);if(losses){toast("Sunstone fire · −"+losses+" capital wall",2300);Sound.play("siege");return}const hits=session.game.volleys.filter(a=>a[1]===session.player).reduce((n,a)=>n+a[3],0);if(hits){toast("Sunstone fire · −"+hits+" rival wall",2200);Sound.play("siege");return}const blocked=session.game.volleys.find(a=>a[1]===session.player&&a[3]===0);if(blocked){toast("Move within 3 tiles of "+G2.town(session.game,blocked[2]).name+" to finish the siege",3200);return}}if(session.signal?.alarm){toast(session.signal.desc+" · tap Posts",2800);return}if(G2.vacancies(h)){toast(G2.vacancies(h)+" replacements available · open Towns",2600);return}if(session.signal?.kind==="sword"){toast(session.signal.desc+" · tap "+session.signal.name+" to find it",2300);return}if(session.game.round>1&&h.paid.some(Boolean))toast("Received "+h.paid.map((n,i)=>n?"+"+n+" "+names[i]:null).filter(Boolean).join(" · "),2300)}var import_captain2=__toESM(require_captain(),1);var finish3;function bindSetupPassPlay(ports){;({finish:finish3}=ports)}function veil(){stopStage();v.busy=false;v.aim=v.target=v.fx=v.motion=null;session.notes=[];session.history=[];document.body.classList.add("covered");while(session.game.turn>=session.game.humans&&!over()){if(session.game.sides.slice(0,session.game.humans).every(h=>h.dead)){session.game.mode="watch";session.player=session.game.turn;document.body.classList.remove("covered");close();sync();save();stage();return}for(const a of import_captain2.default.plan(session.game)){if(!G2.execute(session.game,a))throw Error("Invalid bot order "+a.k);if(over())break}G2.end(session.game)}if(over()){document.body.classList.remove("covered");finish3();return}session.player=session.game.turn;document.body.classList.add("covered");v.sel=session.world.spawns[session.player];v.mode="unit";choose();home();sync();save();show("veil","Pass the device",`<div class="handoff">${pic("fleet"+G2.clan(session.game,session.player)*4)}<h2>${folk(session.player)[0]}</h2><p>Player ${session.player+1} · Round ${session.game.round}</p></div>`+btn("reveal","Begin turn","wide main"))}function reveal(){close();document.body.classList.remove("covered");choose();sync();center(v.sel,true);save();incomeToast()}var import_captain3=__toESM(require_captain(),1);var submitTurn2;function bindRuntimeTurns(ports){;({submitTurn:submitTurn2}=ports)}function finish4(){v.busy=false;v.aim=v.fx=v.motion=null;v.mode="land";v.target=null;session.history=[];close();sync();save();Sound.play(session.game.winner===session.player?"win":"loss");score()}async function reply(){const sightings=()=>{const vis=G2.sight(session.game,session.player);return session.game.units.filter(e=>vis.has(e.at)&&e.p!==session.player)};const known=new Set(sightings().map(e=>e.id));v.busy=true;session.skip=session.swift;const pace=replyPace(G2,session.game,session.player);const homeCam={...v.cam};let n=0,damage=0,loss=0;v.mode="land";while(session.game.turn!==session.player&&!over()){const p=session.game.turn;sync();for(const a of import_captain3.default.plan(session.game)){const view=G2.sight(session.game,session.player),visible=view.has(a.j),from=view.has(a.i),hit=a.k==="hit";let[label2,tone]=effect(a);if(hit&&!from)label2="Under fire · −"+a.hit;const playerTarget=hit&&(G2.unit(session.game,a.j)?.p===session.player||G2.town(session.game,a.j)?.p===session.player);const show2=visible&&!session.skip&&!v.still&&pace.show(n,playerTarget);const seenMove=show2&&from&&(!a.path||a.path.every(i=>view.has(i)));const routine=seenMove&&a.k==="go"&&known.has(G2.unit(session.game,a.i)?.id)&&!a.land&&!a.board&&!a.rescue&&!a.pilot&&!a.road&&!a.guided&&!(a.special>=0)&&![5,6,8].includes(session.world.map[a.j])&&!G2.town(session.game,a.j);if(show2){center(a.j);if(seenMove)await motion(a)}const litBefore=G2.wake(session.game)?G2.working(session.game,session.player).length:0;if(!G2.execute(session.game,a))throw Error("Invalid rival order "+a.k);if(litBefore&&G2.working(session.game,session.player).length<litBefore){const here=G2.lamp(session.game,a.j);add((here&&beKnown(here)?here.name:"A light")+" cut · "+litBefore+" → "+G2.working(session.game,session.player).length+" lights")}if(visible&&(knownSide(p)||playerTarget)){add((knownSide(p)?folk(p)[0]:"Beyond sight")+" · "+label2);if(playerTarget){damage+=a.hit;if(a.kill)loss++}if(show2&&!session.skip){v.fx={i:a.j,label:label2,start:performance.now(),water:tone==="water",power:["fly","light","evolve","project"].includes(a.k)||a.splash?.length,targets:a.splash?.filter(i=>view.has(i)),hit,impact:strikeFx(a,from)};Sound.play(tone);sync();await pause(pace.pauseAfter(a,n,routine))}n++}if(over())break}if(!v.still&&!session.skip&&n===0&&pace.waitForRival())await pause(270);G2.end(session.game)}v.busy=false;v.fx=null;session.skip=false;v.cam=homeCam;if(over()){finish4();return}choose();sync();center(v.sel);save();const danger=session.game.sides.some((z,p)=>p!==session.player&&(knownSide(p)||G2.wake(session.game)&&session.game.pending.includes(p))&&G2.claim(session.game,p));const msg=danger?threatText():session.game.pending.includes(session.player)?G2.claim(session.game,session.player)?"Held once · defend this round":"Hold broken · reclaim before dusk":damage?"You took "+damage+" damage"+(loss?" · "+loss+" lost":""):"";const recovery=G2.vacancies(session.game.sides[session.player])?G2.vacancies(session.game.sides[session.player])+" replacements · open Towns":"";const count=sightings().filter(e=>!known.has(e.id)).length;const arrival2=count?count+(count===1?" rival crew":" rival crews")+" newly in sight":"";const recap=[msg,arrival2,recovery,humanIncome()].filter(Boolean).join(" · ");if(recap){add(recap);save()}if((msg||arrival2||recovery)&&!publicShots().length&&!session.signal?.alarm)toast([msg,arrival2,recovery].filter(Boolean).join(" · "),arrival2?3800:recovery?3400:danger?3e3:2e3);else incomeToast();Sound.play("turn")}function end(){if(!canAct())return;clearLesson2();close();cancel();if(session.room){submitTurn2();return}session.history=[];session.notes=session.notes.slice(-90);v.fx=null;$("toast").hidden=true;G2.end(session.game);if(over()){finish4();return}if(session.game.mode==="pass"){veil();return}save();reply()}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function response(t,r){const h=session.game.sides[session.player],unit=army().find(u=>u.patrol!=null),call=G2.watch(session.game,t,r);if(unit?.patrol===t.at)return btn("select:"+unit.at,unit.done?"Watch has acted":"Select town watch","wide main");if(!call&&G2.city(session.game,t).some(a=>a.reliefGuard))return btn("cities","View gate defence","wide main");if(!call)return'<p class="caption">'+(h.watchUsed?"One watch per turn.":G2.siege(session.game,t)?"Under siege. Clear the town first.":t.used?"Town already used.":t.watchRound===session.game.round-1?"Watch rests this turn.":"No free ground by town.")+"</p>";const targets=r.foes.length?r.foes:r.missed,steps=Math.min(...targets.map(k=>session.world.dist(call.j,k)));const caution=steps>3?"The nearest report is too far for a strike this turn.":steps>1?"Terrain and crews may block the approach.":"In range of the report.";return'<p class="caption">'+caution+"</p>"+(G2.afford(session.game,call)?btn("sendWatch:"+t.at,"Call watch · 2 Food + 1 Log","wide main"):'<p class="caption">Watch costs 2 Food and 1 Log. '+missingTip(call)+"</p>")}function defences(i){if(!canAct())return;const vis=G2.sight(session.game,session.player),towns=G2.mine(session.game,session.player).sort((a,b)=>Number(b.at===i)-Number(a.at===i));const rows=towns.map(t=>{const report=G2.alarm(session.game,t,vis);if(!report)return"";const{missed,foes}=report;const list=report.posts.filter(k=>missed.includes(k)||foes.some(j=>session.world.dist(j,k)<=1));const sites=list.map(k=>{const asset=session.game.works[k],type=k===t.port?"Port":asset?.project!=null?G2.projects[asset.project][0]:G2.industries[session.world.map[k]][asset.level-1];const status=missed.includes(k)?"Missed delivery":"Threat nearby";return btn("dock:"+k,ic(k===t.port?"anchor":"foot",20)+"<strong>"+type+'<small class="sub">'+status+" · "+session.world.dist(k,t.at)+(session.world.dist(k,t.at)===1?" tile":" tiles")+" from town</small></strong>"+ic("center",20),"row")}).join("");return"<h3>"+t.name+"</h3>"+sites+"<p>"+(foes.length?foes.map(k=>G2.title(session.game,G2.unit(session.game,k))+" · "+G2.unit(session.game,k).hp+" HP").join(" · ")+" in sight.":"No raider in sight. A missed payment tells you where to look.")+"</p>"+response(t,report)+btn("town:"+t.at,"Go to "+t.name,"wide")}).join("");show("posts","Protect your posts",'<p class="caption">Spend this town’s training turn. Move up to two land tiles and strike once near a post. The watch leaves at turn end.</p>'+(rows||"<p>No missed deliveries or visible threats at your posts.</p>")+"<details><summary>When to call the watch</summary><p>Use one watch per turn, even at full beds. This town rests from watch duty next turn. A siege stops the call. A strong raider may need regular troops. Distant posts and ships can be out of reach. Lost income stays lost.</p></details>")}function watchInfo(){show("watch","Town watch","<p>Move up to two steps on land. Finish on or beside a local post. Strike one visible enemy on or beside a post. The watch cannot take towns, board ships or work tiles.</p><p>At turn end the volunteers go home. They use no bed or recruit. You can train here next turn, but the watch must rest.</p>"+btn("close","Back to the map","wide main"))}function unitInfo2(){if(active()?.patrol!=null)return watchInfo();const u=active();if(!u||u.p!==session.player)return;const k=G2.kind(session.game,u),cl=G2.clan(session.game,u.p),ev=G2.evolved(session.game,u),v0=G2.variant(session.game,u);const role=["Riders hit Bows and Throwers for 2 extra damage. Trails lets them ride 3 steps and pass through groves.",guardText()+" Passes raises movement to 2.","Bows deal 2 extra against Guards. Peaks can block a shot. Rangers extend range to 3 from rest. Night hunt keeps that range after a step.","Land to return to your role on foot. Ships can soften a wall but a melee crew must capture it.","Gather 1 extra resource on land. Caravans raises movement to 2. A Steward can settle but cannot take a final wall.",...rolesHelp][k];if(looking())return waitingUnit(u,k,ev,role,v0);const about=(canAct()&&Tactics2.canHelp(u,v.opts)?btn("healing","Plan healing","wide"):"")+btn("guild:"+k,ev?"View "+G2.title(session.game,u):"Compare evolutions","wide main")+(session.world.map[u.at]===5&&!G2.port(session.game,u.at)&&!u.boat&&!G2.lamp(session.game,u.at)&&!session.game.works[u.at]?btn("portHelp:"+u.at,"How to build a port","wide"):"")+btn("ground","Terrain & work","wide");show("unit",G2.title(session.game,u)+(k===0?" · "+regionalMount[cl]:""),crewLead(u,true)+"<p>A gold mark means a job waits there. A green foot leaves one action. A number means move only. To attack, tap a target in range, then Strike. A close defender can hit back.</p><p>"+(ev?"<strong>Base role</strong> · ":"")+role+"</p>"+(ev?"<p><strong>"+G2.title(session.game,u)+"</strong> · "+evolutionText(v0)+"</p>"+calling(v0)+drillBenefit(u,v0)+playTip(v0,true):"")+(u.rank<2&&u.xp>=2?btn("rank","Choose a promotion","wide gold"):"")+about+'<p class="caption">Fight troops for experience. Skip movement and actions to rest.</p>'+btn("work","Tile actions & requirements","wide"))}init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();init_define_DETAIL_HASHES();function atlasKeys(pan,home2,reveal2){const center2=el=>{const{x,y,width,height}=el.getBoundingClientRect();return[x+width/2,y+height/2,height/2]};const rowOf=el=>Array.from(new Set(Array.from(el.closest(".path").querySelectorAll("[data-island]"),n=>n.offsetTop))).sort((a,b)=>a-b).indexOf(el.offsetTop);pan.onkeydown=e=>{const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(e.key==="Home"){e.preventDefault();home2();return}const d=keys[e.key],current=e.target.closest("[data-island]");if(!d||!current)return;e.preventDefault();const[a,b,half]=center2(current);let next2,dist=Infinity;for(const node of pan.querySelectorAll("[data-island]")){if(node===current||!node.offsetParent)continue;const[x,y]=center2(node);const along=d[0]*(x-a)+d[1]*(y-b),cross=Math.abs(d[0]*(y-b)-d[1]*(x-a));if(along<=1||d[0]&&cross>half)continue;if(along+.5*cross<dist){next2=node;dist=along+.5*cross}}if(!next2&&d[0]){const row=rowOf(current),beside=current.closest(".path")[d[0]>0?"nextElementSibling":"previousElementSibling"];if(beside){reveal2(beside);const cards=Array.from(beside.querySelectorAll("[data-island]")),same=cards.filter(n=>rowOf(n)===row);next2=d[0]>0?same[0]??cards.at(-1):same.at(-1)??cards.at(-1)}}if(next2){next2.focus({preventScroll:true});next2.scrollIntoView({block:"nearest",inline:"nearest"})}}}var headlands=[["country4","harbor4"],["woods7","country1"],["habitat8","cove10"],["woods4","woods1"]];var landscape=a=>headlands[a].map(key=>`<span class="headland" aria-hidden="true"><img draggable="false" src="${Plates[key]}"></span>`).join("");function fullAtlas(pan,{graph,selected,art:art2,earned,price:price2,ready:ready2,plan,open:open2,offset}){const wide=graph.ids.length>16;const parents=graph.parents(selected),next2=graph.children(selected);const trail=graph.trail(selected),onPath=new Set(trail.all),steps=!graph.blocked(selected)&&trail.remaining.length>1?trail.remaining:[];const title=k=>G2.tech[k][0];const lane=k=>subject(graph,k);const picture=k=>`<img alt="" draggable="false" src="${Plates[art2[k]||art2[lane(k)]||"trades4"]}">`;const renderNode=k=>{const known=earned(k),closed=graph.blocked(k),open3=!known&&!closed&&!graph.pending(k)&&graph.parents(k).every(earned);const state=known?"Learned":closed?"Closed":graph.pending(k)?"Town needed":ready2(k)?"Available":open3?"Cost":"Locked";const cost2=known||closed?"":price2(k);const elsewhere=closed||known?[]:graph.parents(k).filter(a=>!earned(a)&&lane(a)!==lane(k));const words=(steps.includes(k)?"Step "+(steps.indexOf(k)+1)+" of "+steps.length+". ":"")+(plan===k?"Pinned. ":"")+title(k)+" · "+(purpose[k]||G2.tech[k][3])+" · "+state+(cost2?" · "+cost2+" Insight":"")+(elsewhere.length?" · Also needs "+elsewhere.map(title).join(" and "):"");const[row,column]=seats[k]||[];return btn("node:"+k,`<span class="islandArt"><span class="shoal"><img alt="" draggable="false" src="${Plates.woods8}"></span>${picture(k)}<span class="fee">${known?ic("check",15):closed?ic("lock",15):ic(open3?"idea":"lock",13)+cost2}</span></span>
        <span class="islandName">${k===plan?ic("flag",14):""}${title(k)}${closed?"<small>Closed</small>":""}${elsewhere.map(a=>`<small data-path="${lane(a)}">+ ${title(a)}</small>`).join("")}</span>
-       ${steps.includes(k)?'<i class="stepNumber">'+(steps.indexOf(k)+1)+"</i>":""}`,"island"+(known?" learned":closed?" excluded":ready2(k)?" available":open3?" within":" locked")+(onPath.has(k)?" onPath":"")+(k===selected?" selected":""),`data-island="${k}" data-kind="${parents.includes(k)?"parents":next2.includes(k)?"next":"option"}"`+(wide&&row?` style="grid-row:${row};grid-column:${column}/span 2"`:"")+` aria-label="${words.replaceAll('"',"&quot;")}" aria-pressed="${k===selected}"`)};const current=lane(selected);const members=paths.map((_,a)=>graph.ids.filter(k=>lane(k)===a));const entry=ids=>ids.find(ready2)??ids.find(k=>!earned(k)&&graph.parents(k).every(earned))??ids[0];const map=pan.querySelector(".routes");map.classList.toggle("short",!wide);map.innerHTML=members.map((ids,a)=>{const line2=ids.filter(k=>!tradition(k)),vows=ids.filter(tradition);return`<section class="path${a===current?" current":""}" data-path="${a}" aria-label="${paths[a]} path">
+       ${steps.includes(k)?'<i class="stepNumber">'+(steps.indexOf(k)+1)+"</i>":""}`,"island"+(known?" learned":closed?" excluded":ready2(k)?" available":open3?" within":" locked")+(onPath.has(k)?" onPath":"")+(k===selected?" selected":""),`data-island="${k}" data-kind="${parents.includes(k)?"parents":next2.includes(k)?"next":"option"}"`+(wide&&row?` style="grid-row:${row};grid-column:${column}/span 2"`:"")+` aria-label="${words.replaceAll('"',"&quot;")}" aria-pressed="${k===selected}"`)};const current=lane(selected);const members=paths.map((_,a)=>graph.ids.filter(k=>lane(k)===a));const entry=ids=>ids.find(ready2)??ids.find(k=>!earned(k)&&!graph.blocked(k)&&!graph.pending(k)&&graph.parents(k).every(earned))??ids[0];const map=pan.querySelector(".routes");map.classList.toggle("short",!wide);map.innerHTML=members.map((ids,a)=>{const line2=ids.filter(k=>!tradition(k)),vows=ids.filter(tradition);return`<section class="path${a===current?" current":""}" data-path="${a}" aria-label="${paths[a]} path">
       <h3>${paths[a]}<span>${ids.filter(earned).length} of ${ids.length}</span></h3>
+      ${wide?landscape(a):""}
       <div class="pathCards">${line2.map(renderNode).join("")}</div>
       ${vows.length?`<div class="vows"><b>Tradition <small>pick one of four</small></b>${vows.map(renderNode).join("")}</div>`:""}
-      <svg class="pathLinks" aria-hidden="true"></svg></section>`}).join("");const tabs=document.querySelector(".pathTabs");if(tabs)tabs.innerHTML=members.map((ids,a)=>{const needed=steps.filter(k=>lane(k)===a&&a!==current);return btn("node:"+(a===current?selected:entry(ids)),`${picture(a)}<span><b>${paths[a]}</b><small>${ids.filter(earned).length} of ${ids.length}</small></span>${needed.length?'<i class="stepNumber">'+needed.map(k=>steps.indexOf(k)+1).join(" ")+"</i>":""}`,"pathTab",`data-path="${a}" aria-pressed="${a===current}" aria-label="${paths[a]} path, ${ids.filter(earned).length} of ${ids.length} learned${needed.length?". Also needed: "+needed.map(title).join(", "):""}"`)}).join("");const draw2=()=>{if(!pan.isConnected)return;for(const path of map.querySelectorAll(".path")){if(!path.clientWidth)continue;const origin=path.getBoundingClientRect();const box=new Map(Array.from(path.querySelectorAll("[data-island]"),el=>{const r=el.getBoundingClientRect();return[Number(el.dataset.island),{x:r.x+r.width/2-origin.x,top:r.y-origin.y,foot:r.bottom-origin.y}]}));let lines="";for(const[k,to]of box)for(const a of graph.parents(k)){const from=box.get(a);if(!from||tradition(k))continue;const turn=to.top-Math.min(8,(to.top-from.foot)/2);const kind=onPath.has(k)&&onPath.has(a)?"trail":earned(a)?"known":"";lines+=`<path class="${kind}" d="M${from.x} ${from.foot}V${turn}H${to.x}V${to.top}"/>`}path.querySelector(".pathLinks").innerHTML=lines}};atlasKeys(pan,()=>{open2(graph.roots[0]);document.querySelector("#panAtlas .selected")?.focus({preventScroll:true})},path=>{for(const el of map.children)el.classList.toggle("current",el===path);for(const tab of tabs?.children||[])tab.setAttribute("aria-pressed",tab.dataset.path===path.dataset.path);draw2()});new ResizeObserver(draw2).observe(map);draw2();if(offset!=null)pan.scrollTop=offset;map.querySelector(".selected")?.scrollIntoView({block:"nearest",inline:"nearest"})}init_define_DETAIL_HASHES();function researchArt(){const cl=G2.clan(session.game,session.player);const art2=[roleArt(session.player,3),"trade8","trades4","woods0","craft9","woods6","craft0",roleArt(session.player,2),"town"+(12+cl),"trade9",craft(0,2),roleArt(session.player,0),"guild3",roleArt(session.player,1),"craft12",roleArt(session.player,2,true),"fleet3","fleet5","town6","fleet14","guild3","guild5","summits2","guild14",roleArt(session.player,9),roleArt(session.player,5),"invention8",roleArt(session.player,7),"trades15",roleArt(session.player,6),"invention9",roleArt(session.player,8),"harbor"+(4+cl),"invention10","invention11","woods7","invention"+cl,"battalion"+(4*cl+1),"invention"+(12+cl),roleArt(session.player,2,true)];art2[Kin.study(session.game,cl)]="guilds"+(4+cl);return art2}function research2(j){const offset=$("panAtlas")?.scrollTop;const h=session.game.sides[session.player],study=G2.choices(session.game,session.player),war=session.game.style==="dominion",vow=G2.oath(session.game,session.player);if(!war&&session.focusTech>=16)session.focusTech=0;const plan=pin(),planOpen=plan!=null&&!G2.has(session.game,session.player,plan)&&!(vow!=null&&plan>=16&&plan<24&&plan%4!==vow%4);if(j==null&&planOpen)j=plan;if(j==null){const front=[[2,3,0,1],[1,3,2,0],[0,4,2,3],[3,2,1,0],[0,3,2,1]][session.game.land];const list=study.filter(myInsight);j=list.find(a=>a.v>=16&&a.v<24)?.v??front.find(k=>list.some(a=>a.v===k))??list[0]?.v??study[0]?.v??session.focusTech}const graph=currentGraph(),price2=k=>G2.price(session.game,session.player,k);if(!graph.ids.includes(j))j=graph.ids[0];session.focusTech=j;const earned=k=>G2.has(session.game,session.player,k);const cl=G2.clan(session.game,session.player);const art2=researchArt();const{pending}=graph;const[title]=G2.tech[j],n=price2(j),available=new Map(study.map(a=>[a.v,a]));const{remaining:chain}=graph.trail(j);const missing=graph.parents(j).filter(k=>!earned(k));const next2=graph.children(j);const income=G2.income(session.game,session.player)[3];const estimate=quote(j,graph,income);const ready2=k=>canAct()&&myInsight(available.get(k));const future={...session.game,sides:session.game.sides.map((h2,p)=>p!==session.player?h2:j>=31?{...h2,extra:[...h2.extra||[],j]}:{...h2,learned:h2.learned|1<<j})};const{change,how}=discoveryBenefit(j,future);const u=active(),moveCount=g=>G2.field(g,u).filter(a=>a.k==="go").length;const delta=!earned(j)&&!missing.length&&u?.p===session.player&&!u.done&&!u.moved?moveCount(future)-moveCount(session.game):0;const group=v.mode==="unit"&&u?.p===session.player?G2.kind(session.game,u):0;const combos=G2.ascents.flatMap((a,k)=>(war?k%10===group&&v.mode==="unit"&&u?.p===session.player:k<5)&&a[1].includes(j)?[btn("guild:"+k,a[0],"key")]:[]).join("");const overhead=G2.burden(session.game,session.player,j);const step=k=>btn("node:"+k,G2.tech[k][0]+"<small>"+price2(k)+" Insight</small>","routeKey");const first=chain[0],stepCount=chain.length;const status=message=>'<div class="studyMessage">'+message+"</div>";let action="";if(earned(j))action=Sail3.enabled()&&Sail3.learned(j)||status("Already learned. "+(next2.length?"Choose a connected discovery to see the next step.":"This path is complete."));else if(estimate.closed)action=status("You chose "+G2.tech[vow][0]+". This tradition is closed.");else if(missing.length)action=btn("node:"+first,"See the first requirement<small>"+G2.tech[first][0]+" · "+price2(first)+" Insight</small>","wide routeFirst payStudy");else if(pending(j))action=status("Grow a hamlet to a Town first. It needs 3 growth.");else if(!canAct())action=status("You can learn on your turn.");else if(h.study)action=status("You learned something this round. Choose again next round.");else if(h.stock[3]<n)action=status("You need "+(n-h.stock[3])+" more Insight. "+estimate.eta+" at your current income.");else if(ready2(j))action=btn("study:"+j,(j>=16&&j<20?"Choose ":"Learn ")+title+"<small>Pay "+n+" Insight · "+(h.stock[3]-n)+" left</small>","wide main payStudy");else action=status("Unavailable this turn.");const route=stepCount>1&&!estimate.closed?`<details class="journey"><summary>${stepCount} steps · ${estimate.sum} Insight total · ${estimate.eta}</summary>
-   <p>Learn these in order. You can learn one discovery each turn.</p><ol>${chain.map(k=>"<li>"+step(k)+"</li>").join("")}</ol></details>`:"";const follow=!earned(j)&&!estimate.closed&&(!session.room||Sail3.enabled())?btn("pin:"+j,ic("flag",16)+(plan===j?"Pinned":"Pin goal"),"pinButton",'aria-pressed="'+(plan===j)+'"'):"";const compareGoal=planOpen&&plan!==j?btn("node:"+plan,ic("flag",17)+"<strong>"+G2.tech[plan][0]+"<small>"+quote(plan,graph,income).line+"</small></strong>","wide trackGoal"):"";const warning=j>=16&&j<20&&!estimate.closed&&!earned(j)?'<div class="studyWarning">Choosing this tradition rules out the other three.</div>':"";const compare=war&&vow==null&&G2.chartered(session.game,session.player)?btn("pledges","Compare the four traditions","wide compare"):"";const learnable=graph.ids.filter(k=>!earned(k)&&ready2(k));const learnNow=learnable.length?"<b>Learn now</b>"+learnable.map(k=>btn("node:"+k,pic(art2[k])+"<span><b>"+G2.tech[k][0]+"</b><span>"+ic("idea",14)+price2(k)+"</span></span>","",'aria-pressed="'+(k===j)+'"')).join(""):'<span class="learnWait">'+(h.study?"One discovery learned this round. Plan the next one.":canAct()?"Save more Insight to learn your next discovery.":"Plan here. You can learn on your turn.")+"</span>";const start2=graph.group(j);const box=`<div class="journeyMap">
+      <svg class="pathLinks" aria-hidden="true"></svg></section>`}).join("");const tabs=document.querySelector(".pathTabs");if(tabs)tabs.innerHTML=members.map((ids,a)=>{const needed=steps.filter(k=>lane(k)===a&&a!==current);const badge=needed.length?'<i class="stepNumber">'+(steps.indexOf(needed[0])+1)+(needed.length>1?"+"+(needed.length-1):"")+"</i>":picture(a);return btn("node:"+(a===current?selected:needed[0]??entry(ids)),`${badge}<span><b>${paths[a]}</b><small>${ids.filter(earned).length}/${ids.length}</small></span>`,"pathTab",`data-path="${a}" aria-pressed="${a===current}" aria-label="${paths[a]} path, ${ids.filter(earned).length} of ${ids.length} learned${needed.length?". Also needed: "+needed.map(title).join(", "):""}"`)}).join("");const draw2=()=>{if(!pan.isConnected)return;for(const path2 of map.querySelectorAll(".path")){if(!path2.clientWidth)continue;const origin=path2.getBoundingClientRect();const box=new Map(Array.from(path2.querySelectorAll("[data-island]"),el=>{const r=el.getBoundingClientRect();const label2=el.querySelector(".islandName").getBoundingClientRect();return[Number(el.dataset.island),{x:r.x+r.width/2-origin.x,top:r.y-origin.y+14,foot:label2.bottom-origin.y-3}]}));let lines="";for(const[k,to]of box)for(const a of graph.parents(k)){const from=box.get(a);if(!from||tradition(k))continue;const turn=from.foot+(to.top-from.foot)*.45;const kind=onPath.has(k)&&onPath.has(a)?"trail":earned(a)?"known":"";const d=`M${from.x} ${from.foot} C${from.x} ${turn+7} ${to.x} ${turn-7} ${to.x} ${to.top}`;lines+=`<path class="wake" d="${d}"/><path class="${kind}" d="${d}"/>`}path2.querySelector(".pathLinks").innerHTML=lines}};atlasKeys(pan,()=>{open2(graph.roots[0]);document.querySelector("#panAtlas .selected")?.focus({preventScroll:true})},path2=>{for(const el of map.children)el.classList.toggle("current",el===path2);for(const tab of tabs?.children||[])tab.setAttribute("aria-pressed",tab.dataset.path===path2.dataset.path);draw2()});new ResizeObserver(draw2).observe(map);draw2();if(offset!=null)pan.scrollTop=offset;const chosen=map.querySelector(".selected");const path=chosen.closest(".path");const top=path.getBoundingClientRect().top-pan.getBoundingClientRect().top;if(top>=pan.clientHeight||top<0&&graph.roots.includes(selected))pan.scrollTop+=top;chosen.scrollIntoView({block:"nearest",inline:"nearest"})}init_define_DETAIL_HASHES();function researchArt(){const cl=G2.clan(session.game,session.player);const art2=[roleArt(session.player,3),"trade8","trades4","woods0","craft9","woods6","craft0",roleArt(session.player,2),"town"+(12+cl),"trade9",craft(0,2),roleArt(session.player,0),"guild3",roleArt(session.player,1),"craft12",roleArt(session.player,2,true),"fleet3","fleet5","town6","fleet14","guild3","guild5","summits2","guild14",roleArt(session.player,9),roleArt(session.player,5),"invention8",roleArt(session.player,7),"trades15",roleArt(session.player,6),"invention9",roleArt(session.player,8),"harbor"+(4+cl),"invention10","invention11","woods7","invention"+cl,"battalion"+(4*cl+1),"invention"+(12+cl),roleArt(session.player,2,true)];art2[Kin.study(session.game,cl)]="guilds"+(4+cl);return art2}function research2(j){const offset=$("panAtlas")?.scrollTop;const h=session.game.sides[session.player],study=G2.choices(session.game,session.player),war=session.game.style==="dominion",vow=G2.oath(session.game,session.player);if(!war&&session.focusTech>=16)session.focusTech=0;const plan=pin(),planOpen=plan!=null&&!G2.has(session.game,session.player,plan)&&!(vow!=null&&plan>=16&&plan<24&&plan%4!==vow%4);if(j==null&&planOpen)j=plan;if(j==null){const front=[[2,3,0,1],[1,3,2,0],[0,4,2,3],[3,2,1,0],[0,3,2,1]][session.game.land];const list=study.filter(myInsight);j=list.find(a=>a.v>=16&&a.v<24)?.v??front.find(k=>list.some(a=>a.v===k))??list[0]?.v??study[0]?.v??session.focusTech}const graph=currentGraph(),price2=k=>G2.price(session.game,session.player,k);if(!graph.ids.includes(j))j=graph.ids[0];session.focusTech=j;const earned=k=>G2.has(session.game,session.player,k);const cl=G2.clan(session.game,session.player);const art2=researchArt();const{pending}=graph;const[title]=G2.tech[j],n=price2(j),available=new Map(study.map(a=>[a.v,a]));const{remaining:chain}=graph.trail(j);const missing=graph.parents(j).filter(k=>!earned(k));const next2=graph.children(j);const income=G2.income(session.game,session.player)[3];const estimate=quote(j,graph,income);const ready2=k=>canAct()&&myInsight(available.get(k));const future={...session.game,sides:session.game.sides.map((h2,p)=>p!==session.player?h2:j>=31?{...h2,extra:[...h2.extra||[],j]}:{...h2,learned:h2.learned|1<<j})};const{change,how}=discoveryBenefit(j,future);const u=active(),moveCount=g=>G2.field(g,u).filter(a=>a.k==="go").length;const delta=!earned(j)&&!missing.length&&u?.p===session.player&&!u.done&&!u.moved?moveCount(future)-moveCount(session.game):0;const group=v.mode==="unit"&&u?.p===session.player?G2.kind(session.game,u):0;const combos=G2.ascents.flatMap((a,k)=>(war?k%10===group&&v.mode==="unit"&&u?.p===session.player:k<5)&&a[1].includes(j)?[btn("guild:"+k,a[0],"key")]:[]).join("");const overhead=G2.burden(session.game,session.player,j);const step=k=>btn("node:"+k,G2.tech[k][0]+"<small>"+price2(k)+" Insight</small>","routeKey");const first=chain[0],stepCount=chain.length;const status=message=>'<div class="studyMessage">'+message+"</div>";let action="";if(earned(j))action=Sail3.enabled()&&Sail3.learned(j)||status("Already learned. "+(next2.length?"Choose a connected discovery to see the next step.":"This path is complete."));else if(estimate.closed)action=status("You chose "+G2.tech[vow][0]+". This tradition is closed.");else if(missing.length)action=btn("node:"+first,"See the first requirement<small>"+G2.tech[first][0]+" · "+price2(first)+" Insight</small>","wide routeFirst payStudy");else if(pending(j))action=status("Grow a hamlet to a Town first. It needs 3 growth.");else if(!canAct())action=status("You can learn on your turn.");else if(h.study)action=status("You learned something this round. Choose again next round.");else if(h.stock[3]<n)action=status("You need "+(n-h.stock[3])+" more Insight. "+estimate.eta+" at your current income.");else if(ready2(j))action=btn("study:"+j,(j>=16&&j<20?"Choose ":"Learn ")+title+"<small>Pay "+n+" Insight · "+(h.stock[3]-n)+" left</small>","wide main payStudy");else action=status("Unavailable this turn.");const route=stepCount>1&&!estimate.closed?`<details class="journey"><summary>${stepCount} steps · ${estimate.sum} Insight total · ${estimate.eta}</summary>
+   <p>Learn these in order. You can learn one discovery each turn.</p><ol>${chain.map(k=>"<li>"+step(k)+"</li>").join("")}</ol></details>`:"";const follow=!earned(j)&&!estimate.closed&&(!session.room||Sail3.enabled())?btn("pin:"+j,ic("flag",16)+(plan===j?"Pinned":"Pin goal"),"pinButton",'aria-pressed="'+(plan===j)+'"'):"";const compareGoal=planOpen&&plan!==j?btn("node:"+plan,ic("flag",17)+"<strong>"+G2.tech[plan][0]+"<small>"+quote(plan,graph,income).line+"</small></strong>","wide trackGoal"):"";const warning=j>=16&&j<20&&!estimate.closed&&!earned(j)?'<div class="studyWarning">Choosing this tradition rules out the other three.</div>':"";const compare=war&&vow==null&&G2.chartered(session.game,session.player)?btn("pledges","Compare the four traditions","wide compare"):"";const learnable=graph.ids.filter(k=>!earned(k)&&ready2(k));const learnNow=learnable.length?`<details class="readyList"><summary>${learnable.length} ready</summary>
+        <div>${learnable.map(k=>btn("node:"+k,pic(art2[k])+G2.tech[k][0]+"<span>"+price2(k)+" Insight</span>","",`aria-pressed="${k===j}"`)).join("")}</div></details>`:'<span class="learnWait">'+(h.study?"Plan for next turn":!canAct()?"Plan for your turn":study.length?"Save more Insight":"No choices this turn")+"</span>";const leads=next2.filter(k=>!graph.blocked(k)&&!earned(k));const branches=leads.length&&!estimate.closed?`<div class="nextDiscoveries"><strong>Leads to</strong>${leads.map(k=>btn("node:"+k,pic(art2[k])+G2.tech[k][0]+ic("next",14))).join("")}</div>`:"";const start2=graph.group(j);const box=`<div class="journeyMap">
     <div class="atlasTools">
-      <div class="learnNow">${learnNow}</div>
+      <div class="learnNow" role="group" aria-label="Ready to learn">${learnNow}</div>
       ${btn("findTech",ic("compass",18)+"Goals","",'aria-label="Filter discoveries by goal"')}
       ${btn("guild",ic("guard",18)+"Evolve","",'aria-label="View unit evolutions"')}
     </div>
@@ -3627,13 +3759,13 @@ main #deck #card[data-orders]:has(.crewNeed) {
    <div class="techTitle"><strong>${title}</strong><b>${earned(j)?"Learned":n+" Insight"}</b>${follow}</div>
    <div class="outcome">${pic(art2[j]||art2[start2]||"trades4")}<div><strong>${purpose[j]||title}</strong><span>${change}</span></div></div>
    ${delta>0?'<div class="canReach">Your '+G2.title(session.game,u)+" can reach "+delta+" more "+(delta===1?"tile":"tiles")+" from here.</div>":""}
-   ${route}${warning}${action}${compareGoal}
+   ${route}${warning}${action}${compareGoal}${branches}
    <details class="howStudy"><summary>How to use ${title}</summary><p>${how}</p>
    ${j===Kin.study(session.game,cl)?"<p>Your Riders and Stewards also wear "+kitNames[cl]+" to show your progress.</p>":""}
    <p>Learn one discovery per turn. Unspent Insight carries over. ${war&&overhead?"Your extra towns add "+overhead+" Insight to this price.":war?"New towns can raise future prices.":""}</p></details>
    ${comboNote(j)}${compare}
    ${combos?'<div class="leads">Skills for this '+G2.roles[group][0]+" "+combos+"</div>":""}
-  </div>`;show("tree","Research",box);$("topic").insertAdjacentHTML("afterend",`<div class="insight">${ic("idea",18)} ${h.stock[3]} Insight <span>+${income}/turn</span></div>`);const journey=$("body").querySelector(".journey");if(journey)journey.ontoggle=()=>{const inspector=journey.parentElement;if(!journey.isConnected)return;inspector.scrollTop=journey.open?inspector.scrollTop+journey.getBoundingClientRect().top-inspector.getBoundingClientRect().top:0};const atlas=$("panAtlas");fullAtlas(atlas,{graph,selected:j,art:art2,earned,price:price2,ready:ready2,plan,open:research2,offset})}var Harbour2;function bindTransport(ports){;({Harbour:Harbour2}=ports)}function useTable2(data){if(data.watching)return Stands2.arrive(data,session.room.code,session.room.ticket);Tactics2.dismiss();if(Film4.active)Film4.stop(false);if(data.stage&&!data.s)return Harbour2.receive(data);session.checkStep=false;const handoff=session.room.version!=null&&data.s.turn===data.seat&&!session.room.sending;const prior=session.room.received?session.game:null,wasLooking=prior&&looking(),arrived=!!(wasLooking&&handoff&&data.s.winner===null);const savedCam={...v.cam},wasMode=v.mode,wasSel=v.sel,selected=wasLooking&&wasMode==="unit"&&active()?.p===session.player?active().id:null;if(wasLooking){clearTimeout(session.pressTimer);if(pointers.size)session.dragged=true}CatchUp.reset();if(planning)session.room.feed=data.report?.events||[];else if(wasLooking&&prior&&prior.seed===data.s.seed){const rows=seenChanges(G2,prior,data.s,session.player);session.room.feed=(session.room.feed||[]).concat(rows).slice(-100)}else session.room.feed=[];if(planning)Object.assign(session.room,{secure:!!data.secure,locked:data.locked,sealed:data.sealed,total:data.total,report:data.report});const nextRound=session.game?.round!==data.s.round;if(planning&&(!prior||nextRound||data.s.winner!=null))Harbour2.rememberRoom(data);session.game=data.s;session.room.received=true;session.room.lost=false;session.room.announce=arrived;session.room.version=data.version;session.room.seat=data.seat;session.room.sending=false;session.world=G2.W(session.game);session.player=session.room.seat<0?session.game.turn:session.room.seat;session.history=[];session.notes=[];session.parked=[];session.pins={};session.routes={};session.rejected=null;clearLesson2();v.aim=v.target=v.motion=v.fx=null;v.busy=false;if(watching()){v.mode="land";v.sel=session.world.homes[session.game.turn];v.cam={fit:true};if(nextRound)v.arrival=performance.now()}else if(looking()){const own=army(),same=own.find(u=>u.id===selected),first=same||own[0],town=G2.mine(session.game,session.player)[0];if(wasLooking&&session.world.C[wasSel]&&wasMode!=="unit"){v.sel=wasSel;v.mode=wasMode==="town"&&G2.town(session.game,wasSel)?.p===session.player?"town":"land";v.cam=savedCam}else{v.sel=first?.at??town?.at??session.world.homes[session.player];v.mode=first?"unit":town?"town":"land";if(wasLooking)v.cam=savedCam;else{home(false);if(session.world.dist(v.sel,session.world.homes[session.player])>2){v.cam.x=session.world.C[v.sel].X;v.cam.y=session.world.C[v.sel].Y}}}}else{v.mode="unit";v.sel=session.world.spawns[session.player];if(canAct())choose();home(!session.room.shared);if(arrived){const focus=army().find(u=>u.id===session.room.first);if(focus){v.sel=focus.at;v.mode="unit";v.cam.x=session.world.C[focus.at].X;v.cam.y=session.world.C[focus.at].Y}session.room.first=null}}if(planning){Table4.setup(data);FirstPlay.restore();FirstPlay.record()}const restored=Harbour2.restoreDraft(data);if(planning&&restored>0)Harbour2.remember();if(restored>0&&session.world.C[v.sel]){v.cam.x=session.world.C[v.sel].X;v.cam.y=session.world.C[v.sel].Y}sync();if(planning&&nextRound&&canAct()&&v.mode==="unit"&&session.world.C[v.sel])center(v.sel);if(over()){finish4();if(planning&&session.room.feed.length&&prior)Film4.start(true);return}if(!watching())$("menu").setAttribute("aria-label",(session.room.shared?"Save, room link and menu · Player ":"Room links and menu · Player ")+(session.player+1));if(planning){if(panel.open)close();if(!canAct())pollRoom();if(restored)toast(restored>0?"Your orders were restored.":"Could not restore this plan.",2600);PlanDesk2.receive(data,prior,restored);return}if(session.room.shared&&!prior)openingSignal();if(arrived&&!over()){const change=turnReport(prior,session.game,session.player);const msg="Your turn · "+folk(session.player)[0]+(change?" · "+change:" · Round "+session.game.round);if(change)add(change);if(panel.open)close();toast(msg,change?4400:2350);bell2.ring();return}if(!canAct()){if(wasLooking&&panel.open&&!["sound","guide","sharedRoom","invite"].includes(panel.dataset.kind)){const kind=panel.dataset.kind;if(kind==="tree")research2(session.focusTech);else if(kind==="unit"&&viewUnit(active()))unitInfo2();else if(kind==="crews")waitCrews();else if(kind==="towns")waitTowns();else if(kind==="ground"||kind==="lookTown")lookInfo();else close()}pollRoom()}else{if(panel.open&&!["invite","guide","sound"].includes(panel.dataset.kind))close();if(restored)toast(restored>0?"Saved orders restored · Orders are final.":"Couldn’t restore these orders. Check the map before playing.",3600);else if(!session.room.shared||session.game.round!==1)incomeToast();if(handoff&&!panel.open&&$("toast").hidden)toast("Your turn · Player "+(session.player+1)+" · "+folk(session.player)[0],2450)}}function pollRoom(now=false){const r=session.room;if(!r||r.reading||!session.game||over()||canAct()||Stands2.active)return;clearTimeout(session.roomWait);const interval=r.lost?Math.min(8e3,800*2**Math.min(r.failures,4)):document.hidden?bell2.on()?1200:3800:looking()?440:1200;session.roomWait=setTimeout(async()=>{if(!session.game||r!==session.room||r.reading||over()||canAct())return;const version=r.version;r.reading=true;try{const d=await watchTable({op:"read",code:r.code,ticket:r.ticket,version,locked:r.locked},6500);r.reading=false;if(r!==session.room||version!==r.version)return;if(r.lost){r.lost=false;r.failures=0;waitStatus();toast("Connected to the room")}if(d.watching)return Stands2.arrive(d,r.code,r.ticket);if(planning&&d.same){Table4.update(d,r,version);waitStatus()}if(!d.s&&!d.stage)pollRoom();else useTable2(d)}catch{r.reading=false;if(r!==session.room)return;r.failures=(r.failures||0)+1;if(!r.lost){r.lost=true;waitStatus();toast("Reconnecting · Showing the last saved turn",3300)}pollRoom()}},now?0:interval)}for(const e of["online","focus","pageshow"])window.addEventListener(e,()=>pollRoom(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollRoom(true)});function acknowledgeTurn(e){if(session.room?.announce){session.room.announce=false;$("activation").classList.remove("turnArrived");if(planning&&canAct())return PlanDesk2.hud();if(!session.game||!canAct())return;const count=()=>canAct()&&put("activation","P"+(session.player+1)+" · "+ready().length+" ready");if(e.type==="pointerdown"&&$("activation").contains(e.target))$("activation").addEventListener("click",count,{once:true});else count()}}document.addEventListener("pointerdown",acknowledgeTurn,true);document.addEventListener("keydown",acknowledgeTurn,true);async function createRoom(){const url=new URL(hostLink(location),location.href);if(url.href===location.href)location.reload();else location.href=url.href}async function lockPlan(r,moves){const id={code:r.code,ticket:r.ticket},version=r.version;for(let attempt=0;attempt<3;attempt++){try{return await sendTable({...id,op:"end",version,moves},9e3)}catch(err){if(r!==session.room||r.version!==version)throw err;const d=await sendTable({...id,op:"read"},6500);if(d.watching||d.version!==version||d.locked)return d;if(!d.draft?.flat().every((a,i)=>moves[i]&&G2.same(a,moves[i]))){d.conflictingDevice=true;return d}if(attempt===2)throw err;await new Promise(done=>setTimeout(done,450+attempt*600))}}}async function submitTurn3(){if(!session.room||session.room.sending||watching())return;Guide9.submitting();Guide9.finish();const r=session.room;r.sending=true;close();sync();try{const moves=session.history.flatMap(h=>h.orders||[h.order]);const d=await lockPlan(r,moves);if(r===session.room){useTable2(d);if(d.conflictingDevice)toast(d.locked?"You already locked other orders in another tab. Those will be played.":"Another tab saved different orders. Check the saved plan before locking.",5e3)}}catch(err){if(r!==session.room)return;if(!planning&&err.message==="conflict"){try{const fresh2=await sendTable({op:"read",code:r.code,ticket:r.ticket});if(r!==session.room)return;if(fresh2.watching||fresh2.version!==r.version||fresh2.locked||fresh2.draft){useTable2(fresh2);if(fresh2.s&&!over())toast(fresh2.locked?"Already locked. Showing the latest map.":"Restored the host’s accepted orders.",3400);return}}catch{}}if(r!==session.room)return;r.sending=false;sync();if(planning){Table4.follow(true);Harbour2.remember()}show("retry","Lock not confirmed",(r.shared?"<p>Keep this tab open. Check your connection, then retry.</p>":"<p>Keep this page open and retry after reconnecting. Reloading will discard unsubmitted orders.</p>")+btn("retry","Retry turn","wide main")+btn("recover","Reload table","wide"))}}var Harbour3=(()=>{let code="",ticket="",d=null,pick=null,retry=0,busy=false,serial=0,manager="",stored=true;const names2=G2.peoples.map(p=>p[0]),clans=[0,1,2,3];const id=x=>/^[a-f0-9]{32}$/.test(x);const flags=roomFlags(location);const slot=()=>planning?roomSlot(code,flags):seatSlot(code,false);const link=()=>invitation(location,code,flags);const local=(k,x)=>{try{if(x===void 0)return localStorage.getItem(k);if(x===null)localStorage.removeItem(k);else localStorage.setItem(k,x);return true}catch{return false}};const b=(k,text,css="",more="")=>btn("har:"+k,text,css,more);const keyText=()=>ticket.match(/.{1,4}/g).join("-");const free=c=>!d.players.includes(c)&&!d.bots.includes(c);const message=(t="")=>{if($("quayMessage"))$("quayMessage").textContent=t;else toast(t,3200)};const copy=async(text,success)=>{let ok=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true}}catch{}if(!ok){const el=document.createElement("input");el.readOnly=true;el.value=text;el.className="clipboardField";$("body").append(el);el.select();el.setSelectionRange(0,text.length);try{ok=document.execCommand("copy")}catch{}if(ok)el.remove();else el.scrollIntoView({block:"nearest"})}message(ok?success:"Select and copy the text below.")};function showPage(html,title2="Wayfarers",compact=false,stay=false){const scroll=stay?panel.scrollTop:0,focus=stay?document.activeElement?.dataset.op:null;document.body.classList.add("onQuay");show("harbour",title2,`<section class="quay ${compact?"quaySmall":""}">
+  </div>`;show("tree","Research",box);$("topic").insertAdjacentHTML("afterend",`<div class="insight">${ic("idea",18)} ${h.stock[3]} Insight <span>+${income}/turn</span></div>`);const journey=$("body").querySelector(".journey");if(journey)journey.ontoggle=()=>{const inspector=journey.parentElement;if(!journey.isConnected)return;inspector.scrollTop=journey.open?inspector.scrollTop+journey.getBoundingClientRect().top-inspector.getBoundingClientRect().top:0};const atlas=$("panAtlas");const readyList=$("body").querySelector(".readyList");if(readyList){readyList.onkeydown=event=>{if(event.key!=="Escape"||!readyList.open)return;event.preventDefault();readyList.open=false;readyList.querySelector("summary").focus()};readyList.onfocusout=({relatedTarget})=>{if(relatedTarget&&relatedTarget!==readyList.closest("dialog")&&!readyList.contains(relatedTarget))readyList.open=false};atlas.addEventListener("pointerdown",()=>{readyList.open=false})}fullAtlas(atlas,{graph,selected:j,art:art2,earned,price:price2,ready:ready2,plan,open:research2,offset})}var Harbour2;function bindTransport(ports){;({Harbour:Harbour2}=ports)}function useTable2(data){if(data.watching)return Stands2.arrive(data,session.room.code,session.room.ticket);Tactics2.dismiss();if(Film4.active)Film4.stop(false);if(data.stage&&!data.s)return Harbour2.receive(data);session.checkStep=false;const handoff=session.room.version!=null&&data.s.turn===data.seat&&!session.room.sending;const prior=session.room.received?session.game:null,wasLooking=prior&&looking(),arrived=!!(wasLooking&&handoff&&data.s.winner===null);const savedCam={...v.cam},wasMode=v.mode,wasSel=v.sel,selected=wasLooking&&wasMode==="unit"&&active()?.p===session.player?active().id:null;if(wasLooking){clearTimeout(session.pressTimer);if(pointers.size)session.dragged=true}CatchUp.reset();if(planning)session.room.feed=data.report?.events||[];else if(wasLooking&&prior&&prior.seed===data.s.seed){const rows=seenChanges(G2,prior,data.s,session.player);session.room.feed=(session.room.feed||[]).concat(rows).slice(-100)}else session.room.feed=[];if(planning)Object.assign(session.room,{secure:!!data.secure,locked:data.locked,sealed:data.sealed,total:data.total,report:data.report});const nextRound=session.game?.round!==data.s.round;if(planning&&(!prior||nextRound||data.s.winner!=null))Harbour2.rememberRoom(data);session.game=data.s;session.room.received=true;session.room.lost=false;session.room.announce=arrived;session.room.version=data.version;session.room.seat=data.seat;session.room.sending=false;session.world=G2.W(session.game);session.player=session.room.seat<0?session.game.turn:session.room.seat;session.history=[];session.notes=[];session.parked=[];session.pins={};session.routes={};session.rejected=null;clearLesson2();v.aim=v.target=v.motion=v.fx=null;v.busy=false;if(watching()){v.mode="land";v.sel=session.world.homes[session.game.turn];v.cam={fit:true};if(nextRound)v.arrival=performance.now()}else if(looking()){const own=army(),same=own.find(u=>u.id===selected),first=same||own[0],town=G2.mine(session.game,session.player)[0];if(wasLooking&&session.world.C[wasSel]&&wasMode!=="unit"){v.sel=wasSel;v.mode=wasMode==="town"&&G2.town(session.game,wasSel)?.p===session.player?"town":"land";v.cam=savedCam}else{v.sel=first?.at??town?.at??session.world.homes[session.player];v.mode=first?"unit":town?"town":"land";if(wasLooking)v.cam=savedCam;else{home(false);if(session.world.dist(v.sel,session.world.homes[session.player])>2){v.cam.x=session.world.C[v.sel].X;v.cam.y=session.world.C[v.sel].Y}}}}else{v.mode="unit";v.sel=session.world.spawns[session.player];if(canAct())choose();home(!session.room.shared);if(arrived){const focus=army().find(u=>u.id===session.room.first);if(focus){v.sel=focus.at;v.mode="unit";v.cam.x=session.world.C[focus.at].X;v.cam.y=session.world.C[focus.at].Y}session.room.first=null}}if(planning){Table4.setup(data);FirstPlay.restore();FirstPlay.record()}const restored=Harbour2.restoreDraft(data);if(planning&&restored>0)Harbour2.remember();if(restored>0&&session.world.C[v.sel]){v.cam.x=session.world.C[v.sel].X;v.cam.y=session.world.C[v.sel].Y}sync();if(planning&&nextRound&&canAct()&&v.mode==="unit"&&session.world.C[v.sel])center(v.sel);if(over()){finish4();if(planning&&session.room.feed.length&&prior)Film4.start(true);return}if(!watching())$("menu").setAttribute("aria-label",(session.room.shared?"Save, room link and menu · Player ":"Room links and menu · Player ")+(session.player+1));if(planning){if(panel.open)close();if(!canAct())pollRoom();if(restored)toast(restored>0?"Your orders were restored.":"Could not restore this plan.",2600);PlanDesk2.receive(data,prior,restored);return}if(session.room.shared&&!prior)openingSignal();if(arrived&&!over()){const change=turnReport(prior,session.game,session.player);const msg="Your turn · "+folk(session.player)[0]+(change?" · "+change:" · Round "+session.game.round);if(change)add(change);if(panel.open)close();toast(msg,change?4400:2350);bell2.ring();return}if(!canAct()){if(wasLooking&&panel.open&&!["sound","guide","sharedRoom","invite"].includes(panel.dataset.kind)){const kind=panel.dataset.kind;if(kind==="tree")research2(session.focusTech);else if(kind==="unit"&&viewUnit(active()))unitInfo2();else if(kind==="crews")waitCrews();else if(kind==="towns")waitTowns();else if(kind==="ground"||kind==="lookTown")lookInfo();else close()}pollRoom()}else{if(panel.open&&!["invite","guide","sound"].includes(panel.dataset.kind))close();if(restored)toast(restored>0?"Saved orders restored · Orders are final.":"Couldn’t restore these orders. Check the map before playing.",3600);else if(!session.room.shared||session.game.round!==1)incomeToast();if(handoff&&!panel.open&&$("toast").hidden)toast("Your turn · Player "+(session.player+1)+" · "+folk(session.player)[0],2450)}}function pollRoom(now=false){const r=session.room;if(!r||r.reading||!session.game||over()||canAct()||Stands2.active)return;clearTimeout(session.roomWait);const interval=r.lost?Math.min(8e3,800*2**Math.min(r.failures,4)):document.hidden?bell2.on()?1200:3800:looking()?440:1200;session.roomWait=setTimeout(async()=>{if(!session.game||r!==session.room||r.reading||over()||canAct())return;const version=r.version;r.reading=true;try{const d=await watchTable({op:"read",code:r.code,ticket:r.ticket,version,locked:r.locked},6500);r.reading=false;if(r!==session.room||version!==r.version)return;if(r.lost){r.lost=false;r.failures=0;waitStatus();toast("Connected to the room")}if(d.watching)return Stands2.arrive(d,r.code,r.ticket);if(planning&&d.same){Table4.update(d,r,version);waitStatus()}if(!d.s&&!d.stage)pollRoom();else useTable2(d)}catch{r.reading=false;if(r!==session.room)return;r.failures=(r.failures||0)+1;if(!r.lost){r.lost=true;waitStatus();toast("Reconnecting · Showing the last saved turn",3300)}pollRoom()}},now?0:interval)}for(const e of["online","focus","pageshow"])window.addEventListener(e,()=>pollRoom(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollRoom(true)});function acknowledgeTurn(e){if(session.room?.announce){session.room.announce=false;$("activation").classList.remove("turnArrived");if(planning&&canAct())return PlanDesk2.hud();if(!session.game||!canAct())return;const count=()=>canAct()&&put("activation","P"+(session.player+1)+" · "+ready().length+" ready");if(e.type==="pointerdown"&&$("activation").contains(e.target))$("activation").addEventListener("click",count,{once:true});else count()}}document.addEventListener("pointerdown",acknowledgeTurn,true);document.addEventListener("keydown",acknowledgeTurn,true);async function createRoom(){const url=new URL(hostLink(location),location.href);if(url.href===location.href)location.reload();else location.href=url.href}async function lockPlan(r,moves){const id={code:r.code,ticket:r.ticket},version=r.version;for(let attempt=0;attempt<3;attempt++){try{return await sendTable({...id,op:"end",version,moves},9e3)}catch(err){if(r!==session.room||r.version!==version)throw err;const d=await sendTable({...id,op:"read"},6500);if(d.watching||d.version!==version||d.locked)return d;if(!d.draft?.flat().every((a,i)=>moves[i]&&G2.same(a,moves[i]))){d.conflictingDevice=true;return d}if(attempt===2)throw err;await new Promise(done=>setTimeout(done,450+attempt*600))}}}async function submitTurn3(){if(!session.room||session.room.sending||watching())return;Guide9.submitting();Guide9.finish();const r=session.room;r.sending=true;close();sync();try{const moves=session.history.flatMap(h=>h.orders||[h.order]);const d=await lockPlan(r,moves);if(r===session.room){useTable2(d);if(d.conflictingDevice)toast(d.locked?"You already locked other orders in another tab. Those will be played.":"Another tab saved different orders. Check the saved plan before locking.",5e3)}}catch(err){if(r!==session.room)return;if(!planning&&err.message==="conflict"){try{const fresh2=await sendTable({op:"read",code:r.code,ticket:r.ticket});if(r!==session.room)return;if(fresh2.watching||fresh2.version!==r.version||fresh2.locked||fresh2.draft){useTable2(fresh2);if(fresh2.s&&!over())toast(fresh2.locked?"Already locked. Showing the latest map.":"Restored the host’s accepted orders.",3400);return}}catch{}}if(r!==session.room)return;r.sending=false;sync();if(planning){Table4.follow(true);Harbour2.remember()}show("retry","Lock not confirmed",(r.shared?"<p>Keep this tab open. Check your connection, then retry.</p>":"<p>Keep this page open and retry after reconnecting. Reloading will discard unsubmitted orders.</p>")+btn("retry","Retry turn","wide main")+btn("recover","Reload table","wide"))}}var Harbour3=(()=>{let code="",ticket="",d=null,pick=null,retry=0,busy=false,serial=0,manager="",stored=true;const names2=G2.peoples.map(p=>p[0]),clans=[0,1,2,3];const id=x=>/^[a-f0-9]{32}$/.test(x);const flags=roomFlags(location);const slot=()=>planning?roomSlot(code,flags):seatSlot(code,false);const link=()=>invitation(location,code,flags);const local=(k,x)=>{try{if(x===void 0)return localStorage.getItem(k);if(x===null)localStorage.removeItem(k);else localStorage.setItem(k,x);return true}catch{return false}};const b=(k,text,css="",more="")=>btn("har:"+k,text,css,more);const keyText=()=>ticket.match(/.{1,4}/g).join("-");const free=c=>!d.players.includes(c)&&!d.bots.includes(c);const message=(t="")=>{if($("quayMessage"))$("quayMessage").textContent=t;else toast(t,3200)};const copy=async(text,success)=>{let ok=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true}}catch{}if(!ok){const el=document.createElement("input");el.readOnly=true;el.value=text;el.className="clipboardField";$("body").append(el);el.select();el.setSelectionRange(0,text.length);try{ok=document.execCommand("copy")}catch{}if(ok)el.remove();else el.scrollIntoView({block:"nearest"})}message(ok?success:"Select and copy the text below.")};function showPage(html,title2="Wayfarers",compact=false,stay=false){const scroll=stay?panel.scrollTop:0,focus=stay?document.activeElement?.dataset.op:null;document.body.classList.add("onQuay");show("harbour",title2,`<section class="quay ${compact?"quaySmall":""}">
    <a class="menuReturn" href="./">Main menu</a><div class="quaySky" style="background-image:linear-gradient(0deg,#062f33e0,transparent 92%),url(${Plates.skyroad})">
     <div><small>${code?"Online game":"New game"}</small><strong>Wayfarers</strong></div>
     ${!code?"":b("copy",ic("flag",18)+"Copy link","quayCopy")}

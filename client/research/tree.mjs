@@ -163,34 +163,37 @@ function research(j) {
       : ''
   const learnable = graph.ids.filter((k) => !earned(k) && ready(k))
   const learnNow = learnable.length
-    ? '<b>Learn now</b>' +
-      learnable
-        .map((k) =>
-          btn(
-            'node:' + k,
-            pic(art[k]) +
-              '<span><b>' +
-              G.tech[k][0] +
-              '</b><span>' +
-              ic('idea', 14) +
-              price(k) +
-              '</span></span>',
-            '',
-            'aria-pressed="' + (k === j) + '"'
+    ? `<details class="readyList"><summary>${learnable.length} ready</summary>
+        <div>${learnable
+          .map((k) =>
+            btn(
+              'node:' + k,
+              pic(art[k]) + G.tech[k][0] + '<span>' + price(k) + ' Insight</span>',
+              '',
+              `aria-pressed="${k === j}"`
+            )
           )
-        )
-        .join('')
+          .join('')}</div></details>`
     : '<span class="learnWait">' +
       (h.study
-        ? 'One discovery learned this round. Plan the next one.'
-        : canAct()
-          ? 'Save more Insight to learn your next discovery.'
-          : 'Plan here. You can learn on your turn.') +
+        ? 'Plan for next turn'
+        : !canAct()
+          ? 'Plan for your turn'
+          : study.length
+            ? 'Save more Insight'
+            : 'No choices this turn') +
       '</span>'
+  const leads = next.filter((k) => !graph.blocked(k) && !earned(k))
+  const branches =
+    leads.length && !estimate.closed
+      ? `<div class="nextDiscoveries"><strong>Leads to</strong>${leads
+          .map((k) => btn('node:' + k, pic(art[k]) + G.tech[k][0] + ic('next', 14)))
+          .join('')}</div>`
+      : ''
   const start = graph.group(j)
   const box = `<div class="journeyMap">
     <div class="atlasTools">
-      <div class="learnNow">${learnNow}</div>
+      <div class="learnNow" role="group" aria-label="Ready to learn">${learnNow}</div>
       ${btn('findTech', ic('compass', 18) + 'Goals', '', 'aria-label="Filter discoveries by goal"')}
       ${btn('guild', ic('guard', 18) + 'Evolve', '', 'aria-label="View unit evolutions"')}
     </div>
@@ -203,7 +206,7 @@ function research(j) {
    <div class="techTitle"><strong>${title}</strong><b>${earned(j) ? 'Learned' : n + ' Insight'}</b>${follow}</div>
    <div class="outcome">${pic(art[j] || art[start] || 'trades4')}<div><strong>${purpose[j] || title}</strong><span>${change}</span></div></div>
    ${delta > 0 ? '<div class="canReach">Your ' + G.title(session.game, u) + ' can reach ' + delta + ' more ' + (delta === 1 ? 'tile' : 'tiles') + ' from here.</div>' : ''}
-   ${route}${warning}${action}${compareGoal}
+   ${route}${warning}${action}${compareGoal}${branches}
    <details class="howStudy"><summary>How to use ${title}</summary><p>${how}</p>
    ${j === Kin.study(session.game, cl) ? '<p>Your Riders and Stewards also wear ' + kitNames[cl] + ' to show your progress.</p>' : ''}
    <p>Learn one discovery per turn. Unspent Insight carries over. ${war && overhead ? 'Your extra towns add ' + overhead + ' Insight to this price.' : war ? 'New towns can raise future prices.' : ''}</p></details>
@@ -227,6 +230,28 @@ function research(j) {
         : 0
     }
   const atlas = $('panAtlas')
+  const readyList = $('body').querySelector('.readyList')
+  if (readyList) {
+    readyList.onkeydown = (event) => {
+      if (event.key !== 'Escape' || !readyList.open) return
+      event.preventDefault()
+      readyList.open = false
+      readyList.querySelector('summary').focus()
+    }
+    // On WebKit a tap inside the list can move focus to the dialog
+    // before click. Hiding the button there would drop that selection.
+    readyList.onfocusout = ({ relatedTarget }) => {
+      if (
+        relatedTarget &&
+        relatedTarget !== readyList.closest('dialog') &&
+        !readyList.contains(relatedTarget)
+      )
+        readyList.open = false
+    }
+    atlas.addEventListener('pointerdown', () => {
+      readyList.open = false
+    })
+  }
   fullAtlas(atlas, { graph, selected: j, art, earned, price, ready, plan, open: research, offset })
 }
 export { research }

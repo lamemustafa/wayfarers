@@ -6,13 +6,28 @@ import { purpose } from './effects.mjs'
 import { paths, seats, tradition } from './paths.mjs'
 import { subject } from './route.mjs'
 
+// The same miniature scenery as the board, kept clear of the routes and
+// hidden from assistive technology. Only labeled destinations are interactive.
+const headlands = [
+  ['country4', 'harbor4'],
+  ['woods7', 'country1'],
+  ['habitat8', 'cove10'],
+  ['woods4', 'woods1'],
+]
+const landscape = (a) =>
+  headlands[a]
+    .map(
+      (key) => `<span class="headland" aria-hidden="true"><img draggable="false" src="${Plates[key]}"></span>`
+    )
+    .join('')
+
 function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open, offset }) {
   const wide = graph.ids.length > 16
   const parents = graph.parents(selected),
     next = graph.children(selected)
   const trail = graph.trail(selected),
     onPath = new Set(trail.all),
-    steps = trail.remaining.length > 1 ? trail.remaining : []
+    steps = !graph.blocked(selected) && trail.remaining.length > 1 ? trail.remaining : []
   const title = (k) => G.tech[k][0]
   const lane = (k) => subject(graph, k)
   const picture = (k) => `<img alt="" draggable="false" src="${Plates[art[k] || art[lane(k)] || 'trades4']}">`
@@ -36,6 +51,8 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
     // Requirements from this path are already drawn as lines.
     const elsewhere = closed || known ? [] : graph.parents(k).filter((a) => !earned(a) && lane(a) !== lane(k))
     const words =
+      (steps.includes(k) ? 'Step ' + (steps.indexOf(k) + 1) + ' of ' + steps.length + '. ' : '') +
+      (plan === k ? 'Pinned. ' : '') +
       title(k) +
       ' · ' +
       (purpose[k] || G.tech[k][3]) +
@@ -46,7 +63,7 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
     const [row, column] = seats[k] || []
     return btn(
       'node:' + k,
-      `<span class="islandArt">${picture(k)}<span class="fee">${known ? ic('check', 15) : closed ? ic('lock', 15) : ic(open ? 'idea' : 'lock', 13) + cost}</span></span>
+      `<span class="islandArt"><span class="shoal"><img alt="" draggable="false" src="${Plates.woods8}"></span>${picture(k)}<span class="fee">${known ? ic('check', 15) : closed ? ic('lock', 15) : ic(open ? 'idea' : 'lock', 13) + cost}</span></span>
        <span class="islandName">${k === plan ? ic('flag', 14) : ''}${title(k)}${closed ? '<small>Closed</small>' : ''}${elsewhere.map((a) => `<small data-path="${lane(a)}">+ ${title(a)}</small>`).join('')}</span>
        ${steps.includes(k) ? '<i class="stepNumber">' + (steps.indexOf(k) + 1) + '</i>' : ''}`,
       'island' +
@@ -63,7 +80,9 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
   const members = paths.map((_, a) => graph.ids.filter((k) => lane(k) === a))
   // A path tab opens the first discovery that still matters there.
   const entry = (ids) =>
-    ids.find(ready) ?? ids.find((k) => !earned(k) && graph.parents(k).every(earned)) ?? ids[0]
+    ids.find(ready) ??
+    ids.find((k) => !earned(k) && !graph.blocked(k) && !graph.pending(k) && graph.parents(k).every(earned)) ??
+    ids[0]
   const map = pan.querySelector('.routes')
   map.classList.toggle('short', !wide)
   map.innerHTML = members
@@ -72,6 +91,7 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
         vows = ids.filter(tradition)
       return `<section class="path${a === current ? ' current' : ''}" data-path="${a}" aria-label="${paths[a]} path">
       <h3>${paths[a]}<span>${ids.filter(earned).length} of ${ids.length}</span></h3>
+      ${wide ? landscape(a) : ''}
       <div class="pathCards">${line.map(renderNode).join('')}</div>
       ${vows.length ? `<div class="vows"><b>Tradition <small>pick one of four</small></b>${vows.map(renderNode).join('')}</div>` : ''}
       <svg class="pathLinks" aria-hidden="true"></svg></section>`
@@ -82,9 +102,15 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
     tabs.innerHTML = members
       .map((ids, a) => {
         const needed = steps.filter((k) => lane(k) === a && a !== current)
+        const badge = needed.length
+          ? '<i class="stepNumber">' +
+            (steps.indexOf(needed[0]) + 1) +
+            (needed.length > 1 ? '+' + (needed.length - 1) : '') +
+            '</i>'
+          : picture(a)
         return btn(
-          'node:' + (a === current ? selected : entry(ids)),
-          `${picture(a)}<span><b>${paths[a]}</b><small>${ids.filter(earned).length} of ${ids.length}</small></span>${needed.length ? '<i class="stepNumber">' + needed.map((k) => steps.indexOf(k) + 1).join(' ') + '</i>' : ''}`,
+          'node:' + (a === current ? selected : (needed[0] ?? entry(ids))),
+          `${badge}<span><b>${paths[a]}</b><small>${ids.filter(earned).length}/${ids.length}</small></span>`,
           'pathTab',
           `data-path="${a}" aria-pressed="${a === current}" aria-label="${paths[a]} path, ${ids.filter(earned).length} of ${ids.length} learned${needed.length ? '. Also needed: ' + needed.map(title).join(', ') : ''}"`
         )
@@ -99,9 +125,10 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
       const box = new Map(
         Array.from(path.querySelectorAll('[data-island]'), (el) => {
           const r = el.getBoundingClientRect()
+          const label = el.querySelector('.islandName').getBoundingClientRect()
           return [
             Number(el.dataset.island),
-            { x: r.x + r.width / 2 - origin.x, top: r.y - origin.y, foot: r.bottom - origin.y },
+            { x: r.x + r.width / 2 - origin.x, top: r.y - origin.y + 14, foot: label.bottom - origin.y - 3 },
           ]
         })
       )
@@ -110,9 +137,10 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
         for (const a of graph.parents(k)) {
           const from = box.get(a)
           if (!from || tradition(k)) continue
-          const turn = to.top - Math.min(8, (to.top - from.foot) / 2)
+          const turn = from.foot + (to.top - from.foot) * 0.45
           const kind = onPath.has(k) && onPath.has(a) ? 'trail' : earned(a) ? 'known' : ''
-          lines += `<path class="${kind}" d="M${from.x} ${from.foot}V${turn}H${to.x}V${to.top}"/>`
+          const d = `M${from.x} ${from.foot} C${from.x} ${turn + 7} ${to.x} ${turn - 7} ${to.x} ${to.top}`
+          lines += `<path class="wake" d="${d}"/><path class="${kind}" d="${d}"/>`
         }
       path.querySelector('.pathLinks').innerHTML = lines
     }
@@ -133,7 +161,11 @@ function fullAtlas(pan, { graph, selected, art, earned, price, ready, plan, open
   new ResizeObserver(draw).observe(map)
   draw()
   if (offset != null) pan.scrollTop = offset
-  map.querySelector('.selected')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  const chosen = map.querySelector('.selected')
+  const path = chosen.closest('.path')
+  const top = path.getBoundingClientRect().top - pan.getBoundingClientRect().top
+  if (top >= pan.clientHeight || (top < 0 && graph.roots.includes(selected))) pan.scrollTop += top
+  chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 export { fullAtlas }

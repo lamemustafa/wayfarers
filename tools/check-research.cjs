@@ -143,6 +143,64 @@ async function run(browser, engine, style, width, height) {
     assert.equal(await page.locator('#panel').getAttribute('data-kind'), 'tree')
     assert.equal(await page.locator('[data-island]').count(), count)
     assert.equal(await page.locator('.forkPage').count(), 0)
+    // Ready is a picker, never a one-tap purchase. Moving through the
+    // diagram and its shortcuts must leave the campaign unmodified.
+    const untouched = await read()
+    const readyList = page.locator('.readyList')
+    await readyList.locator('summary').tap()
+    assert.deepEqual(await readyList.locator('button').evaluateAll((els) => els.map((el) => el.dataset.op)), [
+      'node:1',
+      'node:2',
+      'node:3',
+    ])
+    await readyList.locator('[data-op="node:1"]').tap()
+    await check(1)
+    await readyList.locator('summary').tap()
+    await readyList.locator('[data-op="node:2"]').tap()
+    await check(2)
+    await page.locator('.nextDiscoveries [data-op="node:6"]').tap()
+    await check(6)
+    if (style === 'dominion') {
+      await readyList.locator('summary').tap()
+      const sea = await page.locator('#panAtlas').boundingBox()
+      const water = { x: sea.width - 52, y: 46 }
+      assert(
+        await page.locator('#panAtlas').evaluate((pan, point) => {
+          const rect = pan.getBoundingClientRect()
+          const el = document.elementFromPoint(rect.x + point.x, rect.y + point.y)
+          return pan.contains(el) && !el.closest('button')
+        }, water)
+      )
+      await page.locator('#panAtlas').tap({ position: water })
+      assert.equal(await page.locator('.readyList[open]').count(), 0)
+      await check(6)
+      await page.locator('.pathTab[data-path="0"]').tap()
+      await page.locator('[data-island="8"]').tap()
+      await check(8)
+      const other = page.locator('.pathTab[data-path="1"]')
+      assert.match(await other.getAttribute('aria-label'), /Masonry, Passes/)
+      assert.equal(await other.locator('.stepNumber').innerText(), '2+1')
+      assert.match(await page.locator('.island.selected').getAttribute('aria-label'), /Step 4 of 4/)
+      await other.tap()
+      await check(1)
+    }
+    assert.deepEqual(await read(), untouched)
+    await page.locator('.readyList summary').focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('.readyList[open]').count(), 0)
+    assert(await page.locator('#panel').isVisible())
+    // A straight vertical route has a zero-width SVG bounding box.
+    const lengths = await page
+      .locator('.path:visible .pathLinks path:not(.wake)')
+      .evaluateAll((links) => links.map((link) => link.getTotalLength()))
+    assert(lengths.length > 0 && lengths.every((length) => length > 0))
+    assert(
+      await page.locator('.path:visible img').evaluateAll(async (images) => {
+        await Promise.all(images.map((image) => image.decode()))
+        return images.length > 0 && images.every((image) => image.naturalWidth > 0)
+      })
+    )
     for (let k = 0; k < count; k++) {
       await page.locator('[data-island="' + k + '"]').evaluate((el) => el.click())
       await check(k)
