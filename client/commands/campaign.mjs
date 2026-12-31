@@ -6,7 +6,7 @@ import { paint } from '../map/camera.mjs'
 import { close, show } from '../ui/dialogs.mjs'
 import { groundInfo } from '../map/terrain.mjs'
 import { commit } from '../orders/commit.mjs'
-import { inputs } from '../setup/options.mjs'
+import { inputs, newSeed } from '../setup/options.mjs'
 import { restart } from '../setup/start.mjs'
 import { watching } from '../runtime/mode.mjs'
 import { cameraDeck } from '../spectate/playback.mjs'
@@ -36,18 +36,18 @@ export function handleCampaign({ code, k, b, j }) {
     return
   }
   if (k === 'random' || k === 'surprise') {
-    $('seed').value = Math.floor(Math.random() * 999999) + 1
+    $('seed').value = newSeed(Number($('seed').value))
     if (k === 'surprise') {
       for (const [id, val] of Object.entries({
         people: 4,
         shape: Math.floor(Math.random() * 5),
         seat: 2,
-        roam: 1,
+        roam: $('kind').value === '0' ? 2 : 1,
         gift: 5,
       }))
         $(id).value = val
     }
-    $('seed').dispatchEvent(new Event('input', { bubbles: true }))
+    $('shape').dispatchEvent(new Event('input', { bubbles: true }))
     panel.scrollTop = 0
     return
   }

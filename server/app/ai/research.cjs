@@ -1,4 +1,4 @@
-const { G, rank } = require('./common.cjs')
+const { G, rank, startsInland } = require('./common.cjs')
 function research(s, style, intent) {
   const p = s.turn,
     h = s.sides[p]
@@ -34,7 +34,7 @@ function research(s, style, intent) {
       land = s.land,
       folk = G.clan(s, p),
       bank = paths[style]
-    const inland = land === 1 || land === 3
+    const inland = startsInland(s)
     if (inland && style !== 'sail') {
       const lanes = {
         grow: [2, 18, 6, 3, 1, 5, 10, 22, 7, 11, 26, 25, 9, 0, 4],

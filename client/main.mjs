@@ -74,7 +74,8 @@ async function boot() {
   } else start()
   if (hash.startsWith('#map=') && !(stored && session.game.mode === 'pass')) {
     const c = parsePreset(hash.slice(5))
-    if (c) {
+    if (c?.options.varied && sharedDevice) lobby(fresh())
+    else if (c) {
       if (sharedDevice) Object.assign(c.options, { mode: 'pass', humans: 2 })
       document.body.classList.remove('covered')
       lobby(c)
